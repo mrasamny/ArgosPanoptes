@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-11-27 |
-| Current phase | **Phase 1 — Requirements Analysis** (all owner questions answered) |
-| Phase status | All owner questions (Q-01 – Q-52) answered. Institutional actions outstanding. Ready for follow-up review and for SRS drafting once authorized. |
-| Branch | `phase/requirements` (v0.2 – v0.4 changes uncommitted; no commit has been authorized) |
-| Next checkpoint | Follow-up review → owner authorization to draft the SRS → SRS review → Phase 1 approval |
+| Current phase | **Phase 1 — Requirements Analysis** (requirements analysis **approved**, D-075; SRS drafting authorized) |
+| Phase status | The requirements analysis was approved by the owner on the reviewer's recommendation (D-075). The approved spec amendments are applied. The SRS is being drafted; Phase 1 completes when it is approved. |
+| Branch | `phase/requirements` (the approved requirements analysis is committed, with the owner's authorization) |
+| Next checkpoint | SRS draft → independent review → owner approval → Phase 1 complete |
 
 ## Phase Overview
 
@@ -14,7 +14,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 | Phase | Name | Status |
 |---|---|---|
-| P1 | Requirements analysis | **In progress.** Review v0.4 delivered. SRS not started. |
+| P1 | Requirements analysis | **In progress.** Requirements analysis (v0.9) approved (D-075). SRS drafting in progress. |
 | P2 | Assessment methodology design | Not started. Blocked on P1 approval and OIE ratification (D-018). The methodology questions (Q-41, Q-42, Q-46) are answered. |
 | P3 | External integration feasibility | Not started. Constraint known: LTI 1.3 only (D-045). The sandbox request to DSU IT is pending. |
 | P4 | System architecture | Not started. Hosting, operations, RPO/RTO and sizing are known (D-043, D-062). Stack preferences are known (D-044). |
@@ -26,6 +26,48 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 ## Work Completed
 
+### 2026-11-27 — Requirements analysis approved
+
+- The owner approved the requirements analysis (D-075).
+- The approved spec amendments were applied to `PROJECT_SPECIFICATION.md`:
+  - SA-02, the small-population rule, in §4.1;
+  - the R-01 component-level and exclusive-selection rule, in §5.10, with the replaced text struck through.
+- With the owner's authorization, the work was committed on `phase/requirements`.
+
+### 2026-11-27 — Independent reviewer recommends approval
+
+- The owner reports that the independent reviewer (Codex) has recommended approval of the reviewed requirements analysis after verifying the REV-004 correction. No separate review report was added to `docs/reviews/`.
+- Approval itself is the owner's decision (`CLAUDE.md`), and it has not yet been recorded.
+
+### 2026-11-27 — Office of Assessment backup determination
+
+- The Office of Assessment confirmed, via the owner, that backups may hold deleted small-section data until they expire. It is recorded as D-074, and D-070 is now unconditional. This was the last open condition on REV-002-01.
+
+### 2026-11-27 — Response to follow-up review REV-004 (v0.9)
+
+- Finding REV-004-01 (Medium) was accepted and corrected (`docs/reviews/REV-004-RESPONSE.md`). PRV-011 and §13.3.1 still described keeping earlier evidence after a correction below *k*, contrary to D-070.
+- PRV-011 now states the purge and snapshot-reissue rule. The superseded §13.3.1 items 1, 2 and 4 and criteria (e) and (f) are struck through, with the D-070 and D-071 rules stated inline. Two further stale D-071 items found during the check were corrected in the same way.
+- No decision changed; no owner approval was needed.
+
+### 2026-11-27 — Response to follow-up review REV-003 (v0.7)
+
+- Finding REV-003-01 was accepted (`docs/reviews/REV-003-RESPONSE.md`). The "administrative enrollment count" path for anonymous imports in D-072 is undefined: it has no source or timing, and it does not exclude withdrawn students or the Test Student. It could retain evidence from a section with only 4 eligible students.
+- Proposal PD-036 (review §13.3.2 part D) removes the path. Anonymous imports would rely only on the importer's audited declaration of eligible students, with the definition shown on the form. A synthetic example and acceptance criteria are included.
+- Owner question Q-56 was added, and the owner accepted it (D-073). The administrative-count path is removed, and PRV-013 is rewritten accordingly.
+
+### 2026-11-27 — Response to follow-up review REV-002 (v0.5)
+
+- All three findings were accepted (`docs/reviews/REV-002-RESPONSE.md`). Each shows that part of the approved small-population rule (D-069) cannot be enforced as written:
+  - REV-002-01: a correction that brings a section below 5 students leaves earlier evidence stored;
+  - REV-002-02: *k* cannot be raised using only a stored "met *k*" flag;
+  - REV-002-03: anonymous frequency and manual imports contain no student count.
+- Proposals PD-033 – PD-035 are in review §13.3.2, with synthetic examples and acceptance criteria:
+  - purge, with a purge ledger for backups;
+  - fix *k* at 5 and store the section's student count;
+  - an audited student-count declaration for anonymous imports, failing closed.
+- Owner questions Q-53 – Q-55 were added. A new proposed requirement, PRV-013, brings the catalogue to 230 entries (188 M, 18 D, 11 F, 10 X, 3 R).
+- The owner then approved all three (Q-53: Option A; Q-54 and Q-55: accepted), recorded as D-070 – D-072. §13.3.2 is approved and supersedes §13.3.1 items 1 (count storage), 2 and 4. D-055 now notes the privacy-purge exception.
+
 ### 2026-11-27 — Small-population rule (v0.4)
 
 - The owner's answers to Q-49 – Q-51 are recorded as D-066 – D-068:
@@ -34,7 +76,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
   - the determination was made by the Office of Assessment.
 - Review §13.3.1 was rewritten, with a revised SA-02 and a new worked example: PLO 2 = 206/56 = 3.68, with one section withheld. R-03's display suppression is active again for retained datasets with fewer than 5 observations.
 - PRV-012 (withheld-evidence record) moved into the MVP. The catalogue now has 229 entries (187 M, 18 D, 11 F, 10 X, 3 R).
-- Follow-up question Q-52 asked the owner to confirm the details that follow from these answers. The owner accepted them as written (D-069), including the spec amendment wording SA-02. SA-02 has **not** been applied to `PROJECT_SPECIFICATION.md`; that edit awaits the owner's authorization.
+- Follow-up question Q-52 asked the owner to confirm the details that follow from these answers. The owner accepted them as written (D-069), including the spec amendment wording SA-02. SA-02 was later applied to `PROJECT_SPECIFICATION.md` §4.1 (D-075).
 
 ### 2026-11-27 — Owner answers to the follow-up questions (v0.3)
 
@@ -64,12 +106,15 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 | Document | Status |
 |---|---|
-| `docs/requirements/REQUIREMENTS_REVIEW.md` | v0.4. §13.3.1 applies the small-population rule. |
-| `docs/requirements/OPEN_QUESTIONS.md` | v0.4. Q-01 – Q-52 answered. |
-| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.4. IDs remain provisional until the SRS. |
-| `docs/DECISION_LOG.md` | D-001 – D-069 recorded; PD-032 approved as amended |
+| `docs/requirements/REQUIREMENTS_REVIEW.md` | v0.9. The small-population rule is §13.3.1 as amended by §13.3.2 (parts A – D). |
+| `docs/requirements/OPEN_QUESTIONS.md` | v0.8. Q-01 – Q-56 answered. |
+| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.9. IDs remain provisional until the SRS. |
+| `docs/DECISION_LOG.md` | D-001 – D-074 recorded; no proposals pending except PD-023 simplifications (P4/P5) |
 | `docs/GLOSSARY.md` | v0.4 |
-| `docs/reviews/REV-001-RESPONSE.md` | Development response to REV-001 (unchanged since the response) |
+| `docs/reviews/REV-001-RESPONSE.md` | Development response to REV-001 |
+| `docs/reviews/REV-002-RESPONSE.md` | Development response to REV-002, with the owner's decisions (§7) |
+| `docs/reviews/REV-003-RESPONSE.md` | Development response to REV-003, with the owner's decision (§7) |
+| `docs/reviews/REV-004-RESPONSE.md` | New. Development response to REV-004. |
 | SRS | **Not started.** No owner questions block it; it awaits authorization. |
 
 ## Outstanding Items
@@ -78,7 +123,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 | Question | Topic | Needed before |
 |---|---|---|
-| — | None open. Pending owner authorizations: apply the approved spec amendments (SA-02 to §4.1; the R-01 amendment to §5.10) to `PROJECT_SPECIFICATION.md`, and start SRS drafting. | — |
+| — | None open | — |
 
 ### Institutional actions (owner to initiate)
 
@@ -104,9 +149,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Owner:** authorize SRS drafting and the spec amendments. Continue the institutional actions listed above.
-2. **Codex:** follow-up review of the v0.3 documents against REV-001.
-3. **Claude Code (after authorization):** draft the SRS with user stories, acceptance criteria and a traceability matrix.
+1. **Claude Code:** draft the SRS with user stories, acceptance criteria and a traceability matrix (authorized, D-075).
+2. **Codex:** review the SRS.
+3. **Owner:** approve the SRS, completing Phase 1. Continue the institutional actions listed above.
 
 ## Change History
 
@@ -116,3 +161,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-27 | Updated after applying the owner's answers and responding to REV-001 |
 | 2026-11-27 | Updated after applying the owner's answers to Q-41 – Q-48, including the privacy determination |
 | 2026-11-27 | Updated after applying the owner's answers to Q-49 – Q-52 |
+| 2026-11-27 | Updated after responding to review REV-002 and applying the owner's answers to Q-53 – Q-55 |
+| 2026-11-27 | Updated after responding to review REV-003 and applying the owner's answer to Q-56 |
+| 2026-11-27 | Updated after responding to review REV-004 |
+| 2026-11-27 | Office of Assessment backup determination recorded (D-074) |
+| 2026-11-27 | Independent reviewer's approval recommendation recorded |
+| 2026-11-27 | Requirements analysis approved (D-075); spec amendments applied; work committed |

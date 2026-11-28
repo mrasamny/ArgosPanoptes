@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.4 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.4) |
+| Version | 0.8 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | All questions (Q-01 – Q-52) answered by the owner; institutional actions pending |
+| Status | All questions (Q-01 – Q-56) answered by the owner; institutional actions pending |
 
 ## How to Use This Document
 
@@ -440,4 +440,34 @@ The Q-49 answer settled the unit of *k*. The other parts of Q-49 were not addres
 
 **Owner answer (Q-52, verbatim):** "Accept as written". Status: Answered — accepted; D-069.
 
-**Suggested next step.** No owner questions remain open for Phase 1. The owner continues the institutional actions: OIE ratification, the Canvas sandbox and LTI confirmation (Q-28), the faculty-evaluation policy check (Q-18), and the records-schedule check (Q-33).
+---
+
+## Follow-Up Questions (v0.5) — Review REV-002
+
+Review REV-002 found that three parts of the approved small-population rule (D-069) cannot be enforced as written. The proposals, with synthetic examples, are in `REQUIREMENTS_REVIEW.md` §13.3.2. Each answer would amend D-069.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-53 | When an accepted correction shows that a section has fewer than 5 students, what happens to its earlier evidence versions and to finalized snapshots that include it? (A) Purge all versions; reissue affected snapshots without the section (an exception to snapshot immutability); keep a non-identifying purge ledger that is replayed after any backup restore. (B) Purge only if the section never met 5; keep earlier versions if it fell below 5 later (for example, a late withdrawal). | REV-002-01; D-069(e) | High | SRS finalization | Owner + Office of Assessment | (A). It is the only option that fully meets "no data retained". The office must accept that old backups hold the data until they expire. |
+| Q-54 | Fix *k* at 5 in the application (no Administrator setting; any future change by a new determination and an approved data migration), **and** store each retained section's student count (always 5 or more)? This reverses Q-52(b) and (c). Alternative: keep the setting, but apply a raised *k* only to new imports. | REV-002-02; D-069(b), (c) | High | SRS finalization | Owner | Fix *k* at 5 and store the count. |
+| Q-55 | For anonymous imports (frequency CSV, manual entry), which contain no student rows: require the importer to declare the section's number of students, as an audited attestation; reject a declaration below the largest component N; use an administrative enrollment count instead where one exists; withhold the import if no count is available? | REV-002-03; D-066 | High | SRS finalization | Owner (+ Office of Assessment if unsure) | Yes. A false declaration cannot be detected; attestation and audit are the control. |
+
+### Owner Answers (v0.6)
+
+| ID | Status | Owner answer (verbatim) |
+|---|---|---|
+| Q-53 | Answered — Option A; D-070; backup lag accepted by the Office of Assessment (D-074) | A |
+| Q-54 | Answered — accepted; D-071 | Accept |
+| Q-55 | Answered — accepted; D-072 | Accept |
+
+---
+
+## Follow-Up Question (v0.7) — Review REV-003
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-56 | D-072 allows an "administrative enrollment count" to replace the importer's declaration for anonymous imports, but the count is undefined: no source, no timing, and withdrawn students not excluded. Remove that path, so that anonymous imports rely only on the importer's audited declaration of **eligible** students (with the definition shown on the form)? Alternatively, define an Administrator-entered eligible-student count per section (end-of-term roster minus withdrawals, attested). | REV-003-01; D-072 | High | SRS finalization | Owner | Remove the path (`REQUIREMENTS_REVIEW.md` §13.3.2 part D). |
+
+**Owner answer (Q-56, verbatim):** "Accept". Status: Answered — accepted; D-073.
+
+**Suggested next step.** No owner questions remain open for Phase 1. The Office of Assessment has accepted that backups may hold purged data until they expire (D-074). The owner continues the institutional actions: OIE ratification, the Canvas sandbox and LTI confirmation (Q-28), the faculty-evaluation policy check (Q-18), and the records-schedule check (Q-33).

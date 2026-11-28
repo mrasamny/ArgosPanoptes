@@ -1,6 +1,6 @@
 # Glossary — Academic Program Assessment System
 
-Definitions follow `docs/PROJECT_SPECIFICATION.md` where it defines a term. Terms marked † depend on a proposal that the owner has **not yet approved** (see `docs/DECISION_LOG.md`). As of 2026-11-27, no term carries the marker: R-01 – R-07 and the small-population rule are approved (D-059, D-060, D-065 – D-069). Unmarked terms follow the specification or an approved owner decision.
+Definitions follow `docs/PROJECT_SPECIFICATION.md` where it defines a term. Terms marked † depend on a proposal that the owner has **not yet approved** (see `docs/DECISION_LOG.md`). R-01 – R-07 and the small-population rule are approved (D-059, D-060, D-065 – D-069). The REV-002 revisions are approved (D-070 – D-072). The REV-003 revision is approved (D-073). As of 2026-11-27, no term carries the marker. Unmarked terms follow the specification or an approved owner decision.
 
 *Revised 2026-11-27 (v0.2) to apply the owner's answers to Q-01 – Q-40.*
 
@@ -96,8 +96,9 @@ Definitions follow `docs/PROJECT_SPECIFICATION.md` where it defines a term. Term
 | **Methodology version** | An identified, immutable set of calculation rules and parameters (normalization, caps, eligibility, overlap rules, statistical conventions). |
 | **Snapshot** | An immutable stored copy of a finalized result together with the manifest of the versions used to produce it. |
 | **Retrospective analysis** | A recalculation of historical evidence under a different methodology. It never overwrites the original finalized result. |
-| **Small population (*k*)** | *k* = 5 (never lower). For **retention**, *k* counts the students in a section: a section with fewer than *k* students retains no evidence (D-064, D-066). For **display**, R-03 counts observations: a retained dataset with fewer than *k* observations is suppressed for restricted viewers (D-065). |
-| **Withheld evidence** | The evidence of a section with fewer than *k* students. It is processed in memory during import, then discarded, and contributes to no calculation. A record of the omission is kept, without counts or scores (D-066, D-067, D-069). |
+| **Small population (*k*)** | *k* = 5, fixed in the application (D-071). For **retention**, *k* counts the students in a section: a section with fewer than *k* students retains no evidence (D-064, D-066). For **display**, R-03 counts observations: a retained dataset with fewer than *k* observations is suppressed for restricted viewers (D-065). |
+| **Retention eligibility** | Whether a section has at least *k* students, and so may retain evidence. Established from student rows in memory, or for anonymous imports only from the importer's audited declaration of eligible students (D-072, D-073). |
+| **Withheld evidence** | The evidence of a section with fewer than *k* students. It is processed in memory during import, then discarded, and contributes to no calculation. A record of the omission is kept, without counts or scores (D-066, D-067, D-069). Evidence of a retained section that a correction brings below *k* is purged (D-070). |
 | **Full-detail viewer** | The section's instructors, Directors with manage scope over the course-owning program, and Administrators (R-03, D-065). They see retained datasets with fewer than *k* observations, with a small-population badge. |
 | **Restricted viewer** | Any other user. Their minimum reporting unit is course × term, and units with N < *k* are suppressed (R-03, D-065). |
 | **Complementary suppression** | Suppressing additional parts of an aggregate (including term units within a multi-term aggregate) so that a suppressed unit cannot be recovered by subtraction (R-03). |

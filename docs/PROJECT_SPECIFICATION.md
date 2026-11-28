@@ -163,6 +163,10 @@ Original files containing identifiable student information must not be retained.
 
 No design decision may introduce persistent student-linked information without explicit approval.
 
+Small-population rule: when a section, or section group, has fewer than *k* students (*k* ≥ 5, as set by the approved small-population policy), none of its assessment evidence is retained. Its source data is processed only transiently and discarded, and it contributes to no calculation. The application records only that the section's evidence was withheld and why, with no student count, observation count or score. Evidence from sections with *k* or more students is retained in full, including datasets with fewer than *k* observations, which are subject to the display controls of the small-population policy.
+
+> *Amendment SA-02, approved by the project owner (D-069) and applied on 2026-11-27, following the Office of Assessment's determination (D-064, D-068). Operational rules: `docs/DECISION_LOG.md` D-066, D-067 and D-069 – D-074; `docs/requirements/REQUIREMENTS_REVIEW.md` §13.3.1 – §13.3.2. Under D-071, k is fixed at 5.*
+
 ### 4.2 Historical Data Preservation
 
 PLOs, CLOs, course definitions, curricula, accreditation outcomes, assessment methodologies, and assessment mappings may change over time.
@@ -586,11 +590,16 @@ Each assessment component should include:
 - Component description, where available and necessary.
 - Maximum possible score.
 - Component type.
-- Relationships to other components, where applicable.
+- ~~Relationships to other components, where applicable.~~
+- Component level: *total-level* (the instrument's overall score, or a rubric total) or *item-level* (a question, a rubric criterion, or a group of them).
 
-The application should be capable of representing relationships between an overall assessment score and its constituent questions or rubric criteria.
+~~The application should be capable of representing relationships between an overall assessment score and its constituent questions or rubric criteria.~~
 
-These relationships are important for identifying potentially overlapping assessment evidence.
+~~These relationships are important for identifying potentially overlapping assessment evidence.~~
+
+No general parent/child hierarchy between components is modelled. Overlap between an overall score and its constituent parts is prevented by an exclusive selection mode instead. For each instrument in a section, the instructor maps **either** one total-level component **or** any item-level components to CLOs, never both. Mixed mappings are rejected.
+
+> *Amendment to §5.10, approved by the project owner (Q-06 and R-01; D-023, D-065) and applied on 2026-11-27. Full rule: `docs/requirements/REQUIREMENTS_REVIEW.md` §13.2.*
 
 Assessment instrument definitions, assessment component definitions, assessment evidence, and outcome mappings must be treated as distinct but related entities.
 

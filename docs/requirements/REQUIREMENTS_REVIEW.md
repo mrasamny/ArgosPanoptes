@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_REVIEW.md` |
-| Version | 0.4 (Small-population rule applied per the owner's answers to Q-49 – Q-51) |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.4) |
+| Version | 0.9 (Response to follow-up review REV-004) |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9) |
 | Phase | Phase 1 — Requirements Analysis |
 | Author | Claude Code (development agent) |
 | Source reviewed | `docs/PROJECT_SPECIFICATION.md` at commit `e7afc48` (branch `phase/requirements`) |
-| Status | All owner questions (Q-01 – Q-52) answered. Institutional actions outstanding. Ready for follow-up review. |
+| Status | All owner questions (Q-01 – Q-56) answered. The Office of Assessment's backup determination received (D-074). Other institutional actions outstanding. Ready for follow-up review. |
 
 Related documents:
 
@@ -47,6 +47,38 @@ The owner answered Q-49 – Q-51 (D-066 – D-068):
 - The determination was made by the Office of Assessment.
 
 §13.3.1 is rewritten accordingly, with a new worked example. Q-52 asked the owner to confirm the details that follow from these answers; the owner accepted them as written (D-069).
+
+### Revision 0.5 (2026-11-27)
+
+Follow-up review `docs/reviews/REV-002-REQUIREMENTS.md` found three enforceability gaps in the small-population rule:
+
+- corrections that bring a section below *k*;
+- raising *k*;
+- establishing the student count for anonymous imports.
+
+The new §13.3.2 proposes rules for each (PD-033 – PD-035), with synthetic examples. Q-53 – Q-55 ask for the owner's decision. The development response is in `docs/reviews/REV-002-RESPONSE.md`.
+
+### Revision 0.6 (2026-11-27)
+
+The owner approved the REV-002 proposals:
+
+- Q-53: Option A, purge (D-070);
+- Q-54: fix *k* at 5 and store each retained section's student count (D-071);
+- Q-55: an audited student-count declaration for anonymous imports (D-072).
+
+§13.3.2 is now approved. It supersedes §13.3.1 items 1 (count storage), 2 and 4.
+
+### Revision 0.7 (2026-11-27)
+
+Follow-up review `docs/reviews/REV-003-REQUIREMENTS.md` found that the administrative-enrollment-count path in §13.3.2 part C is undefined and could count ineligible students. The new §13.3.2 part D proposes removing it (PD-036). Q-56 asks for the owner's decision. The response is in `docs/reviews/REV-003-RESPONSE.md`.
+
+### Revision 0.8 (2026-11-27)
+
+The owner accepted Q-56 (D-073). The administrative-count path is removed. For anonymous imports, retention eligibility now comes only from the importer's audited declaration of eligible students.
+
+### Revision 0.9 (2026-11-27)
+
+Follow-up review `docs/reviews/REV-004-REQUIREMENTS.md` found superseded correction wording still active in §13.3.1 and PRV-011. The superseded items in §13.3.1 (items 1, 2 and 4, and criteria (e) and (f)) are now struck through, with the approved D-070 and D-071 rules stated inline. PRV-011 is corrected. No decision changed. The response is in `docs/reviews/REV-004-RESPONSE.md`.
 
 ---
 
@@ -1282,14 +1314,21 @@ The restricted viewer can derive only the combined mean of CSC 310 and CSC 499, 
 
 **Application.** The owner approved the items below as written (Q-52, D-069).
 
+> **v0.6:** items 1 (how the student count is established and whether it is stored), 2 (raising *k*) and 4 (corrections) are **superseded** by the approved rules in §13.3.2 (D-070 – D-073). Read §13.3.1 together with §13.3.2.
+>
+> **v0.9 (REV-004-01):** the superseded wording is now struck through, and the approved rule is stated inline, so that it cannot be carried into the SRS or tests.
+
 1. **Unit.** *k* applies to the **section**: the number of students in the section, or in the section group for a combined shell (D-021).
-   - "students" means the students in the imported data, excluding the Canvas Test Student and students identified as withdrawn.
+   - "students" means the students in the imported data, excluding the Canvas Test Student and students identified as withdrawn. *For anonymous imports, the count is the importer's audited declaration of eligible students (D-072, D-073).*
    - If the section has 5 or more students, all of its evidence datasets are retained, including those with fewer than 5 valid observations.
    - If the section has fewer than 5 students, none of its evidence is retained.
-   - The student count is computed in memory during import. It is stored only as the fact that the section meets *k*, not as a number.
-2. **Threshold**. *k* cannot be set below 5. The Administrator may raise it. Raising it does not delete retained data. It suppresses display of retained data from sections below the new value, using R-03 rules 2 – 5.
+   - The student count is computed in memory during import. ~~It is stored only as the fact that the section meets *k*, not as a number.~~ **Approved (D-071):** the student count of each retained section (always ≥ 5) is stored.
+2. **Threshold**. ~~*k* cannot be set below 5. The Administrator may raise it. Raising it does not delete retained data. It suppresses display of retained data from sections below the new value, using R-03 rules 2 – 5.~~ **Approved (D-071):** *k* is fixed at 5, with no Administrator setting. A change requires a new determination and an owner-approved, audited migration (§13.3.2 part B).
 3. **Processing**. The data of a section below *k* is processed only in memory during import. It is never written to the database, application logs, backups, temporary files, exports or error reports. The import preview tells the user that the section's evidence will be withheld and why, without showing scores.
-4. **Corrections**. A corrected import that brings a section below *k* withdraws its evidence from current calculations. Earlier versions, which met *k*, stay in the version history. Finalized snapshots are unaffected.
+4. **Corrections**. ~~A corrected import that brings a section below *k* withdraws its evidence from current calculations. Earlier versions, which met *k*, stay in the version history. Finalized snapshots are unaffected.~~ **Approved (D-070):**
+   - an accepted correction that establishes fewer than *k* students **purges all evidence versions** of the section and the statistics derived from them, and adds a withheld record;
+   - affected finalized snapshots are reissued without the section, and the originals are deleted;
+   - a purge ledger is replayed after any backup restore (§13.3.2 part A).
 5. **Record of withheld evidence (Q-50, D-067).** For each withheld import, the system records:
    - the section;
    - the instruments named in the import;
@@ -1327,8 +1366,135 @@ The restricted viewer can derive only the combined mean of CSC 310 and CSC 499, 
 - (b) The CSC 320 dataset (10 students, 4 observations) is retained.
 - (c) PLO 2 for the term is exactly 206/56.
 - (d) The displays match the table for each viewer class.
-- (e) A correction that brings a retained section below 5 students withdraws it from current calculations, and its earlier version remains in history.
-- (f) The Administrator cannot set *k* below 5.
+- (e) ~~A correction that brings a retained section below 5 students withdraws it from current calculations, and its earlier version remains in history.~~ **Replaced (D-070):** a correction that brings a retained section below 5 students purges all its evidence versions and derived statistics. Affected finalized snapshots are reissued without it. No version remains in history (see §13.3.2 part A, criteria (a) – (c)).
+- (f) ~~The Administrator cannot set *k* below 5.~~ **Replaced (D-071):** no Administrator setting for *k* exists, and *k* = 5.
+
+#### 13.3.2 Enforceability Gaps Found by REV-002 (v0.5; approved in v0.6, D-070 – D-072)
+
+Review REV-002 found three places where the approved rule (D-064, D-066, D-069) cannot be enforced as written. Each proposal below changes part of D-069. **v0.6:** the owner approved Option A in part A and the proposed rules in parts B and C (Q-53 – Q-55; D-070 – D-072). The Office of Assessment has accepted the backup lag in part A item 4 (D-074).
+
+##### A. Corrections that bring a section below *k* (REV-002-01; PD-033; Q-53)
+
+**Gap.** §13.3.1 item 4 keeps earlier evidence versions and finalized snapshots when a correction brings a section below *k*. The section's scores would then stay stored, although the section is now known to have fewer than 5 students. That contradicts "no data is retained when *k* < 5."
+
+**Rule (Option A; approved, D-070).** When an accepted correction establishes that a section has fewer than *k* students, the section's evidence is **purged**:
+
+1. All evidence versions of the section and every statistic derived only from them are permanently deleted. A withheld-evidence record replaces them, with the reason "fewer than *k* students (correction)".
+2. **Before finalization**, nothing else is affected.
+3. **After finalization**, a correction already requires reopening (D-036). On re-finalization:
+   - each snapshot that contained the section is reissued without it, with the results recomputed and an audited note "amended under the small-population rule";
+   - the original snapshot is deleted.
+
+   This is a documented exception to snapshot immutability and reproducibility (D-055).
+4. **Backups.** A backup taken before the purge still holds the data until that backup expires. Each purge is written to a non-identifying purge ledger (section ID and date). After any restore, the ledger is replayed so that purged data is not resurrected. The backup retention period becomes the maximum lag. **The Office of Assessment accepted this lag (D-074).**
+5. A purge is a destructive database operation. It runs only through this rule, is audited, and needs the owner's approval as a design feature (`CLAUDE.md`).
+
+**Option B (alternative; not adopted).** Purge only when the correction shows the section **never** met *k*, for example when a student counted earlier proves to be the Test Student. Keep earlier versions when the section met *k* at the time and fell below later through a late withdrawal. B preserves more history but requires the importer to state why the count changed. It also relies on the office accepting that "fewer than 5" is judged as of the original import.
+
+**Synthetic example (Option A).** CSC 330-01 is imported with 5 eligible students: one 10-point assignment scored 8, 6, 10, 4 and 7, a mean of 3.50. PLO 2 also draws on CSC 201 (N 40, mean 4.00).
+
+| State | CSC 330 storage | PLO 2 |
+|---|---|---|
+| After the first import | Version 1 retained (N 5, total 17.5) | (160 + 17.5) / 45 = 3.94 |
+| A correction identifies one student as withdrawn: 4 eligible students | **All versions deleted**; withheld record added; purge ledger entry | 160 / 40 = 4.00, with "1 section withheld" |
+
+Acceptance criteria:
+
+- (a) After the correction, no table, cache, export or snapshot holds a CSC 330 distribution, mean or N.
+- (b) PLO 2 is exactly 4.00.
+- (c) Restoring a backup taken between the two states, then replaying the ledger, leaves no CSC 330 evidence.
+
+##### B. Raising *k* (REV-002-02; PD-034; Q-54)
+
+**Gap.** §13.3.1 item 2 lets the Administrator raise *k* and suppress retained sections below the new value. Item 1 stores only whether a section met *k*, not its student count. A stored "met 5" flag cannot tell a 6-student section from a 12-student one, and the source files have been discarded, so the count cannot be recovered.
+
+**Rule (approved, D-071).**
+
+1. **Fix *k* at 5 in the application.** There is no Administrator setting. Changing *k* is a policy change. It requires a new determination by the Office of Assessment and an owner-approved, audited data migration that applies the new value to existing sections, as either suppression or purge, as the determination directs.
+2. **Store the student count of each retained section.** Every such section has 5 or more students. The count is a section attribute, not student-linked information. This makes a future migration possible. It reverses the Q-52(b) detail, which stored only a flag.
+
+**Alternative (not adopted).** Keep an Administrator setting, but apply a raised *k* only to imports made after the change. Existing sections remain as they are. This needs no stored count, but sections of the same size would then be treated differently depending on when they were imported.
+
+**Synthetic example.** Under the proposed rule, sections of 6 and 12 students are both retained at *k* = 5, with stored counts 6 and 12. If a future determination sets *k* = 10, the approved migration selects the 6-student section from its stored count and applies the directed treatment. The 12-student section is unaffected. Without stored counts, the migration could not distinguish the two sections.
+
+##### C. Establishing the student count for anonymous imports (REV-002-03; PD-035; Q-55)
+
+**Gap.** Frequency CSV, manual frequency entry and anonymous score lists contain observations, not students. Thirty observations can come from 4 students across 8 components. §13.3.1 assumed the count is "computed in memory during import", which is possible only for student-row files such as the Canvas gradebook CSV.
+
+**Key fact.** Each student contributes at most one observation to each component. So the largest component N in a section is a lower bound on its number of students. If any component has 5 or more valid observations, the section has at least 5 students. The converse does not hold: 10 students with 4 observations on every component cannot be detected from the data.
+
+**Rule (approved, D-072).** Retention eligibility is established by import path:
+
+1. **Student-row imports** (for example, the gradebook CSV): the count of distinct student rows, excluding the Test Student and students identified as withdrawn, computed in memory.
+2. **Anonymous imports** (frequency CSV, manual frequency or score entry):
+   - The importer must **declare the section's number of students**. The declaration is audited as an attestation, with the importer's identity and the time.
+   - A declaration smaller than the largest component N is rejected as inconsistent.
+   - The declared count is the count that is stored (PD-034).
+   - If an administrative enrollment count exists for the section (for example, from the SCT-007 bulk section import), it is used instead, and the declaration is checked against it. *v0.8: this sub-item is **removed** (part D; Q-56, D-073). No enrollment figure establishes eligibility.*
+3. **Fail closed.** If no count can be established, the import is withheld, not retained.
+4. **Residual risk (documented).** A false declaration (for example, 5 for a 4-student section) cannot be detected from anonymous data. Attestation and audit are the control.
+
+**Synthetic example.** A frequency file for CSC 340-01 holds 30 valid observations across 8 components (4, 4, 4, 4, 4, 4, 4 and 2). The largest component N is 4.
+
+| Declaration | Result |
+|---|---|
+| None | Withheld (fail closed) |
+| 3 | Rejected: below the largest component N (4) |
+| 4 | Withheld: fewer than 5 students; withheld record added |
+| 6 | Retained under attestation; count 6 stored; the declaration is audited |
+
+The file never passes because its 30 observations exceed 5.
+
+Acceptance criteria:
+
+- (a) The four rows above behave exactly as shown.
+- (b) A frequency file with a component of N = 7 and a declaration of 6 is rejected as inconsistent.
+- (c) A gradebook CSV with 4 eligible student rows is withheld without asking for a declaration.
+
+##### D. Administrative enrollment counts (REV-003-01; v0.7; approved in v0.8, D-073)
+
+**Gap.** Part C item 2 lets an "administrative enrollment count" replace the importer's declaration. It does not say:
+
+- where the count comes from;
+- when it is taken;
+- whether it covers a section or a section group;
+- whether it excludes withdrawn students and the Test Student.
+
+Enrollment lists usually include students who later withdrew. A count of 6 that includes 2 withdrawals would pass *k* = 5 with only 4 eligible students. No such count is defined anywhere in the catalogue either. SCT-007 imports courses, sections and instructor assignments, not enrollment. The sub-item is also internally inconsistent: the count is "used instead" of the declaration, yet "the declaration is checked against it".
+
+**Rule (approved, D-073).** Remove the administrative-count path.
+
+1. For anonymous imports, retention eligibility is established **only** by the importer's audited declaration of **eligible** students.
+2. The declaration form states the D-069(a) definition: students enrolled at the time of grading, excluding students identified as withdrawn and the Canvas Test Student. For a section group, the count is the total across the group's sections.
+3. The existing checks are unchanged:
+   - a declaration below the largest component N is rejected;
+   - a declaration below 5 withholds the evidence;
+   - no declaration withholds the evidence (fail closed);
+   - the declared count is stored (D-071).
+4. No enrollment figure from any other source can establish eligibility.
+
+**Alternative (not adopted).** Keep an administrative path, but define it fully as an Administrator-entered *eligible-student* count per section, using:
+
+- **source:** the end-of-term registrar roster, excluding withdrawals;
+- **timing:** effective at the grading deadline;
+- **section groups:** the sum across the group's sections;
+- **control:** an audited attestation by the Administrator.
+
+This adds a data-entry task and a second attestor further from the data, and it does not remove the declaration's residual risk. Its only benefit is sparing instructors one field per anonymous import.
+
+**Synthetic example.** CSC 350-01 lists 6 enrollments; 2 students withdrew, leaving 4 eligible. An anonymous frequency file has a largest component N of 4.
+
+| Situation | Result under the approved rule |
+|---|---|
+| An enrollment figure of 6 is known, and there is no declaration | **Withheld** (fail closed); the 6 is not used |
+| Declaration of 4 eligible students | **Withheld**: fewer than 5; withheld record added |
+| Declaration of 6, counting the withdrawn students contrary to the form | Retained under attestation; audited. This is the documented residual risk of part C item 4. |
+
+Acceptance criteria:
+
+- (a) No code path uses an unfiltered or administrative enrollment figure to establish retention eligibility.
+- (b) The first two rows behave exactly as shown.
+- (c) The declaration form displays the eligibility definition.
 
 ### 13.4 R-02 — Exceptional-Data Precedence (Q-10)
 

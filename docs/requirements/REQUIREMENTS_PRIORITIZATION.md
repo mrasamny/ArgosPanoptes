@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` |
-| Version | 0.4 (small-population rule per Q-49 – Q-51 applied) |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.4) |
+| Version | 0.9 (response to review REV-004) |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9) |
 | Phase | Phase 1 — Requirements Analysis |
 | Source | `docs/PROJECT_SPECIFICATION.md` (commit `e7afc48`); `docs/requirements/REQUIREMENTS_REVIEW.md` |
 | Status | Draft. Identifiers are **provisional** until the SRS is approved. |
@@ -191,12 +191,13 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | PRV-004 | No preserved ordering or relationships that would allow an individual record to be reconstructed | 5.11.4 | M | Yes | Spec |
 | PRV-005 | Transient processing has access control, retention limits and secure disposal | 5.11.4 | M | Yes | Spec |
 | PRV-006 | Prefer client-side sanitization where practical (a preference; location decided in P4) | 5.11.4 | D | TBD (P4) | Approved (Q-24, D-041) |
-| PRV-007 | Small-population controls: *k* = 5 (may be raised, never set below 5); full-detail and restricted viewer classes; display suppression for restricted viewers of retained datasets with fewer than *k* observations | 6.1 | M | Yes | Approved (Q-02, Q-48; D-019, D-065); amended by D-064, D-066; details confirmed (Q-52, D-069) |
+| PRV-007 | Small-population controls: *k* = 5 (fixed); full-detail and restricted viewer classes; display suppression for restricted viewers of retained datasets with fewer than *k* observations | 6.1 | M | Yes | Approved (Q-02, Q-48; D-019, D-065); amended by D-064, D-066; details confirmed (Q-52, D-069); *k* fixed at 5, no setting (D-071) |
 | PRV-008 | No student information in findings or audit records (guidance and warnings) | 5.18, 5.21 | M | Yes | Spec + Review (SEC-05) |
 | PRV-009 | Duplicate-detection fingerprints are computed only from sanitized data | 6.4 | M | Yes | Review (SEC-10) |
 | PRV-010 | Complementary suppression across disjoint parts and term units for restricted viewers; exports apply the requester's visibility and are labelled when they contain small-population detail | 6.1 | M | Yes | Approved (R-03, D-065). Active for retained datasets with fewer than 5 observations (D-066). |
-| PRV-011 | **Non-retention below *k* students:** evidence from a section (or section group) with fewer than *k* students is processed in memory only. It is never written to the database, logs, temporary files, backups or exports, and contributes to no calculation. Sections with *k* or more students are retained in full, including datasets with fewer than *k* observations. The import preview states that a section will be withheld, without showing scores. A correction that brings a section below *k* withdraws its evidence from current calculations. | 4.1, 6.1 | M | Yes | Approved (Q-47, Q-49; D-064, D-066); details and SA-02 approved (Q-52, D-069) |
+| PRV-011 | **Non-retention below *k* students:** evidence from a section (or section group) with fewer than *k* students is processed in memory only. It is never written to the database, logs, temporary files, backups or exports, and contributes to no calculation. Sections with *k* or more students are retained in full, including datasets with fewer than *k* observations. The import preview states that a section will be withheld, without showing scores. An accepted correction that brings a section below *k* **purges all its evidence versions** and derived statistics, adds a withheld record, and reissues affected finalized snapshots without the section; a purge ledger is replayed after any backup restore. Each retained section's student count is stored. | 4.1, 6.1 | M | Yes | Approved (Q-47, Q-49; D-064, D-066); details and SA-02 approved (Q-52, D-069); corrections purge all versions (D-070); retained sections store their student count (D-071) |
 | PRV-012 | Record of withheld evidence (section, instruments, reason, audit details; no student count, observation count or score). Reports and coverage state that withheld evidence is excluded. | 6.1 | M | Yes | Approved (Q-50, D-067) |
+| PRV-013 | **Retention eligibility by import path:** student-row imports count eligible rows in memory; anonymous imports (frequency CSV, manual entry) require the importer's audited declaration of the section's **eligible** students (definition shown on the form), no smaller than the largest component N; withheld if no declaration is given. No enrollment figure from another source establishes eligibility. | 4.1, 5.11.3 | M | Yes | Approved (Q-55, Q-56; D-072, D-073) |
 
 ### 4.10 Evidence Storage (EVD)
 
@@ -412,11 +413,11 @@ This is a mapping of the specification's MVP list (§7 Phase 6) to the catalogue
 
 | Class | Count |
 |---|---:|
-| Mandatory (M) | 187 |
+| Mandatory (M) | 188 |
 | Desirable (D) | 18 |
 | Future (F) | 11 |
 | Out of scope (X) | 10 |
 | Rejected (R) | 3 |
-| **Total catalogued** | **229** |
+| **Total catalogued** | **230** |
 
 These are exact counts of this draft catalogue. They will change as open questions are resolved and the SRS is finalized.
