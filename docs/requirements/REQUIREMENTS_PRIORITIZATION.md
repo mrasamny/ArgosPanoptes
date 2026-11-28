@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` |
-| Version | 0.9 (response to review REV-004) |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9) |
+| Version | 0.10 (editorial clarifications after review REV-005; CRS-001 and WKF-007 updated for D-076; CAL-020 and CAL-023 for D-077; USR-008 for D-078 and D-079) |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9); 2026-11-28 (v0.10) |
 | Phase | Phase 1 — Requirements Analysis |
 | Source | `docs/PROJECT_SPECIFICATION.md` (commit `e7afc48`); `docs/requirements/REQUIREMENTS_REVIEW.md` |
-| Status | Draft. Identifiers are **provisional** until the SRS is approved. |
+| Status | Approved with the requirements analysis (D-075) and the SRS (D-080). Identifiers are **baselined**. |
 
 ## 1. Purpose
 
@@ -77,12 +77,12 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | USR-005 | A Director creates or provisions instructor accounts within scope | 5.2.2 | M | Yes | Spec |
 | USR-006 | A cross-program Director sees course-level aggregates of other units' courses in the curriculum; no section-level detail and no modify rights | 5.2.2 | M | Yes | Approved (Q-18, D-035) |
 | USR-007 | Read-only stakeholder access (deans, OIE, accreditation liaisons) through read-only scope | 5.2 | M | Yes | Approved (Q-17, D-034) |
-| USR-008 | Authentication by local accounts **and** an external OAuth 2.0/OIDC provider (for example, self-hosted Authentik), both on one internal user record. No dependency on a DSU SSO trust. MFA for Administrators. | 6.1 | M | Yes | Approved (Q-25, D-042); rules R-05 approved (D-065) |
+| USR-008 | Authentication by local accounts **and** an external OAuth 2.0/OIDC provider (for example, self-hosted Authentik), both on one internal user record. No dependency on a DSU SSO trust. MFA for Administrators. | 6.1 | M | Yes | Approved (Q-25, D-042); rules R-05 approved (D-065); Administrator OIDC MFA checked by the application, failing closed (Q-59, Q-60; D-078, D-079) |
 | USR-009 | Bulk user provisioning from CSV | 6.2 | D | No | Review |
 | USR-010 | A Director or Administrator may reassign a section's assessment, with an audited reason. Self-submitted assessments are finalized by a different authorized person. | 5.16 | M | Yes | Approved (Q-20, D-037) |
 | USR-011 | Account linking: an external identity is linked only by an Administrator, or by a verified email matching exactly one provisioned user; no self-registration | 6.1 | M | Yes | Approved (R-05, D-065) |
 | USR-012 | Administrator-initiated password reset (one-time credential, forced change, audited); self-service email reset later | 6.1 | M | Yes | Approved (R-05, D-065) |
-| USR-013 | Disable local or OIDC login per user and globally (with a break-glass Administrator); deactivation ends all sessions | 6.1 | M | Yes | Approved (R-05, D-065) |
+| USR-013 | Disable local or OIDC login per user; disable local login globally (keeping a break-glass Administrator); deactivation ends all sessions *(v0.10: aligned with R-05 rule 7, which defines global disablement for local login only; no change of meaning)* | 6.1 | M | Yes | Approved (R-05, D-065) |
 
 ### 4.3 Academic Terms and Periods (TRM)
 
@@ -115,7 +115,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 
 | ID | Requirement | Spec § | Class | MVP | Status |
 |---|---|---|---|---|---|
-| CRS-001 | Courses (subject, number, title, credits, owning unit, effective terms, status); no duplication across programs | 5.6 | M | Yes | Spec |
+| CRS-001 | Courses (subject, number, title, credits, owning unit, **responsible program** (D-076), effective terms, status); no duplication across programs | 5.6 | M | Yes | Spec |
 | CRS-002 | Distinguish course ownership from inclusion in a curriculum | 5.6 | M | Yes | Spec |
 | CRS-003 | Effective-dated program–course associations | 5.6 | M | Yes | Spec |
 | CRS-004 | Required or elective designation of program–course associations | 5.6 | D | Yes | Spec ("where applicable") |
@@ -127,7 +127,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | SCT-004 | Each section is bound to the applicable CLO versions and mapping versions | 5.9 | M | Yes | Spec |
 | SCT-005 | Section groups for combined Canvas shells of the same course | 5.9 | M | Yes | Approved (Q-04, D-021) |
 | SCT-006 | "Assessment required" flag per section | 5.14.13 | M | Yes | Approved (Q-12, D-029) |
-| SCT-007 | Bulk import of courses, sections and assignments from CSV | 6.2 | D | Yes | Approved (Q-34, Q-44; D-051, D-061): about 50 sections per term |
+| SCT-007 | Bulk import of courses, sections and **instructor** assignments from CSV *(v0.10: "assignments" clarified per MIS-05, its source; no change of meaning)* | 6.2 | D | Yes | Approved (Q-34, Q-44; D-051, D-061): about 50 sections per term |
 | SCT-008 | Automated SIS section import | 5.9 | F | No | Spec |
 
 ### 4.6 Curriculum Mapping (MAP)
@@ -236,10 +236,10 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | CAL-017 | Distinguish not assessed, insufficient evidence, incomplete coverage and low attainment | 5.14.13 | M | Yes | Spec |
 | CAL-018 | Report assessed CLOs relative to mapped CLOs (and to expected CLOs) | 5.14.13 | M | Yes | Spec + Review |
 | CAL-019 | Equal-weighted CLO diagnostic (definition per AMB-05) | 5.14.11 | M | Yes | Approved (Q-22, D-039) |
-| CAL-020 | Configurable threshold for the official-versus-diagnostic difference (default 0.50) | 5.14.11 | D | Yes | Approved (Q-22, D-039) |
+| CAL-020 | Configurable threshold for the official-versus-diagnostic difference (default 0.50) | 5.14.11 | D | Yes | Approved (Q-22, D-039); institution-wide Administrator setting (Q-58, D-077) |
 | CAL-021 | Equal-weighted-instrument diagnostic | — | R | — | Rejected (Q-05, D-022) |
 | CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares, coverage | 5.14.12 | M | Partial (dataset, course and instrument shares) | Spec |
-| CAL-023 | Disproportionate-contribution warnings (defaults: instrument 50%, course 60%) | 5.14.12 | M | Yes | Spec; defaults approved (Q-22, D-039) |
+| CAL-023 | Disproportionate-contribution warnings (defaults: instrument 50%, course 60%) | 5.14.12 | M | Yes | Spec; defaults approved (Q-22, D-039); institution-wide Administrator settings (Q-58, D-077) |
 | CAL-024 | Overlap detection and disclosure at each aggregation level | 5.12 | R | — | Rejected (Q-06, D-023); within-instrument overlap is prevented by CMP-008 |
 | CAL-025 | Alternative official methodologies (equal CLO, course or instrument weighting; configurable weights) | 5.14.11 | F | No | Spec |
 | CAL-026 | Retrospective analysis under a different methodology, never overwriting the original | 5.20 | F | No | Spec |
@@ -272,7 +272,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | WKF-004 | Directors cannot modify instructor evidence | 5.16 | M | Yes | Spec |
 | WKF-005 | Finalized assessments are protected; corrections create new versions | 5.16 | M | Yes | Spec |
 | WKF-006 | One workflow per section, regardless of how many programs use the course | 5.16 | M | Yes | Spec |
-| WKF-007 | Finalization and reopening authority | 5.16 | M | Yes | Approved (Q-19, D-036) |
+| WKF-007 | Finalization and reopening authority | 5.16 | M | Yes | Approved (Q-19, D-036); shared courses use the course's responsible program (Q-57, D-076) |
 | WKF-008 | Program-level report finalization for a period, creating an immutable snapshot | 5.17.7 | M | Yes | Approved (Q-19, D-036) |
 | WKF-009 | Email notifications | — | D | No | Approved (Q-35, D-052) |
 

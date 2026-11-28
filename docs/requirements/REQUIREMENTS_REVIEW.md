@@ -1606,7 +1606,7 @@ A date-range selection ending before Accelerated II ends would silently omit CSC
    - generic failure messages.
 
    These follow NIST SP 800-63B guidance.
-5. **MFA for Administrators.** Local Administrator accounts must use app-based TOTP. Administrators who log in through OIDC must have MFA enforced by the provider. This is a deployment configuration requirement.
+5. **MFA for Administrators.** Local Administrator accounts must use app-based TOTP. Administrators who log in through OIDC must have MFA enforced by the provider. This is a deployment configuration requirement. *Amended 2026-11-28 (Q-59, D-078): the application also refuses an Administrator's OIDC sign-in unless the ID token asserts a second factor, with no fallback to provider configuration (Q-60, D-079).*
 6. **Password recovery.** Email notifications are deferred (Q-35), so the MVP uses **Administrator-initiated reset**: a one-time temporary credential that must be changed at next login, with an audit entry. Self-service email reset is desirable later.
 7. **Disabling an access path:**
    - Per user: local login and OIDC login can each be disabled.

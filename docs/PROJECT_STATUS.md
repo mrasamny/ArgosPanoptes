@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-11-27 |
-| Current phase | **Phase 1 — Requirements Analysis** (requirements analysis **approved**, D-075; SRS drafting authorized) |
-| Phase status | The requirements analysis was approved by the owner on the reviewer's recommendation (D-075). The approved spec amendments are applied. The SRS is being drafted; Phase 1 completes when it is approved. |
-| Branch | `phase/requirements` (the approved requirements analysis is committed, with the owner's authorization) |
-| Next checkpoint | SRS draft → independent review → owner approval → Phase 1 complete |
+| Last updated | 2026-11-28 |
+| Current phase | **Phase 1 — Requirements Analysis** — **complete** (requirements analysis approved, D-075; SRS v1.0 approved, D-080) |
+| Phase status | **Phase 1 is complete.** The owner approved the requirements analysis (D-075) and the SRS v1.0 (D-080) on 2026-11-28, after independent reviews REV-005 – REV-007 were addressed. The owner approved v0.4's content without a further follow-up review. No owner questions are open. Phase 2 requires the owner's explicit authorization. |
+| Branch | `phase/requirements`. The requirements analysis (`2a3ec1b`) and the approved SRS are committed. Not merged or pushed. |
+| Next checkpoint | Owner authorization to begin Phase 2 (assessment methodology design) |
 
 ## Phase Overview
 
@@ -14,8 +14,8 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 | Phase | Name | Status |
 |---|---|---|
-| P1 | Requirements analysis | **In progress.** Requirements analysis (v0.9) approved (D-075). SRS drafting in progress. |
-| P2 | Assessment methodology design | Not started. Blocked on P1 approval and OIE ratification (D-018). The methodology questions (Q-41, Q-42, Q-46) are answered. |
+| P1 | Requirements analysis | **In progress.** Requirements analysis (v0.9) approved (D-075). **Complete.** Requirements analysis approved (D-075); SRS v1.0 approved (D-080). |
+| P2 | Assessment methodology design | Not started. Awaiting the owner's authorization. OIE ratification (D-018) remains pending. The methodology questions (Q-41, Q-42, Q-46) are answered. |
 | P3 | External integration feasibility | Not started. Constraint known: LTI 1.3 only (D-045). The sandbox request to DSU IT is pending. |
 | P4 | System architecture | Not started. Hosting, operations, RPO/RTO and sizing are known (D-043, D-062). Stack preferences are known (D-044). |
 | P5 | Database design | Not started |
@@ -25,6 +25,52 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-11-28 — SRS approved; Phase 1 complete
+
+- The owner approved the SRS (D-080). `SRS.md` is v1.0 (the v0.4 content), and `TRACEABILITY_MATRIX.md` v1.0 was regenerated: 187 of 187 MVP requirements covered by 182 acceptance criteria.
+- The catalogue is marked approved, with identifiers baselined.
+- Phase 1 work committed on `phase/requirements` at the owner's request.
+- Note: v0.4 (the REV-007 corrections and D-079) was approved without a further Codex follow-up review.
+
+### 2026-11-28 — Response to follow-up review REV-007 (SRS v0.4)
+
+- All three findings accepted (`docs/reviews/REV-007-RESPONSE.md`). The review file is truncated at the start: its header, summary and the opening of SRS-004-01 are missing, but every finding's correction and verification are present.
+- SRS-004-01: Administrator OIDC sign-in now fails closed without an acceptable MFA claim, even when provider MFA is configured. The accepted Q-59 wording allowed another reading, so the change was raised as Q-60 (PD-040); the owner accepted it (D-079).
+- SRS-004-02: no one, including an Administrator, can finalize a section of a course pending assignment until a responsible program is assigned (BR-R15, AC-06.5). This withdraws the v0.3 extension of the D-076 fallback.
+- SRS-004-03: the matrix's US-06 range was stale because the matrix was generated before a reordering edit. The generator now derives ranges from the story numbering and refuses to run if a story's criteria are out of order or non-contiguous.
+
+### 2026-11-28 — Response to follow-up review REV-006 (SRS v0.3)
+
+- REV-005's six findings were confirmed resolved. All three new findings were accepted and corrected (`docs/reviews/REV-006-RESPONSE.md`). The first copy of the review file was truncated; the owner supplied the complete report.
+- SRS-002-01: imports are now processed entirely in memory, with no file-backed staging. Anonymous declarations are made in the same submission. New AC-13.12 tests below-five, interrupted and undeclared uploads for surviving data.
+- SRS-002-02: new AC-02.12 verifies Administrator MFA over OIDC by deployment demonstration. The owner accepted Q-59 (D-078): the application also refuses an Administrator's OIDC sign-in unless the token asserts a second factor. R-05 rule 5 is annotated.
+- SRS-002-03: course import rows are now atomic (course, curricula and, for Administrators, responsible program). A course without a responsible program is defined as *pending assignment*: only an Administrator can finalize its sections *(changed in v0.4: no one can, until one is assigned)*. The responsible program's curriculum association cannot be ended while it is responsible (AC-06.5, AC-06.6, AC-11.8).
+- A substantive recheck of Appendix A found five more partly covered requirements (TRM-001, PRV-011, STA-004, CMP-008, STA-001), now corrected. 182 acceptance criteria.
+
+### 2026-11-28 — Response to SRS review REV-005 (SRS v0.2)
+
+- Six findings evaluated (`docs/reviews/REV-005-RESPONSE.md`): five accepted, one partially accepted (SRS-001-04; global OIDC disablement is not in the approved R-05).
+- The import preview no longer shows any data for a section below 5 students, or for an anonymous import before a valid declaration (AC-13.4, AC-14.7).
+- Bulk course and section import, per-user login controls and configurable thresholds now have acceptance criteria.
+- New SRS Appendix A maps every MVP requirement to specific acceptance criteria. The matrix (v0.2) is generated from it. This exposed 20 further untested or partly tested requirements, which are now covered. 177 acceptance criteria; 187 of 187 MVP requirements covered; 14 with an explicitly stated uncovered part.
+- AC-29.2 was corrected to the catalogued MVP filter scope.
+- Catalogue v0.10: editorial clarifications to SCT-007 ("instructor assignments", per MIS-05) and USR-013 (per R-05 item 7).
+- Proposals PD-037 (shared-course authority) and PD-038 (threshold configuration level) raised as Q-57 and Q-58.
+- **Q-57 answered: Option A (D-076).** Each course has one Administrator-assigned responsible program, whose Directors finalize, reopen and see full section detail; an Administrator finalizes when none can act. Applied to BR-R09, BR-R15, AC-06.1, AC-11.8, AC-27.4, AC-27.8, CRS-001, WKF-007 and the glossary.
+- **Q-58 accepted (D-077).** The thresholds are institution-wide Administrator settings. AS-09 is confirmed; BR-R12, BR-R13, CAL-020 and CAL-023 cite D-077.
+
+### 2026-11-27 — SRS v0.1 drafted
+
+- `docs/requirements/SRS.md`:
+  - introduction, overall description, constraints, assumptions (AS-01 – AS-08) and release scope;
+  - 15 consolidated business rules (BR-R01 – BR-R15) citing the approved decisions;
+  - **35 user stories (US-01 – US-35) with 150 acceptance criteria**, using the approved synthetic worked examples;
+  - NFR verification methods; interfaces; approvals; carried-forward risks.
+- `docs/requirements/TRACEABILITY_MATRIX.md`, generated from the catalogue and the SRS: all 230 requirements, with source, decisions, release, stories and verification.
+  - All 187 MVP requirements are covered by a story or by the NFR verification table.
+  - All AC, D-, Q-, US- and requirement references in the SRS resolve.
+- The catalogue remains the authoritative requirement text. Requirement IDs are now baselined.
 
 ### 2026-11-27 — Requirements analysis approved
 
@@ -107,15 +153,22 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | Document | Status |
 |---|---|
 | `docs/requirements/REQUIREMENTS_REVIEW.md` | v0.9. The small-population rule is §13.3.1 as amended by §13.3.2 (parts A – D). |
-| `docs/requirements/OPEN_QUESTIONS.md` | v0.8. Q-01 – Q-56 answered. |
-| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.9. IDs remain provisional until the SRS. |
+| `docs/requirements/OPEN_QUESTIONS.md` | v0.11. Q-01 – Q-60 answered. |
+| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.10, approved (D-075, D-080). IDs baselined. |
 | `docs/DECISION_LOG.md` | D-001 – D-074 recorded; no proposals pending except PD-023 simplifications (P4/P5) |
 | `docs/GLOSSARY.md` | v0.4 |
 | `docs/reviews/REV-001-RESPONSE.md` | Development response to REV-001 |
 | `docs/reviews/REV-002-RESPONSE.md` | Development response to REV-002, with the owner's decisions (§7) |
 | `docs/reviews/REV-003-RESPONSE.md` | Development response to REV-003, with the owner's decision (§7) |
-| `docs/reviews/REV-004-RESPONSE.md` | New. Development response to REV-004. |
-| SRS | **Not started.** No owner questions block it; it awaits authorization. |
+| `docs/reviews/REV-004-RESPONSE.md` | Development response to REV-004 |
+| `docs/reviews/REV-005-SRS.md` | Independent review of SRS v0.1 (reviewer's report; not modified) |
+| `docs/reviews/REV-005-RESPONSE.md` | Development response to REV-005, with the owner's decisions (§8, §9) |
+| `docs/reviews/REV-006-SRC.md` | Follow-up review of SRS v0.2 (reviewer's report; not modified; complete copy supplied by the owner) |
+| `docs/reviews/REV-006-RESPONSE.md` | Development response to REV-006 |
+| `docs/reviews/REV-007-SRS.md` | Follow-up review of SRS v0.3 (reviewer's report; not modified; truncated at the start) |
+| `docs/reviews/REV-007-RESPONSE.md` | New. Development response to REV-007. |
+| `docs/requirements/SRS.md` | **v1.0, approved (D-080).** |
+| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.0, generated from the catalogue and SRS Appendix A |
 
 ## Outstanding Items
 
@@ -149,9 +202,10 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Claude Code:** draft the SRS with user stories, acceptance criteria and a traceability matrix (authorized, D-075).
-2. **Codex:** review the SRS.
-3. **Owner:** approve the SRS, completing Phase 1. Continue the institutional actions listed above.
+1. **Owner:** decide whether to authorize Phase 2 (assessment methodology design). Phase 2's methodology decisions remain subject to OIE ratification (D-018).
+2. **Owner (optional):** have Codex verify the REV-007 corrections in SRS v1.0, since v0.4 was approved without a follow-up review.
+3. **Owner:** decide whether to merge `phase/requirements` into `main`.
+4. **Owner:** continue the institutional actions listed above.
 
 ## Change History
 
@@ -167,3 +221,12 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-27 | Office of Assessment backup determination recorded (D-074) |
 | 2026-11-27 | Independent reviewer's approval recommendation recorded |
 | 2026-11-27 | Requirements analysis approved (D-075); spec amendments applied; work committed |
+| 2026-11-27 | SRS v0.1 and traceability matrix drafted |
+| 2026-11-28 | Updated after responding to SRS review REV-005 |
+| 2026-11-28 | Owner answer to Q-57 recorded (D-076) |
+| 2026-11-28 | Owner answer to Q-58 recorded (D-077) |
+| 2026-11-28 | Updated after responding to follow-up review REV-006 (partial: report truncated) |
+| 2026-11-28 | Complete REV-006 report addressed (SRS-002-03); owner answer to Q-59 recorded (D-078) |
+| 2026-11-28 | Updated after responding to follow-up review REV-007 |
+| 2026-11-28 | Owner answer to Q-60 recorded (D-079) |
+| 2026-11-28 | SRS approved (D-080); Phase 1 complete; work committed |

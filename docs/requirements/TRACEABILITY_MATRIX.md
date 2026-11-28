@@ -1,0 +1,393 @@
+# Requirements Traceability Matrix — Academic Program Assessment System
+
+| Field | Value |
+|---|---|
+| Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
+| Version | 1.0 (accompanies SRS v1.0, approved D-080) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0) |
+| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.10 (requirements, classes, sources) and `SRS.md` v1.0 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
+
+## 1. How to Read This Matrix
+
+- **Source** gives the specification section and the decisions (D-), questions (Q-), rules (R-) and proposals (PD-) cited in the catalogue's status column.
+- **Stories** lists the SRS user stories that cover the requirement. Their acceptance criteria are in `SRS.md` §4.
+- **Acceptance criteria** lists the specific criteria that verify the requirement (SRS Appendix A). For NFRs, the method stated in SRS §5 follows.
+- **Not covered in the MVP** states any part of the requirement outside the MVP or completed in a later phase.
+- A requirement counts as covered only when it has at least one acceptance criterion or a §5 verification. Story membership alone does not count (changed in v0.2 after REV-005 SRS-001-06).
+- **Release** is MVP, MVP (partial), Post-MVP, Future, Excluded or Rejected.
+- Later phases append columns for design elements (P4 – P6) and test cases (P8 – P9).
+
+## 2. Coverage Summary
+
+| Measure | Count |
+|---|---:|
+| Catalogued requirements | 230 |
+| In the MVP (full or partial) | 187 |
+| MVP requirements with specific acceptance criteria or a §5 verification | 187 |
+| MVP requirements with a stated uncovered part | 13 |
+| MVP requirements without coverage | 0 |
+| User stories | 35 |
+| Acceptance criteria | 182 |
+
+## 3. Matrix
+
+
+### 4.1 Institutional and Academic Structure (ORG)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| ORG-001 | Maintain academic units (colleges, departments) and their hierarchy | §5.1 | M | MVP | US-04 | AC-04.4 | — |
+| ORG-002 | Maintain academic programs with a unique internal identifier, owning unit and level (undergraduate or gradu… | §5.1 | M | MVP | US-04 | AC-04.1 | — |
+| ORG-003 | Support renaming, merging, reorganizing and discontinuing units and programs without altering historical re… | §5.1 | M | MVP (partial) | US-04 | AC-04.2, AC-04.4 | Merging and reorganizing units and programs: post-MVP |
+| ORG-004 | Maintain accreditation agencies and versioned frameworks (agency, designation, commission, version, effecti… | §5.1, 5.5 ; D-060, R-07 | M | MVP | US-09 | AC-09.1 | — |
+| ORG-005 | The application is not a Student Information System and contains no student entity | §5.1, 4.1 | M | MVP | US-04 | AC-04.3 | — |
+
+### 4.2 Users, Roles and Access Control (USR)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| USR-001 | The Administrator creates, modifies and deactivates user accounts | §5.2.1 | M | MVP | US-01 | AC-01.1, AC-01.4, AC-01.6 | — |
+| USR-002 | Three roles (Administrator, Director, Instructor); a user may hold several | §5.2 | M | MVP | US-01 | AC-01.1, AC-01.3 | — |
+| USR-003 | Permissions are scoped to academic resources: Director → program, department or college; Instructor → secti… | §5.2 ; D-034, Q-17 | M | MVP | US-03 | AC-01.1, AC-03.1, AC-03.3, AC-03.5 | — |
+| USR-004 | Authorization is enforced in both the user interface and the backend API | §5.2 | M | MVP | US-03 | AC-03.1, AC-03.4 | — |
+| USR-005 | A Director creates or provisions instructor accounts within scope | §5.2.2 | M | MVP | US-01 | AC-01.2 | — |
+| USR-006 | A cross-program Director sees course-level aggregates of other units' courses in the curriculum; no section… | §5.2.2 ; D-035, Q-18 | M | MVP | US-03 | AC-03.2 | — |
+| USR-007 | Read-only stakeholder access (deans, OIE, accreditation liaisons) through read-only scope | §5.2 ; D-034, Q-17 | M | MVP | US-03 | AC-03.3 | — |
+| USR-008 | Authentication by local accounts and an external OAuth 2.0/OIDC provider (for example, self-hosted Authenti… | §6.1 ; D-042, D-065, D-078, D-079, Q-25, Q-59, Q-60, R-05 | M | MVP | US-02 | AC-02.1 – AC-02.5, AC-02.12 | — |
+| USR-009 | Bulk user provisioning from CSV | §6.2 | D | Post-MVP | US-01 | — (not in MVP) | — |
+| USR-010 | A Director or Administrator may reassign a section's assessment, with an audited reason. Self-submitted ass… | §5.16 ; D-037, Q-20 | M | MVP | US-27 | AC-27.3, AC-27.6 | — |
+| USR-011 | Account linking: an external identity is linked only by an Administrator, or by a verified email matching e… | §6.1 ; D-065, R-05 | M | MVP | US-02 | AC-01.5, AC-02.5, AC-02.11 | — |
+| USR-012 | Administrator-initiated password reset (one-time credential, forced change, audited); self-service email re… | §6.1 ; D-065, R-05 | M | MVP | US-02 | AC-02.6 | Self-service email reset: post-MVP |
+| USR-013 | Disable local or OIDC login per user; disable local login globally (keeping a break-glass Administrator); d… | §6.1 ; D-065, R-05 | M | MVP | US-02 | AC-01.4, AC-02.7, AC-02.8 – AC-02.10 | — |
+
+### 4.3 Academic Terms and Periods (TRM)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| TRM-001 | Administrator-defined terms and sessions: code, name, type, academic year (assigned), start and end dates (… | §5.3 ; D-030, D-065, Q-13, R-04 | M | MVP | US-05 | AC-05.1, AC-05.4, AC-05.5 | — |
+| TRM-002 | Term codes are identifiers only. Ordering uses an Administrator-assigned sequence; sessions inherit their p… | §5.3 ; D-065, R-04 | M | MVP | US-05 | AC-05.1, AC-05.4 | — |
+| TRM-003 | Create, update, activate, close and reopen terms | §5.3 | M | MVP | US-05 | AC-05.4 | — |
+| TRM-004 | Terms define the effective periods of entities, mappings and records | §5.3 | M | MVP | US-05 | AC-05.1, AC-11.6 | — |
+| TRM-005 | Reporting periods as explicit term sets (a parent term with or without its sessions, academic years, named… | §5.14.14 ; D-065, Q-13, R-04 | M | MVP (partial) | US-05 | AC-05.2 | Academic years and named cycles: post-MVP |
+| TRM-006 | Optional single-level parent-term relationship for sessions; versions effective by sequence, so sessions us… | §5.3 ; D-065, R-04 | M | MVP | US-05 | AC-05.1, AC-05.3 | — |
+
+### 4.4 Outcomes (PLO, CLO, ACR)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| PLO-001 | Directors maintain PLOs (code, title, description, effective terms, status, target) | §5.4 | M | MVP | US-07 | AC-07.4 | — |
+| PLO-002 | PLO revisions never overwrite the versions used by prior assessments | §5.4 | M | MVP | US-07 | AC-07.1 | — |
+| PLO-003 | Distinguish correction, revision, replacement and discontinuation; record comparability | §5.4, 5.20 ; D-032, Q-15 | M | MVP (partial) | US-07 | AC-07.2, AC-28.3 | — |
+| CLO-001 | CLOs per course (code, description, effective terms, status, target) | §5.7 | M | MVP | US-08 | AC-08.3 | — |
+| CLO-002 | CLO versioning; no retroactive change to completed assessments | §5.7 | M | MVP | US-08 | AC-08.4 | — |
+| CLO-003 | CLOs are maintained by the owning unit; other programs map to them without modifying them | §5.7 | M | MVP | US-08 | AC-08.1 | — |
+| CLO-004 | Revision of a shared CLO flags other programs' mappings for confirmation | §5.7, 5.8 ; D-038, Q-21 | M | MVP | US-08 | AC-08.2 | — |
+| ACR-001 | Maintain accreditation outcomes within versioned frameworks | §5.5 ; D-060, R-07 | M | MVP | US-09 | AC-09.1 | — |
+| ACR-002 | Many-to-many, effective-dated PLO ↔ accreditation outcome mappings | §5.5 ; D-060, R-07 | M | MVP | US-09 | AC-09.4 | — |
+| ACR-003 | Adopt framework outcomes as PLOs without duplication (1:1 mapping created from the framework text); needed… | §5.5 ; D-060, R-07 | M | MVP | US-09 | AC-09.2 | — |
+| ACR-004 | Cross-program institutional or general-education frameworks | §2.1 ; D-033, Q-16 | F | Future | — | — (not in MVP) | — |
+
+### 4.5 Courses, Curricula and Sections (CRS, SCT)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| CRS-001 | Courses (subject, number, title, credits, owning unit, responsible program (D-076), effective terms, status… | §5.6 | M | MVP | US-06, US-11 | AC-06.1, AC-06.5, AC-06.6, AC-11.8 | — |
+| CRS-002 | Distinguish course ownership from inclusion in a curriculum | §5.6 | M | MVP | US-06 | AC-06.1 | — |
+| CRS-003 | Effective-dated program–course associations | §5.6 | M | MVP | US-06 | AC-06.1, AC-06.6, AC-11.8 | — |
+| CRS-004 | Required or elective designation of program–course associations | §5.6 | D | MVP | US-06 | AC-06.2 | — |
+| CRS-005 | Identify courses contributing evidence to a program | §5.6 | M | MVP | US-06 | AC-06.3 | — |
+| CRS-006 | Not a curriculum management system; minimal curriculum data only | §5.6 | M | MVP | US-06 | AC-06.4 | — |
+| SCT-001 | Sections: course, term, alphanumeric section number with leading zeros preserved, instructors, Canvas ID, C… | §5.9 | M | MVP | US-11 | AC-11.1 | — |
+| SCT-002 | Directors create and modify sections and assign one or more instructors | §5.9 | M | MVP | US-11 | AC-11.7 | — |
+| SCT-003 | Monitor progress; identify sections without completed assessments | §5.9 | M | MVP | US-11 | AC-11.5 | — |
+| SCT-004 | Each section is bound to the applicable CLO versions and mapping versions | §5.9 | M | MVP | US-11 | AC-11.6 | — |
+| SCT-005 | Section groups for combined Canvas shells of the same course | §5.9 ; D-021, Q-04 | M | MVP | US-11 | AC-11.3 | — |
+| SCT-006 | "Assessment required" flag per section | §5.14.13 ; D-029, Q-12 | M | MVP | US-11 | AC-11.4 | — |
+| SCT-007 | Bulk import of courses, sections and instructor assignments from CSV *(v0.10: "assignments" clarified per M… | §6.2 ; D-051, D-061, Q-34, Q-44 | D | MVP | US-11 | AC-11.2, AC-11.8, AC-11.9 | — |
+| SCT-008 | Automated SIS section import | §5.9 | F | Future | — | — (not in MVP) | — |
+
+### 4.6 Curriculum Mapping (MAP)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| MAP-001 | Many-to-many, program-specific CLO → PLO mappings | §5.8 | M | MVP | US-10 | AC-10.1 | — |
+| MAP-002 | Effective-dated or versioned mappings with history preserved | §5.8 | M | MVP | US-10 | AC-10.1 | — |
+| MAP-003 | Curriculum map views: course–program, course–CLO, CLO–PLO, PLO–accreditation outcome | §5.8 | M | MVP (partial) | US-10 | AC-10.5 | — |
+| MAP-004 | Gap analysis: unmapped PLOs and CLOs, contributing courses, insufficient coverage, multiple mapping paths | §5.8 | M | MVP | US-10 | AC-10.2 | — |
+| MAP-005 | Distinguish "addressed in the curriculum" from "evidence collected" | §5.8 | M | MVP | US-10 | AC-10.3 | — |
+| MAP-006 | Expected-evidence designation per program and term or cycle | §5.14.13 ; D-029, Q-12 | M | MVP | US-10 | AC-10.4 | — |
+| MAP-007 | Introduced / Reinforced / Mastered attribute (descriptive only; usable as a report breakdown) | §5.8 ; D-056, Q-39 | D | Post-MVP | US-10 | — (not in MVP) | — |
+| MAP-008 | Curriculum mapping heatmap visualization | §5.17.6 | D | Post-MVP | US-10 | — (not in MVP) | — |
+| MAP-009 | Alternative weighting on mappings | §5.8 | F | Future | — | — (not in MVP) | — |
+
+### 4.7 Assessment Instruments and Component Mapping (INS, CMP)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| INS-001 | Instruments per section: name, type, date, source system, external ID, maximum score, import and revision i… | §5.10 | M | MVP | US-12 | AC-12.5 | — |
+| INS-002 | Components: code or title, description, maximum score, minimum score (for nonzero-minimum rubrics), type, a… | §5.10 ; D-023, D-065, Q-06, R-01 | M | MVP | US-12 | AC-12.1 | — |
+| INS-003 | Instruments, components, evidence and mappings are distinct entities | §5.10 | M | MVP | US-12 | AC-12.4 | — |
+| INS-004 | Evidence classification: direct or indirect | — ; D-028, Q-11 | M | MVP | US-12 | AC-12.3 | — |
+| CMP-001 | Map an instrument's overall score to one or more CLOs | §5.12 | M | MVP | US-18 | AC-18.1, AC-18.3, AC-18.5 | — |
+| CMP-002 | Map individual questions or rubric criteria to one or more CLOs | §5.12 | M | MVP | US-18 | AC-18.3, AC-18.5 | — |
+| CMP-003 | Grouped components (summed per student, transient linkage only; a group is item-level) | §5.12 ; D-024, Q-07 | M | Post-MVP | — | — (not in MVP) | — |
+| CMP-004 | Distinguish the overall assignment score from the overall rubric score | §5.12 | M | MVP | US-12 | AC-12.2 | — |
+| CMP-005 | Many-to-many component ↔ CLO mappings | §5.12 | M | MVP | US-18 | AC-18.3 | — |
+| CMP-006 | Reuse mappings across sections in a term, with validation | §5.12 | M | MVP | US-19 | AC-19.1 | Cross-term reuse (CMP-007): post-MVP |
+| CMP-007 | Reuse mappings across terms (mapping templates matched to new Canvas IDs) | §5.12, 6.2 | M | Post-MVP | — | — (not in MVP) | — |
+| CMP-008 | Exclusive selection mode per instrument: map either one total-level component or any item-level components,… | §5.12 ; D-022, D-065, Q-05, Q-06, R-01 | M | MVP | US-18 | AC-18.1, AC-18.2, AC-19.1 | — |
+| CMP-009 | Granularity guidance and warnings | §5.14.10 ; D-022, Q-05 | R | Rejected | — | — (not in MVP) | — |
+| CMP-010 | Preview attainment before submission | §5.12 | M | MVP | US-20 | AC-20.1 | — |
+
+### 4.8 Import (IMP)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| IMP-001 | Standardized CSV import of instruments, components, maximum scores and anonymous scores or frequencies, wit… | §5.11.3 | M | MVP | US-14 | AC-14.1, AC-14.2 | — |
+| IMP-002 | Manual entry of scores and of score frequencies | §5.11.3 | M | MVP | US-14 | AC-14.6 | — |
+| IMP-003 | Excel (XLSX) import | §5.11.3 | D | Post-MVP | — | — (not in MVP) | — |
+| IMP-004 | Canvas file import (formats determined in Phase 3; at least the gradebook CSV; both New and Classic Quizzes… | §5.11.2 ; D-046, Q-29 | M | MVP | US-13 | AC-13.1, AC-13.8 | File formats beyond the gradebook CSV are fixed in Phase 3 (AS-01, AS-02) |
+| IMP-005 | Associate definition files with performance files | §5.11.2 | M | MVP (partial) | US-13 | AC-13.9 | Supported definition and performance file pairs are fixed in Phase 3 |
+| IMP-006 | Canvas integration through an LTI 1.3 registration only (DSU constraint). No REST developer key, no persona… | §5.11.1 ; D-045, Q-28 | D | Post-MVP | — | — (not in MVP) | — |
+| IMP-007 | Validate imports and give clear feedback on missing or inconsistent data | §5.11.2 | M | MVP | US-13 | AC-11.2, AC-13.6, AC-14.3, AC-14.4, AC-17.3 | — |
+| IMP-008 | Modular import adapters feeding one standardized internal representation | §5.11.5 | M | MVP | US-13 | AC-13.10 | — |
+| IMP-009 | Reimport handling: detect exact duplicates automatically, propose revisions, and have the user declare new… | §5.11.6 | M | MVP | US-16 | AC-16.1, AC-16.2 | — |
+| IMP-010 | Apply the exceptional-data rules during import: an auto-assigned zero is valid; missing, excused, ungraded,… | §5.14.13 ; D-027, D-059, Q-10, Q-42, R-02 | M | MVP | US-17 | AC-17.4 | — |
+| IMP-011 | Split combined-shell data by section during transient processing | §5.11.4 ; D-021, Q-04 | M | MVP | US-13 | AC-13.5 | — |
+| IMP-012 | Import of LMS platforms other than Canvas | §5.11.5 | F | Future | — | — (not in MVP) | — |
+| IMP-013 | Import of Canvas Outcomes / Learning Mastery Gradebook results (planned program-wide use at DSU) | — ; D-046, Q-29 | F | Future | — | — (not in MVP) | — |
+
+### 4.9 Privacy (PRV)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| PRV-001 | No student names, institutional IDs, Canvas user IDs, emails, demographics, pseudonymous IDs or submission… | §4.1 | M | MVP | US-13 | AC-13.1 | — |
+| PRV-002 | Identifiers are discarded before persistence; original files are not retained | §4.1 | M | MVP | US-13 | AC-13.1, AC-13.2 | — |
+| PRV-003 | No identifiers in the database, file stores, logs, error reports, caches, queues, surviving temporary files… | §5.11.4 | M | MVP | US-13 | AC-13.1 | — |
+| PRV-004 | No preserved ordering or relationships that would allow an individual record to be reconstructed | §5.11.4 | M | MVP | US-13 | AC-13.3 | — |
+| PRV-005 | Transient processing has access control, retention limits and secure disposal | §5.11.4 | M | MVP | US-13 | AC-13.11, AC-13.12 | — |
+| PRV-006 | Prefer client-side sanitization where practical (a preference; location decided in P4) | §5.11.4 ; D-041, Q-24 | D | TBD | — | — (not in MVP) | — |
+| PRV-007 | Small-population controls: *k* = 5 (fixed); full-detail and restricted viewer classes; display suppression… | §6.1 ; D-019, D-064, D-065, D-066, D-069, D-071, Q-02, Q-48, Q-52 | M | MVP | US-31 | AC-15.5, AC-31.1, AC-31.2 | — |
+| PRV-008 | No student information in findings or audit records (guidance and warnings) | §5.18, 5.21 | M | MVP | US-32 | AC-32.4, AC-34.2 | — |
+| PRV-009 | Duplicate-detection fingerprints are computed only from sanitized data | §6.4 | M | MVP | US-13 | AC-16.3 | — |
+| PRV-010 | Complementary suppression across disjoint parts and term units for restricted viewers; exports apply the re… | §6.1 ; D-065, D-066, R-03 | M | MVP | US-31 | AC-31.1, AC-31.3, AC-31.4 | — |
+| PRV-011 | Non-retention below *k* students: evidence from a section (or section group) with fewer than *k* students i… | §4.1, 6.1 ; D-064, D-066, D-069, D-070, D-071, Q-47, Q-49, Q-52 | M | MVP | US-15, US-16 | AC-13.4, AC-13.11, AC-13.12, AC-14.3, AC-14.7, AC-15.1 – AC-15.3, AC-16.5 – AC-16.7, AC-35.2 | — |
+| PRV-012 | Record of withheld evidence (section, instruments, reason, audit details; no student count, observation cou… | §6.1 ; D-067, Q-50 | M | MVP | US-15 | AC-15.1, AC-15.4, AC-23.3 | — |
+| PRV-013 | Retention eligibility by import path: student-row imports count eligible rows in memory; anonymous imports… | §4.1, 5.11.3 ; D-072, D-073, Q-55, Q-56 | M | MVP | US-14 | AC-14.2 – AC-14.5, AC-15.3 | — |
+
+### 4.10 Evidence Storage (EVD)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| EVD-001 | Evidence is stored independently of outcome mappings | §4.3, 5.13 | M | MVP | US-21 | AC-21.6 | — |
+| EVD-002 | Exact anonymous score-frequency distributions per component × section × evidence version | §5.13.1 | M | MVP | US-21 | AC-13.3, AC-17.4, AC-17.5 | — |
+| EVD-003 | Raw scores and maximum scores retained as exact decimals | §5.13.1 | M | MVP | US-17 | AC-17.5 | — |
+| EVD-004 | Evidence metadata: counts of valid, missing and excluded observations (by reason); source; timestamp; data-… | §5.13.2 | M | MVP | US-17 | AC-17.4, AC-17.5 | — |
+| EVD-005 | Derived statistics are consistent with the evidence (whether computed, cached or persisted is decided in P4) | §5.13.2 | M | MVP | US-21 | AC-26.2 | — |
+| EVD-006 | Evidence identity comes from provenance (source, component, section, version), never from score values | §5.13.4 | M | MVP | US-21 | AC-21.6 | — |
+| EVD-007 | Evidence versioning; finalized versions are immutable | §5.11.6 | M | MVP | US-16 | AC-16.2, AC-16.4 | — |
+| EVD-008 | Labelled summary-only (legacy) evidence class, excluded from official results | — ; Q-23, Q-32 | F | Future | — | — (not in MVP) | — |
+| EVD-009 | An assessment context other than a section (program-level administrations) | — ; D-020, Q-03 | F | Future | — | — (not in MVP) | — |
+
+### 4.11 Calculation Engine (CAL)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| CAL-001 | Normalize as raw / max × 5 (default) | §5.14.2 | M | MVP | US-17 | AC-17.1 | — |
+| CAL-002 | Normalization rule for nonzero-minimum scales: (b) min–max, (score − min) / (max − min) × 5 | §5.14.2 ; D-025, D-058, Q-08, Q-41 | M | MVP | US-17 | AC-17.1 | — |
+| CAL-003 | Cap and floor rules for extra-credit and negative scores, with counts reported | §5.14.2 ; D-026, Q-09 | M | MVP | US-17 | AC-17.2 | — |
+| CAL-004 | An actual zero is a valid observation; missing data is never zero | §5.14.13 | M | MVP | US-17 | AC-17.4, AC-21.1 | — |
+| CAL-005 | Component attainment = T/N; no valid observations → "not calculable" | §5.14.3 | M | MVP | US-21 | AC-21.1 | — |
+| CAL-006 | Section CLO attainment = ΣT/ΣN over distinct eligible evidence | §5.14.4 | M | MVP | US-21 | AC-21.2 | — |
+| CAL-007 | Course CLO attainment across sections from unrounded sums | §5.14.5 | M | MVP | US-21 | AC-21.3 | — |
+| CAL-008 | PLO attainment directly from distinct underlying evidence, never from CLO means | §5.14.6 | M | MVP | US-22 | AC-22.1 | — |
+| CAL-009 | Deduplicate repeated mapping paths at every level | §5.14.7 | M | MVP | US-22 | AC-18.4, AC-22.1 | — |
+| CAL-010 | Shared-course evidence reused across programs through each program's mappings | §5.14.8 | M | MVP | US-22 | AC-22.2 | — |
+| CAL-011 | Accreditation outcome attainment from distinct evidence (per program) | §5.14.9 ; D-060, R-07 | M | Post-MVP | — | — (not in MVP) | — |
+| CAL-012 | Multi-term aggregation with compatibility checks, using term-effective mappings | §5.14.14 ; D-032, Q-15 | M | Post-MVP | — | — (not in MVP) | — |
+| CAL-013 | Official eligibility rules (finalized, term-effective curriculum and mappings, direct evidence) | §5.14.6 ; D-031, Q-14 | M | MVP | US-22 | AC-22.3 | — |
+| CAL-014 | Exact arithmetic; rounding only at presentation; exact threshold comparisons | §5.14.15 | M | MVP | US-21 | AC-21.4, AC-26.6 | — |
+| CAL-015 | Each result records its methodology version, rules and evidence versions | §5.14.15 | M | MVP | US-22 | AC-22.4, AC-24.4 | — |
+| CAL-016 | A single reusable engine; levels differ only in their eligibility queries | §5.14.16, 6.3 | M | MVP | US-21 | AC-21.5 | — |
+| CAL-017 | Distinguish not assessed, insufficient evidence, incomplete coverage and low attainment | §5.14.13 | M | MVP | US-23 | AC-23.1 | — |
+| CAL-018 | Report assessed CLOs relative to mapped CLOs (and to expected CLOs) | §5.14.13 | M | MVP | US-23 | AC-23.2 | — |
+| CAL-019 | Equal-weighted CLO diagnostic (definition per AMB-05) | §5.14.11 ; D-039, Q-22 | M | MVP | US-24 | AC-24.1 – AC-24.3 | — |
+| CAL-020 | Configurable threshold for the official-versus-diagnostic difference (default 0.50) | §5.14.11 ; D-039, D-077, Q-22, Q-58 | D | MVP | US-24 | AC-24.1, AC-24.4 | — |
+| CAL-021 | Equal-weighted-instrument diagnostic | — ; D-022, Q-05 | R | Rejected | — | — (not in MVP) | — |
+| CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares,… | §5.14.12 | M | MVP (partial) | US-25 | AC-25.1, AC-25.3 | — |
+| CAL-023 | Disproportionate-contribution warnings (defaults: instrument 50%, course 60%) | §5.14.12 ; D-039, D-077, Q-22, Q-58 | M | MVP | US-25 | AC-25.2, AC-25.5 | — |
+| CAL-024 | Overlap detection and disclosure at each aggregation level | §5.12 ; D-023, Q-06 | R | Rejected | — | — (not in MVP) | — |
+| CAL-025 | Alternative official methodologies (equal CLO, course or instrument weighting; configurable weights) | §5.14.11 | F | Future | — | — (not in MVP) | — |
+| CAL-026 | Retrospective analysis under a different methodology, never overwriting the original | §5.20 | F | Future | — | — (not in MVP) | — |
+| CAL-027 | Contribution analysis discloses each instrument's selection mode, mapped item count, observations and share | §5.14.12 ; D-065, R-01 | M | MVP | US-18, US-25 | AC-18.5, AC-25.1 | — |
+| CAL-028 | Identify group-graded instruments (one observation per student, as recorded) and disclose their observations | §5.14.10 ; D-063, Q-46 | M | MVP | US-25 | AC-25.4 | — |
+
+### 4.12 Statistics and Distributions (STA)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| STA-001 | Statistics: N, number of datasets, mean, median, standard deviation, minimum and maximum, quartiles, freque… | §5.15 | M | MVP | US-26 | AC-26.1, AC-30.1 | — |
+| STA-002 | Documented conventions (population SD, type-7 quantiles, inclusive thresholds, half-up rounding) | §5.15 ; D-057, Q-40 | M | MVP | US-26 | AC-26.1, AC-26.6 | — |
+| STA-003 | Distinguish observations, valid scores and unique students; never claim unique students | §5.15 | M | MVP | US-26 | AC-26.3 | — |
+| STA-004 | Pooled distributions at the component, instrument, section CLO, course CLO, PLO and accreditation outcome l… | §5.15.1 | M | MVP | US-26 | AC-26.2 | Accreditation-outcome level: with accreditation calculation, post-MVP (CAL-011) |
+| STA-005 | Each pooled-distribution mean equals the official attainment exactly | §5.15.1 | M | MVP | US-26 | AC-26.2 | — |
+| STA-006 | Histograms are for display only; official means come from exact data | §5.15.1 | M | MVP | US-26 | AC-26.4 | — |
+| STA-007 | Three distinct target measures (mean target, observation threshold, % target) with precedence | §5.15.2 ; D-039, Q-22 | M | MVP | US-26 | AC-07.3, AC-07.5, AC-26.1 | — |
+| STA-008 | Configurable performance categories | §5.15.2 | D | Post-MVP | — | — (not in MVP) | — |
+| STA-009 | Diagnostic distributions (of CLO, section and course attainment) | §5.15.3 | D | Post-MVP | — | — (not in MVP) | — |
+| STA-010 | No inferential statistics unless their assumptions are justified | §5.15.4 | M | MVP | US-26 | AC-26.5 | — |
+| STA-011 | Statistical limitations are communicated in reports | §5.15.4 | M | MVP | US-26 | AC-26.5 | — |
+
+### 4.13 Submission Workflow (WKF)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| WKF-001 | Statuses: Not Started, In Progress, Submitted, Returned for Revision, Finalized (plus "Not Required") | §5.16 | M | MVP | US-27 | AC-27.1 | — |
+| WKF-002 | Save drafts | §5.16 | M | MVP | US-27 | AC-27.2 | — |
+| WKF-003 | Submit; Director review; return for revision | §5.16 | M | MVP | US-27 | AC-27.2 | — |
+| WKF-004 | Directors cannot modify instructor evidence | §5.16 | M | MVP | US-27 | AC-27.2 | — |
+| WKF-005 | Finalized assessments are protected; corrections create new versions | §5.16 | M | MVP | US-16, US-27 | AC-16.4, AC-27.4 | — |
+| WKF-006 | One workflow per section, regardless of how many programs use the course | §5.16 | M | MVP | US-27 | AC-27.5 | — |
+| WKF-007 | Finalization and reopening authority | §5.16 ; D-036, D-076, Q-19, Q-57 | M | MVP | US-27 | AC-06.5, AC-27.3, AC-27.4, AC-27.8 | — |
+| WKF-008 | Program-level report finalization for a period, creating an immutable snapshot | §5.17.7 ; D-036, Q-19 | M | MVP | US-28 | AC-28.1 | — |
+| WKF-009 | Email notifications | — ; D-052, Q-35 | D | Post-MVP | — | — (not in MVP) | — |
+
+### 4.14 Reporting and Visualization (RPT)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| RPT-001 | Reports at any time, with preliminary and finalized results clearly distinguished | §5.17 | M | MVP | US-29 | AC-29.1 | — |
+| RPT-002 | Report filters (term, range, year, cycle, unit, program, course, section, instructor, PLO, CLO, framework,… | §5.17 | M | MVP (partial) | US-29 | AC-29.2 | Ranges, years, cycles, unit, instructor, framework and instrument-type filters: post-MVP |
+| RPT-003 | Section-level report | §5.17.1 | M | MVP | US-29 | AC-29.5 | — |
+| RPT-004 | Course-level report | §5.17.2 | M | MVP | US-29 | AC-29.4, AC-29.5 | Trends: post-MVP |
+| RPT-005 | Program-level report, including the diagnostic, contributions and coverage | §5.17.3 | M | MVP | US-30 | AC-30.1 | — |
+| RPT-006 | Traceability from a PLO result to CLOs, courses, sections, instruments and evidence | §5.17.3 | M | MVP | US-30 | AC-30.2 | — |
+| RPT-007 | Identify shared-course evidence in program reports | §5.17.3 | M | MVP | US-30 | AC-30.3 | — |
+| RPT-008 | Accreditation reports | §5.17.4 ; D-060, R-07 | M | Post-MVP | — | — (not in MVP) | — |
+| RPT-009 | Historical trend reporting | §5.17.2, 5.17.3 | M | Post-MVP | — | — (not in MVP) | — |
+| RPT-010 | Dashboards (completion, targets, coverage, disproportion, diagnostic gaps) | §5.17.5 | D | MVP (partial) | US-29 | AC-11.5 | MVP covers completion status only; target, coverage, disproportion and diagnostic dashboards are post-MVP |
+| RPT-011 | Core visualizations: histogram, actual versus target, contribution chart, official versus diagnostic compar… | §5.17.6 | M | MVP | US-29 | AC-29.3 | — |
+| RPT-012 | Other visualizations (box plots, stacked distributions, section comparisons, heatmaps, trends) | §5.17.6 | D | Post-MVP | — | — (not in MVP) | — |
+| RPT-013 | Every visualization states its period, methodology, N and meaning; accessible data-table alternatives | §5.17.6, 6.2 | M | MVP | US-29 | AC-29.3 | — |
+| RPT-014 | Finalized report metadata (period, sections, versions, methodology, targets, rules, date) | §5.17.7 | M | MVP | US-28 | AC-28.1 | — |
+| RPT-015 | Reproduce finalized reports (snapshot plus verified recomputation) | §5.17.7 ; D-055, Q-38 | M | MVP | US-28 | AC-28.2, AC-28.4 | — |
+| RPT-016 | Avoid misleading cross-program comparisons | §5.17.5 | M | MVP | US-30 | AC-30.4 | — |
+| RPT-017 | Section-level detail visibility rules for cross-program viewers | §5.2.2 ; D-035, Q-18 | M | MVP | US-31 | AC-03.2, AC-31.1 | — |
+
+### 4.15 Findings and Export (FND, EXP)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| FND-001 | Instructor findings per section and CLO | §5.18 | M | MVP | US-32 | AC-32.1 | — |
+| FND-002 | Director findings per course, CLO, PLO, program, accreditation outcome and period | §5.18 | M | MVP | US-32 | AC-32.1 | Accreditation-outcome findings: post-MVP (R-07) |
+| FND-003 | Findings are linked to the results and report versions they interpret | §5.18 | M | MVP | US-32 | AC-32.2 | — |
+| FND-004 | Rule-based indicators, distinguished from formal findings | §5.18 | D | MVP (partial) | US-32 | AC-32.3 | — |
+| EXP-001 | CSV export of results | §5.19 | M | MVP | US-33 | AC-33.1 | — |
+| EXP-002 | Markdown or plain-text export of findings and summaries (for pasting into Watermark) | §5.19 | M | MVP | US-33 | AC-33.1 | — |
+| EXP-003 | Watermark-specific assessment package | §5.19 ; D-047, Q-30 | F | Future | — | — (not in MVP) | — |
+| EXP-004 | PDF export | §5.19 | D | TBD | — | — (not in MVP) | — |
+| EXP-005 | Excel export | §5.19 | D | Post-MVP | — | — (not in MVP) | — |
+| EXP-006 | JSON export | §5.19 | D | Post-MVP | — | — (not in MVP) | — |
+| EXP-007 | Watermark API integration | §5.19 | F | Future | — | — (not in MVP) | — |
+| EXP-008 | Exports are safe against spreadsheet formula injection | §6.1 | M | MVP | US-33 | AC-33.3 | — |
+| EXP-009 | General results and findings export package (Markdown report plus CSV files; contents per review §13.7) | §5.19 ; D-047, D-065, Q-30, R-06 | M | MVP | US-33 | AC-33.1, AC-33.2 | — |
+
+### 4.16 History and Audit (HIS, AUD)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| HIS-001 | Changes to any entity listed in §5.20 never alter finalized results | §5.20 | M | MVP | US-28 | AC-04.2, AC-28.2 | — |
+| HIS-002 | Versioning strategy (immutable versions, effective dating and snapshots, scoped per SIMP-04) | §5.20 | M | MVP | US-28 | AC-07.1, AC-08.4, AC-11.6, AC-28.2 | — |
+| HIS-003 | Results from different definitions or methodologies are labelled when shown together | §5.20 | M | MVP | US-28 | AC-28.3 | — |
+| AUD-001 | Audit trail of the actions listed in §5.21 | §5.21 | M | MVP | US-34 | AC-34.1 | — |
+| AUD-002 | Audit records: user, timestamp, entity, action, previous and new values | §5.21 | M | MVP | US-34 | AC-34.1 | — |
+| AUD-003 | Audit records contain no student information; append-only | §5.21 | M | MVP | US-34 | AC-34.2 | — |
+| AUD-004 | Administrators can access audit logs | §5.2.1 | M | MVP | US-34 | AC-34.3 | — |
+
+### 4.17 Nonfunctional Requirements (NFR)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| NFR-SEC-001 | Secure authentication and authorization; least privilege; deny by default | §6.1 | M | MVP | US-03 | AC-03.4; Test: AC-03.4 role matrix; deny-by-default endpoint scan | — |
+| NFR-SEC-002 | TLS in transit; encryption at rest for the database, backups and secrets | §6.1 | M | MVP | — | Inspection, test: TLS-only endpoints; database, backups and secrets encrypted at rest | — |
+| NFR-SEC-003 | Canvas credentials: personal access tokens are not used (not permitted at DSU); any LTI 1.3 tokens are encr… | §6.1 ; D-045, Q-28 | M | MVP | — | Inspection: No personal access token use anywhere. Any LTI tokens are encrypted, minimally scoped and revocable. | — |
+| NFR-SEC-004 | Hardened file handling: XML external entities, zip bombs, zip slip, size and type limits, macro-enabled fil… | §6.1 | M | MVP | US-13 | AC-13.6; Test: AC-13.6 | — |
+| NFR-SEC-005 | Protection against the OWASP Top 10 classes of vulnerability | §6.1 | M | MVP | — | Test, review: OWASP Top 10 review and automated scanning before release | — |
+| NFR-SEC-006 | Privacy-safe logging and error reporting (no request bodies on import endpoints) | §5.11.4 | M | MVP | US-13 | AC-13.7; Test: AC-13.7 | — |
+| NFR-SEC-007 | Local password security: Argon2id (or equivalent) hashing, minimum 12 characters, breached-password check,… | §6.1 ; D-065, R-05 | M | MVP | US-02 | AC-02.1 – AC-02.3, AC-02.8; Test: AC-02.1 – AC-02.3, AC-02.8 | — |
+| NFR-USA-001 | An intuitive, responsive web interface for infrequent users | §6.2 | M | MVP | — | Demonstration, usability test: First-time instructors complete import → map → submit with the in-app help only, in a moderated test with synthetic data | — |
+| NFR-USA-002 | Minimal repetitive entry; reusable mappings; bulk operations | §6.2 | M | MVP (partial) | — | AC-11.2, AC-19.1; Demonstration, usability test: First-time instructors complete import → map → submit with the in-app help only, in a moderated test with synthetic data | — |
+| NFR-USA-003 | Clear status, validation messages and explanations of duplication and weighting | §6.2 | M | MVP | — | AC-27.7; Demonstration, usability test: First-time instructors complete import → map → submit with the in-app help only, in a moderated test with synthetic data | — |
+| NFR-USA-004 | WCAG 2.2 Level AA | §6.2 | M | MVP | — | AC-29.3; Test, audit: WCAG 2.2 AA automated checks plus manual keyboard and screen-reader review | — |
+| NFR-ARC-001 | Modular monolith with separated UI, business logic, data access, calculation and integrations | §6.3 | M | MVP | — | Inspection: Phase 4 architecture and ADRs; migrations; automated test suite in CI | — |
+| NFR-ARC-002 | Relational database with integrity constraints and migrations | §6.3 | M | MVP | — | Inspection: Phase 4 architecture and ADRs; migrations; automated test suite in CI | — |
+| NFR-ARC-003 | Documented backend API (internal consumers in the MVP) | §6.3 | M | MVP | — | Inspection: Phase 4 architecture and ADRs; migrations; automated test suite in CI | — |
+| NFR-ARC-004 | Automated testing; configuration; logging; error handling | §6.3 | M | MVP | — | Inspection: Phase 4 architecture and ADRs; migrations; automated test suite in CI | — |
+| NFR-ARC-005 | Backup and recovery: RPO 4 months, RTO 1 week; a documented restore procedure the owner can run | §6.3 ; D-062, Q-45 | M | MVP | US-35 | AC-35.1, AC-35.2; Demonstration: AC-35.1 | — |
+| NFR-ARC-006 | A justified technology stack; avoid proprietary dependencies. The owner is familiar with Python/Flask, Reac… | §6.3 ; D-044, Q-27 | M | MVP | — | Inspection: Phase 4 architecture and ADRs; migrations; automated test suite in CI | — |
+| NFR-INT-001 | Referential integrity; no duplicate academic entities | §6.4 | M | MVP | US-22 | AC-06.1, AC-11.2, AC-11.8; Test: Unique constraints; AC-16.1 – AC-16.2; validation before calculation | — |
+| NFR-INT-002 | Duplicate-import prevention; no inflation of observation counts | §6.4 | M | MVP | US-16 | AC-16.1, AC-16.2; Test: Unique constraints; AC-16.1 – AC-16.2; validation before calculation | — |
+| NFR-INT-003 | Validation before calculation; consistency between evidence and derived statistics | §6.4 | M | MVP | US-21 | AC-26.2; Test: Unique constraints; AC-16.1 – AC-16.2; validation before calculation | — |
+| NFR-PRF-001 | Supports university-wide scale (multiple colleges, years of history, concurrent users). Sizing target: abou… | §6.5 ; D-062, Q-45 | M | MVP (partial) | — | Test: Load test at 20 concurrent users and 60 sections × 10 years of synthetic evidence. Response targets are set in Phase 4. | Response-time targets are set in Phase 4 |
+| NFR-PRF-002 | Efficient distinct-evidence resolution over complex mappings | §6.5 | M | MVP | US-22 | Test: PLO resolution over complex synthetic mapping graphs within the Phase 4 target | Target set in Phase 4 |
+| NFR-OPS-001 | Deployment on an existing server in DSU's cloud tenancy; operated and supported by the owner, so deployment… | — ; D-043, D-062, Q-26, Q-45 | M | MVP | US-35 | AC-35.1, AC-35.4; Inspection, demonstration: US-35 | — |
+| NFR-OPS-002 | Retain evidence and finalized results for at least 10 years, subject to the DSU records schedule | — ; D-050, Q-33 | M | MVP | US-35 | AC-35.3; Inspection, demonstration: US-35 | — |
+| NFR-DOC-001 | Markdown documentation for Administrators, Directors, Instructors, developers and system administrators | §7 (Phase 8) | M | MVP (partial) | US-35 | AC-35.4; Inspection, demonstration: US-35 | — |
+| NFR-TST-001 | Calculation property tests (the 10 properties in spec §7 Phase 8), plus overlap and exact-threshold cases | §7 (Phase 8) | M | MVP | — | AC-21.4, AC-22.1, AC-26.2; Test: The 10 calculation properties of spec §7 Phase 8, plus the exact-threshold and deduplication cases (AC-21.4, AC-22.1) | — |
+| NFR-TST-002 | Privacy tests: seeded synthetic identifiers must not be recoverable from any storage, log or temporary loca… | §7 (Phase 8) | M | MVP | US-13 | AC-13.1, AC-13.12, AC-15.1, AC-16.5 – AC-16.7; Test: AC-13.1, AC-13.12, AC-15.1, AC-16.5 – AC-16.7 | — |
+| NFR-TST-003 | Tests for the role and permission matrix | §7 (Phase 8) | M | MVP | US-03 | AC-03.4; Test: AC-03.4 | — |
+
+### 4.18 Explicitly Out of Scope (X)
+
+| ID | Requirement (summary) | Source | Class | Release | Stories | Acceptance criteria / verification | Not covered in the MVP |
+|---|---|---|---|---|---|---|---|
+| X-001 | Student records, student entities or student-level tracking | — | X | Excluded | — | — (not in MVP) | — |
+| X-002 | Student Information System functionality | — | X | Excluded | — | — (not in MVP) | — |
+| X-003 | Curriculum management system functionality | — | X | Excluded | — | — (not in MVP) | — |
+| X-004 | Corrective action planning, resource requests, implementation tracking, closing the loop | — | X | Excluded | — | — (not in MVP) | — |
+| X-005 | Student-level or cohort attainment; unique-student attainment rates | — | X | Excluded | — | — (not in MVP) | — |
+| X-006 | Replacing Watermark | — | X | Excluded | — | — (not in MVP) | — |
+| X-007 | A full assessment-plan module (PLO rotation schedules, methods, responsibilities) | — ; D-029, Q-12 | X | Excluded | — | — (not in MVP) | — |
+| X-008 | Storage of student work samples or artifacts | — | X | Excluded | — | — (not in MVP) | — |
+| X-009 | Inferential statistics or significance claims without justified assumptions | — | X | Excluded | — | — (not in MVP) | — |
+| X-010 | Additional primary roles | — ; D-034, Q-17 | X | Excluded | — | — (not in MVP) | — |
+
+## 4. Story Index
+
+| Story | Title | Requirements | Acceptance criteria |
+|---|---|---|---|
+| US-01 | Manage users and role assignments | USR-001, USR-002, USR-005, USR-009 | AC-01.1 – AC-01.6 (6) |
+| US-02 | Sign in with a local account or OIDC | NFR-SEC-007, USR-008, USR-011, USR-012, USR-013 | AC-02.1 – AC-02.12 (12) |
+| US-03 | Scoped authorization | NFR-SEC-001, NFR-TST-003, USR-003, USR-004, USR-006, USR-007 | AC-03.1 – AC-03.5 (5) |
+| US-04 | Maintain units and programs | ORG-001, ORG-002, ORG-003, ORG-005 | AC-04.1 – AC-04.4 (4) |
+| US-05 | Define terms, sessions and periods | TRM-001, TRM-002, TRM-003, TRM-004, TRM-005, TRM-006 | AC-05.1 – AC-05.5 (5) |
+| US-06 | Maintain courses and curriculum | CRS-001, CRS-002, CRS-003, CRS-004, CRS-005, CRS-006 | AC-06.1 – AC-06.6 (6) |
+| US-07 | Maintain PLOs and targets | PLO-001, PLO-002, PLO-003 | AC-07.1 – AC-07.5 (5) |
+| US-08 | Maintain CLOs | CLO-001, CLO-002, CLO-003, CLO-004 | AC-08.1 – AC-08.4 (4) |
+| US-09 | Maintain the ABET framework and adopt its outcomes | ACR-001, ACR-002, ACR-003, ORG-004 | AC-09.1 – AC-09.4 (4) |
+| US-10 | Map CLOs to PLOs and review the curriculum map | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008 | AC-10.1 – AC-10.5 (5) |
+| US-11 | Set up sections and instructors | CRS-001, SCT-001, SCT-002, SCT-003, SCT-004, SCT-005, SCT-006, SCT-007 | AC-11.1 – AC-11.9 (9) |
+| US-12 | Define instruments and components | CMP-004, INS-001, INS-002, INS-003, INS-004 | AC-12.1 – AC-12.5 (5) |
+| US-13 | Import a Canvas gradebook export | IMP-004, IMP-005, IMP-007, IMP-008, IMP-011, NFR-SEC-004, NFR-SEC-006, NFR-TST-002, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-009 | AC-13.1 – AC-13.12 (12) |
+| US-14 | Enter anonymous evidence (standardized CSV or manual entry) | IMP-001, IMP-002, PRV-013 | AC-14.1 – AC-14.7 (7) |
+| US-15 | Withhold evidence from small sections | PRV-011, PRV-012 | AC-15.1 – AC-15.5 (5) |
+| US-16 | Reimport, revise and correct evidence | EVD-007, IMP-009, NFR-INT-002, PRV-011, WKF-005 | AC-16.1 – AC-16.7 (7) |
+| US-17 | Apply normalization and exceptional-data rules | CAL-001, CAL-002, CAL-003, CAL-004, EVD-003, EVD-004, IMP-010 | AC-17.1 – AC-17.5 (5) |
+| US-18 | Map components to CLOs with an exclusive selection mode | CAL-027, CMP-001, CMP-002, CMP-005, CMP-008 | AC-18.1 – AC-18.5 (5) |
+| US-19 | Reuse mappings across sections | CMP-006 | AC-19.1 – AC-19.2 (2) |
+| US-20 | Preview attainment before submission | CMP-010 | AC-20.1 – AC-20.1 (1) |
+| US-21 | Calculate section and course CLO attainment | CAL-005, CAL-006, CAL-007, CAL-014, CAL-016, EVD-001, EVD-002, EVD-005, EVD-006, NFR-INT-003 | AC-21.1 – AC-21.6 (6) |
+| US-22 | Calculate PLO attainment from distinct evidence | CAL-008, CAL-009, CAL-010, CAL-013, CAL-015, NFR-INT-001, NFR-PRF-002 | AC-22.1 – AC-22.4 (4) |
+| US-23 | Distinguish coverage and status | CAL-017, CAL-018 | AC-23.1 – AC-23.3 (3) |
+| US-24 | Equal-weighted CLO diagnostic | CAL-019, CAL-020 | AC-24.1 – AC-24.4 (4) |
+| US-25 | Contribution analysis and warnings | CAL-022, CAL-023, CAL-027, CAL-028 | AC-25.1 – AC-25.5 (5) |
+| US-26 | Statistics, pooled distributions and targets | STA-001, STA-002, STA-003, STA-004, STA-005, STA-006, STA-007, STA-010, STA-011 | AC-26.1 – AC-26.6 (6) |
+| US-27 | Submit, review, return and finalize a section assessment | USR-010, WKF-001, WKF-002, WKF-003, WKF-004, WKF-005, WKF-006, WKF-007 | AC-27.1 – AC-27.8 (8) |
+| US-28 | Finalize a program report and reproduce it | HIS-001, HIS-002, HIS-003, RPT-014, RPT-015, WKF-008 | AC-28.1 – AC-28.4 (4) |
+| US-29 | Section and course reports | RPT-001, RPT-002, RPT-003, RPT-004, RPT-010, RPT-011, RPT-013 | AC-29.1 – AC-29.5 (5) |
+| US-30 | Program report with traceability | RPT-005, RPT-006, RPT-007, RPT-016 | AC-30.1 – AC-30.4 (4) |
+| US-31 | Small-population display controls | PRV-007, PRV-010, RPT-017 | AC-31.1 – AC-31.4 (4) |
+| US-32 | Record findings | FND-001, FND-002, FND-003, FND-004, PRV-008 | AC-32.1 – AC-32.4 (4) |
+| US-33 | Export results and findings | EXP-001, EXP-002, EXP-008, EXP-009 | AC-33.1 – AC-33.4 (4) |
+| US-34 | Audit trail | AUD-001, AUD-002, AUD-003, AUD-004 | AC-34.1 – AC-34.3 (3) |
+| US-35 | Operate, back up and restore | NFR-ARC-005, NFR-DOC-001, NFR-OPS-001, NFR-OPS-002 | AC-35.1 – AC-35.4 (4) |

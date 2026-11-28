@@ -20,6 +20,7 @@ Definitions follow `docs/PROJECT_SPECIFICATION.md` where it defines a term. Term
 | **Course ownership** | The unit responsible for maintaining a course and its CLOs. This is distinct from **curricular inclusion**. |
 | **Curricular inclusion** | An effective-dated association of a course with a program's curriculum, optionally designated required or elective. |
 | **Shared course** | A course included in the curricula of more than one program. Its evidence is reused by each program without duplication. |
+| **Responsible program** | The one program, among those whose curricula include a course, whose Directors finalize and reopen the course's sections and see its section-level detail. Set by an Administrator (D-076). Distinct from the course's owning unit. A course without one is *pending assignment*: none of its sections can be finalized until one is assigned. |
 | **Course section** | A specific offering of a course in a term (for example, CSC 201-01, Fall 2025). It is the unit at which assessment evidence is collected. Section numbers are alphanumeric strings with leading zeros preserved. |
 | **Section group** | A declared set of sections of the *same* course in the same term whose evidence cannot be separated (for example, a combined Canvas shell without section data). It is treated as one assessment context. |
 | **CRN** | Course Reference Number. A registrar identifier for a section. |
@@ -99,7 +100,7 @@ Definitions follow `docs/PROJECT_SPECIFICATION.md` where it defines a term. Term
 | **Small population (*k*)** | *k* = 5, fixed in the application (D-071). For **retention**, *k* counts the students in a section: a section with fewer than *k* students retains no evidence (D-064, D-066). For **display**, R-03 counts observations: a retained dataset with fewer than *k* observations is suppressed for restricted viewers (D-065). |
 | **Retention eligibility** | Whether a section has at least *k* students, and so may retain evidence. Established from student rows in memory, or for anonymous imports only from the importer's audited declaration of eligible students (D-072, D-073). |
 | **Withheld evidence** | The evidence of a section with fewer than *k* students. It is processed in memory during import, then discarded, and contributes to no calculation. A record of the omission is kept, without counts or scores (D-066, D-067, D-069). Evidence of a retained section that a correction brings below *k* is purged (D-070). |
-| **Full-detail viewer** | The section's instructors, Directors with manage scope over the course-owning program, and Administrators (R-03, D-065). They see retained datasets with fewer than *k* observations, with a small-population badge. |
+| **Full-detail viewer** | The section's instructors, Directors with manage scope over the course's responsible program (D-076), and Administrators (R-03, D-065). They see retained datasets with fewer than *k* observations, with a small-population badge. |
 | **Restricted viewer** | Any other user. Their minimum reporting unit is course × term, and units with N < *k* are suppressed (R-03, D-065). |
 | **Complementary suppression** | Suppressing additional parts of an aggregate (including term units within a multi-term aggregate) so that a suppressed unit cannot be recovered by subtraction (R-03). |
 

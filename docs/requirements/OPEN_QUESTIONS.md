@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.8 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8) |
+| Version | 0.11 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.11) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | All questions (Q-01 – Q-56) answered by the owner; institutional actions pending |
+| Status | All questions (Q-01 – Q-60) answered by the owner; institutional actions pending |
 
 ## How to Use This Document
 
@@ -470,4 +470,63 @@ Review REV-002 found that three parts of the approved small-population rule (D-0
 
 **Owner answer (Q-56, verbatim):** "Accept". Status: Answered — accepted; D-073.
 
-**Suggested next step.** No owner questions remain open for Phase 1. The Office of Assessment has accepted that backups may hold purged data until they expire (D-074). The owner continues the institutional actions: OIE ratification, the Canvas sandbox and LTI confirmation (Q-28), the faculty-evaluation policy check (Q-18), and the records-schedule check (Q-33).
+**Suggested next step (v0.8).** No owner questions remained open for the requirements analysis. *(v0.9: Q-57 and Q-58 are now open; see below.)* The Office of Assessment has accepted that backups may hold purged data until they expire (D-074). The owner continues the institutional actions: OIE ratification, the Canvas sandbox and LTI confirmation (Q-28), the faculty-evaluation policy check (Q-18), and the records-schedule check (Q-33).
+
+---
+
+## Follow-Up Questions (v0.9) — Review REV-005 (SRS)
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-57 | D-036 says "the owning-program Director" finalizes, but a course is owned by a **unit** (a department or college), not a program (CRS-001), and may be in several programs' curricula. Which Directors finalize and reopen a shared course's sections, and who acts when that role is vacant or the only eligible Director submitted the assessment? The same answer defines the "course-owning program" Directors who are full-detail viewers (D-035, BR-R09). | REV-005 SRS-001-02; D-035 – D-037 | High | SRS approval | Owner | **A (PD-037):** each course records one *responsible program*, set by an Administrator. Directors with manage scope over it (directly or through its department or college) finalize and reopen; if none can act, an Administrator finalizes. **B:** Directors with manage scope over the course's owning unit. |
+| Q-58 | The approved diagnostic and warning thresholds are configurable (CAL-020, CAL-023, AMB-05), but no level is set. Make them institution-wide settings maintained by Administrators, audited, recorded with each result and kept in finalized snapshots? | REV-005 SRS-001-05; D-039 | Medium | SRS approval | Owner | Accept (PD-038). Per-program values can be added later if needed. |
+
+**Q-57 example (synthetic).** CSC 201 is owned by the Department of Computing and is in the CS and Mathematics curricula.
+
+- Under **A**, with CS as the responsible program, a CS Director finalizes CSC 201-01. A Mathematics Director cannot. If the only CS Director submitted CSC 201-01 as its instructor, an Administrator finalizes it.
+- Under **B**, a Director with manage scope over the Department of Computing finalizes. A Director whose scope is only the CS program cannot, unless they are also given department scope.
+
+A keeps D-036's program-based wording and works for program-scoped Directors, as in the CS pilot. B needs no new course attribute, but ties authority to department-level scope.
+
+**Owner answer (Q-57, verbatim):** "Accept Option A". Status: Answered — accepted; D-076.
+
+**Owner answer (Q-58, verbatim):** "Accept". Status: Answered — accepted; D-077.
+
+No owner questions remain open for the SRS.
+
+---
+
+## Follow-Up Question (v0.10) — Review REV-006 (SRS)
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-59 | R-05 rule 5 makes Administrator MFA over OIDC a provider configuration requirement, so a misconfigured provider would let an Administrator in with one factor. Should the application also refuse an Administrator's OIDC sign-in unless the ID token asserts a second factor (an `amr` MFA value or a configured `acr` value)? | REV-006 SRS-002-02; D-065 | High | SRS approval | Owner | Accept (PD-039). Phase 3/4 confirms the provider emits the claim; if it cannot, the deployment demonstration (AC-02.12) remains the control. |
+
+**Q-59 example (synthetic).** The provider's MFA policy is accidentally removed from the Administrators group. An Administrator signs in with a password only, and the token carries `amr: ["pwd"]`.
+
+- **With PD-039:** the application refuses the sign-in and audits it.
+- **Without it:** access is granted until the next configuration check under AC-02.12.
+
+A Director signing in the same way is unaffected; the check applies only to users holding the Administrator role.
+
+**Owner answer (Q-59, verbatim):** "I accept Q59." Status: Answered — accepted; D-078.
+
+No owner questions remain open for the SRS.
+
+---
+
+## Follow-Up Question (v0.11) — Review REV-007 (SRS)
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-60 | The accepted Q-59 recommendation said that if the provider cannot emit an MFA claim, "the deployment demonstration remains the control". That can be read as allowing Administrators to sign in through OIDC without the claim. Should Administrator OIDC sign-in instead **always** be refused without an acceptable claim, with Administrators using local login and TOTP and the incompatibility reported to you? | REV-007 SRS-004-01; D-078 | High | SRS approval | Owner | Accept (PD-040). Administrators keep a working login (local with TOTP), so failing closed costs no access. |
+
+**Q-60 example (synthetic).** The provider is configured to require MFA for the Administrators group, but its tokens carry no `amr` or `acr` value.
+
+- **With PD-040:** every Administrator OIDC sign-in is refused and audited, the owner is told of the incompatibility, and Administrators sign in locally with TOTP.
+- **Under the PD-039 wording:** sign-in could be allowed on the strength of the provider configuration alone, which the application cannot verify.
+
+**Owner answer (Q-60, verbatim):** "Accept". Status: Answered — accepted; D-079.
+
+No owner questions remain open for the SRS.
+
