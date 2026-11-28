@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` |
-| Version | 0.10 (editorial clarifications after review REV-005; CRS-001 and WKF-007 updated for D-076; CAL-020 and CAL-023 for D-077; USR-008 for D-078 and D-079) |
+| Version | 0.10 (editorial clarifications after review REV-005; CRS-001 and WKF-007 updated for D-076; CAL-020 and CAL-023 for D-077; USR-008 for D-078 and D-079; STA-008, CAL-022 and RPT-004 for D-081 and D-082) |
 | Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9); 2026-11-28 (v0.10) |
 | Phase | Phase 1 — Requirements Analysis |
 | Source | `docs/PROJECT_SPECIFICATION.md` (commit `e7afc48`); `docs/requirements/REQUIREMENTS_REVIEW.md` |
@@ -238,7 +238,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | CAL-019 | Equal-weighted CLO diagnostic (definition per AMB-05) | 5.14.11 | M | Yes | Approved (Q-22, D-039) |
 | CAL-020 | Configurable threshold for the official-versus-diagnostic difference (default 0.50) | 5.14.11 | D | Yes | Approved (Q-22, D-039); institution-wide Administrator setting (Q-58, D-077) |
 | CAL-021 | Equal-weighted-instrument diagnostic | — | R | — | Rejected (Q-05, D-022) |
-| CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares, coverage | 5.14.12 | M | Partial (dataset, course and instrument shares) | Spec |
+| CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares, coverage | 5.14.12 | M | Partial (dataset, course and instrument shares; dichotomous share, D-082) | Spec; Q-62 (D-082) |
 | CAL-023 | Disproportionate-contribution warnings (defaults: instrument 50%, course 60%) | 5.14.12 | M | Yes | Spec; defaults approved (Q-22, D-039); institution-wide Administrator settings (Q-58, D-077) |
 | CAL-024 | Overlap detection and disclosure at each aggregation level | 5.12 | R | — | Rejected (Q-06, D-023); within-instrument overlap is prevented by CMP-008 |
 | CAL-025 | Alternative official methodologies (equal CLO, course or instrument weighting; configurable weights) | 5.14.11 | F | No | Spec |
@@ -257,7 +257,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | STA-005 | Each pooled-distribution mean equals the official attainment exactly | 5.15.1 | M | Yes | Spec |
 | STA-006 | Histograms are for display only; official means come from exact data | 5.15.1 | M | Yes | Spec |
 | STA-007 | Three distinct target measures (mean target, observation threshold, % target) with precedence | 5.15.2 | M | Yes | Approved (Q-22, D-039) |
-| STA-008 | Configurable performance categories | 5.15.2 | D | No | Spec |
+| STA-008 | Configurable performance categories, set per program by Directors and updatable without changing finalized results; initial values per D-081 | 5.15.2 | D | No | Spec; Q-61 amended (D-081) |
 | STA-009 | Diagnostic distributions (of CLO, section and course attainment) | 5.15.3 | D | No | Spec |
 | STA-010 | No inferential statistics unless their assumptions are justified | 5.15.4 | M | Yes | Spec (constraint) |
 | STA-011 | Statistical limitations are communicated in reports | 5.15.4 | M | Yes | Spec |
@@ -283,7 +283,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | RPT-001 | Reports at any time, with preliminary and finalized results clearly distinguished | 5.17 | M | Yes | Spec |
 | RPT-002 | Report filters (term, range, year, cycle, unit, program, course, section, instructor, PLO, CLO, framework, instrument type) | 5.17 | M | Partial (term, program, course, section, outcome) | Spec |
 | RPT-003 | Section-level report | 5.17.1 | M | Yes | Spec |
-| RPT-004 | Course-level report | 5.17.2 | M | Yes (excluding trends) | Spec |
+| RPT-004 | Course-level report, including per-section instruments and observation counts (D-082) | 5.17.2 | M | Yes (excluding trends) | Spec; Q-62 (D-082) |
 | RPT-005 | Program-level report, including the diagnostic, contributions and coverage | 5.17.3 | M | Yes (excluding trends) | Spec |
 | RPT-006 | Traceability from a PLO result to CLOs, courses, sections, instruments and evidence | 5.17.3 | M | Yes | Spec |
 | RPT-007 | Identify shared-course evidence in program reports | 5.17.3 | M | Yes | Spec |

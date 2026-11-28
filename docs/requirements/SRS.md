@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/SRS.md` |
-| Version | 1.0 (approved) |
-| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0) |
+| Version | 1.1 (approved; amended by D-082) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0, v1.1) |
 | Phase | Phase 1 — Requirements Analysis (final deliverable) |
 | Author | Claude Code (development agent) |
-| Baseline | `PROJECT_SPECIFICATION.md` as amended (SA-02, §5.10); decisions D-001 – D-080; requirements analysis approved (D-075); SRS approved (D-080) |
+| Baseline | `PROJECT_SPECIFICATION.md` as amended (SA-02, §5.10); decisions D-001 – D-082; requirements analysis approved (D-075); SRS approved (D-080); amended by D-082 |
 | Status | **Approved by the owner (D-080), 2026-11-28.** Phase 1 is complete. Changes now require owner approval. |
 
 ## 1. Introduction
@@ -52,7 +52,7 @@ Terms are defined in `docs/GLOSSARY.md`. Abbreviations used here:
 | Document | Role |
 |---|---|
 | `docs/PROJECT_SPECIFICATION.md` | The owner's specification, as amended |
-| `docs/DECISION_LOG.md` | Approved decisions D-001 – D-080 and proposals |
+| `docs/DECISION_LOG.md` | Approved decisions D-001 – D-082 and proposals |
 | `docs/requirements/REQUIREMENTS_REVIEW.md` v0.9 | The approved analysis, including the operational rules R-01 – R-07 (§13) and the small-population rule (§13.3.1 – §13.3.2) |
 | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` v0.10 | The approved requirements catalogue |
 | `docs/requirements/OPEN_QUESTIONS.md` v0.8 | The owner's verbatim answers |
@@ -519,6 +519,7 @@ Requirements: CAL-022, CAL-023, CAL-027, CAL-028. Rule: BR-R13.
 - **AC-25.3** CLO-level contributions, which can overlap, are not presented as shares summing to 100%.
 - **AC-25.4** An instrument declared group-graded is flagged, and its observations are disclosed (one per student as recorded).
 - **AC-25.5** Given the instrument-share threshold set to 95%, then the exam's 90.9% share in AC-25.2 is not flagged; at the default of 50% it is. A threshold change is audited and never changes official attainment (CAL-023, AS-09). *(v0.2, REV-005)*
+- **AC-25.6** Given an outcome whose datasets include a 1-point question (valid observations 0.00 ×12 and 5.00 ×18) among 70 other observations, then the analysis reports a dichotomous share of 30/100 = 30.00%. A dataset counts as dichotomous only if all its valid observations are 0.00 or 5.00 (D-082; methodology MR-41). *(v1.1)*
 
 #### US-26 — Statistics, pooled distributions and targets
 
@@ -579,6 +580,7 @@ Requirements: RPT-001 – RPT-004, RPT-010 (partial), RPT-011, RPT-013.
 - **AC-29.3** The visualizations include a histogram, actual versus target, a contribution chart, and official versus diagnostic. Each states its period, methodology, N and meaning, and has an accessible data-table alternative.
 - **AC-29.4** Instructors see course-level aggregates of their course and anonymized comparisons with other sections, subject to BR-R09.
 - **AC-29.5** The section report shows, for each CLO: attainment, N, the distribution, contributions by instrument and exclusions by reason, with the section's status. The course report pools the course's sections (AC-21.3) and shows section breakdowns subject to BR-R09. Course trends are post-MVP (RPT-003, RPT-004). *(v0.2, REV-005)*
+- **AC-29.6** The course report lists each section's instruments and observation counts. Given CSC 201-01 assessed by a midterm and a lab, and CSC 201-02 by a project only, then the section comparison carries the note "Sections used different instruments; results are not like-for-like" (D-082; methodology MR-45). *(v1.1)*
 
 #### US-30 — Program report with traceability
 
@@ -697,7 +699,7 @@ Q-01 – Q-59 are answered (Q-57: Option A, D-076; Q-58: accepted, D-077; Q-59: 
 
 | Action | Affects |
 |---|---|
-| OIE ratification of methodology and policy decisions (D-018) | BR-R01 – BR-R05, BR-R10 – BR-R13; Phase 2 |
+| OIE ratification of methodology and policy decisions (D-018) — *completed 2026-11-28 (D-084)* | BR-R01 – BR-R05, BR-R10 – BR-R13; Phase 2 |
 | DSU IT: a Canvas sandbox and the LTI 1.3 registration (D-045) | US-13, IMP-006; Phase 3 |
 | Academic Affairs: faculty-evaluation policy check (D-035) | BR-R09, US-29, US-31 |
 | Records management: retention schedule (D-050) | AC-35.3 |
@@ -735,6 +737,7 @@ An MVP requirement counts as covered only when Appendix A lists at least one acc
 | 0.3 | 2026-11-28 | Revised for REV-006: in-memory import processing with no file-backed staging (AC-13.11, AC-13.12, AC-14.2); Administrator MFA over OIDC enforced by the application and demonstrated at deployment (AC-02.12; Q-59, D-078); atomic course import and the *pending assignment* state (AC-06.1, AC-06.5, AC-06.6, AC-11.8, BR-R15). Substantive recheck of Appendix A against full requirement text: AC-05.5 added; AC-15.2 and AC-26.2 extended; four Appendix A rows corrected. |
 | 0.4 | 2026-11-28 | Revised for REV-007: Administrator OIDC sign-in fails closed without an acceptable MFA claim, even with provider MFA configured (AC-02.12; Q-60, D-079); no finalization of a pending-assignment course until a responsible program is assigned (BR-R15, AC-06.5); story ranges in the matrix regenerated and checked. |
 | 1.0 | 2026-11-28 | Approved by the owner (D-080). Content unchanged from v0.4 apart from status and references. |
+| 1.1 | 2026-11-28 | Amended by owner decision D-082 (Q-62): AC-25.6 (dichotomous share) and AC-29.6 (per-section instruments in course reports). |
 
 ## Appendix A. Requirement-to-Acceptance-Criteria Map
 
@@ -851,7 +854,7 @@ Each MVP requirement (full or partial) is listed with the acceptance criteria th
 | CAL-018 | AC-23.2 | — |
 | CAL-019 | AC-24.1 – AC-24.3 | — |
 | CAL-020 | AC-24.1, AC-24.4 | — |
-| CAL-022 | AC-25.1, AC-25.3 | — |
+| CAL-022 | AC-25.1, AC-25.3, AC-25.6 | — |
 | CAL-023 | AC-25.2, AC-25.5 | — |
 | CAL-027 | AC-18.5, AC-25.1 | — |
 | CAL-028 | AC-25.4 | — |
@@ -875,7 +878,7 @@ Each MVP requirement (full or partial) is listed with the acceptance criteria th
 | RPT-001 | AC-29.1 | — |
 | RPT-002 | AC-29.2 | Ranges, years, cycles, unit, instructor, framework and instrument-type filters: post-MVP |
 | RPT-003 | AC-29.5 | — |
-| RPT-004 | AC-29.4, AC-29.5 | Trends: post-MVP |
+| RPT-004 | AC-29.4 – AC-29.6 | Trends: post-MVP |
 | RPT-005 | AC-30.1 | — |
 | RPT-006 | AC-30.2 | — |
 | RPT-007 | AC-30.3 | — |

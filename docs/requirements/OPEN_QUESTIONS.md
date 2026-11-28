@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.11 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.11) |
+| Version | 0.12 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.12) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | All questions (Q-01 – Q-60) answered by the owner; institutional actions pending |
+| Status | All questions (Q-01 – Q-62) answered by the owner; institutional actions pending |
 
 ## How to Use This Document
 
@@ -332,27 +332,27 @@ When a question is answered, record the answer here (in the "Answer" column of t
 | ID | Tier | Priority | Status (v0.2) | Owner answer (verbatim) |
 |---|---|---|---|---|
 | Q-01 | A | High | Answered — accepted; D-018 | Accept.  Office of Institutional Effectiveness |
-| Q-02 | A | Critical | Answered — accepted; D-019; OIE ratification pending; storage clause superseded by the privacy determination (Q-47, D-064) | Accept |
+| Q-02 | A | Critical | Answered — accepted; D-019; ratified by OIE (D-084); storage clause superseded by the privacy determination (Q-47, D-064) | Accept |
 | Q-03 | A | High | Answered — accepted; D-020 | Accept |
 | Q-04 | A | High | Answered — accepted; D-021 | Accept |
-| Q-05 | B | Critical | Answered — rejected; owner rule adopted; D-022; OIE ratification pending | Reject. For an assessment instrument like a test, the instructor must either map the total score to CLOs or map each question to a CLO but not both.  This should prevent the issues with parent/child relationships |
-| Q-06 | B | Critical | Answered — rejected; owner rule adopted; D-023; OIE ratification pending | Reject.  There should'nt be a parent/child relationship.  See Q-05. |
-| Q-07 | B | High | Answered — accepted; D-024; OIE ratification pending | Accept |
-| Q-08 | B | High | Answered — accepted; D-025; OIE ratification pending; option (b) confirmed (Q-41, D-058) | Accept |
-| Q-09 | B | High | Answered — accepted; D-026; OIE ratification pending | Accept |
-| Q-10 | B | High | Answered — amended; D-027; OIE ratification pending; precedence R-02 confirmed (Q-42, D-059) | Amend. Count an auto-assigned zero as a real zero. Exclude, and do not count : missing, excused, ungraded, withdrawn and the test student. |
-| Q-11 | A | High | Answered — accepted; D-028; OIE ratification pending | Accept |
+| Q-05 | B | Critical | Answered — rejected; owner rule adopted; D-022; ratified by OIE (D-084) | Reject. For an assessment instrument like a test, the instructor must either map the total score to CLOs or map each question to a CLO but not both.  This should prevent the issues with parent/child relationships |
+| Q-06 | B | Critical | Answered — rejected; owner rule adopted; D-023; ratified by OIE (D-084) | Reject.  There should'nt be a parent/child relationship.  See Q-05. |
+| Q-07 | B | High | Answered — accepted; D-024; ratified by OIE (D-084) | Accept |
+| Q-08 | B | High | Answered — accepted; D-025; ratified by OIE (D-084); option (b) confirmed (Q-41, D-058) | Accept |
+| Q-09 | B | High | Answered — accepted; D-026; ratified by OIE (D-084) | Accept |
+| Q-10 | B | High | Answered — amended; D-027; ratified by OIE (D-084); precedence R-02 confirmed (Q-42, D-059) | Amend. Count an auto-assigned zero as a real zero. Exclude, and do not count : missing, excused, ungraded, withdrawn and the test student. |
+| Q-11 | A | High | Answered — accepted; D-028; ratified by OIE (D-084) | Accept |
 | Q-12 | A | High | Answered — accepted; D-029 | Accept |
 | Q-13 | A | High | Answered — amended; D-030; R-04 approved (Q-48, D-065) | Amend. Some schools have quarters others have semesters.  DSU uses a mixture.  For example, we have a fall semester that runs 16 weeks and fall accelerated I and II sessions or terms that run 8 weeks each and overlap the 16 week fall term.  The same is true for Spring and Summer.  Allow for flexibility by having the admin define the terms, their codes, and their duration. |
-| Q-14 | B | Critical | Answered — accepted; D-031; OIE ratification pending | Accept |
-| Q-15 | B | High | Answered — accepted; D-032; OIE ratification pending | Accept |
+| Q-14 | B | Critical | Answered — accepted; D-031; ratified by OIE (D-084) | Accept |
+| Q-15 | B | High | Answered — accepted; D-032; ratified by OIE (D-084) | Accept |
 | Q-16 | A | High | Answered — accepted; D-033 | Accept |
 | Q-17 | A | High | Answered — accepted; D-034 | Accept |
 | Q-18 | A | High | Answered — accepted; D-035; faculty-evaluation policy check pending | Accept |
 | Q-19 | A | High | Answered — accepted; D-036 | Accept |
 | Q-20 | A | Medium | Answered — accepted; D-037 | Accept |
 | Q-21 | A | High | Answered — accepted; D-038 | Accept |
-| Q-22 | B | Medium | Answered — accepted; D-039; OIE ratification pending | Accept |
+| Q-22 | B | Medium | Answered — accepted; D-039; ratified by OIE (D-084) | Accept |
 | Q-23 | A | Medium | Answered — accepted; D-040 | Accept |
 | Q-24 | D | Medium | Answered — accepted; D-041 | Accept |
 | Q-25 | D | High | Answered — amended; D-042; R-05 approved (Q-48, D-065) | Amend.  DSU uses WS-Federation backed by ADFS federating with MicrosoftOnline (Entra ID/Microsoft 365). However, it not clear that DSU IT will allow a trust relationship to be established.  The intent is to establish a self-hosted OAuth/OIDC Server, such as Authentik.  For now, allow both local password and OAuth authentication. |
@@ -369,8 +369,8 @@ When a question is answered, record the answer here (in the "Answer" column of t
 | Q-36 | A | Medium | Answered — accepted; D-053 | Accept |
 | Q-37 | A | Medium | Answered — accepted; D-054 | Accept |
 | Q-38 | D | High | Answered — accepted; D-055 | Accept |
-| Q-39 | B | Medium | Answered — accepted; D-056; OIE ratification pending | Accept |
-| Q-40 | B | Medium | Answered — accepted; D-057; OIE ratification pending | Accept |
+| Q-39 | B | Medium | Answered — accepted; D-056; ratified by OIE (D-084) | Accept |
+| Q-40 | B | Medium | Answered — accepted; D-057; ratified by OIE (D-084) | Accept |
 
 **Status vocabulary.**
 
@@ -399,12 +399,12 @@ These questions arise from applying the owner's answers and from review REV-001.
 
 | ID | Status | Owner answer (verbatim) |
 |---|---|---|
-| Q-41 | Answered — accepted; D-058; OIE ratification pending | Accept |
-| Q-42 | Answered — accepted; D-059; OIE ratification pending | Accept as written |
+| Q-41 | Answered — accepted; D-058; ratified by OIE (D-084) | Accept |
+| Q-42 | Answered — accepted; D-059; ratified by OIE (D-084) | Accept as written |
 | Q-43 | Answered — accepted; D-060 | Accept |
 | Q-44 | Answered; D-061 (bulk import in the MVP) | About 50 sections |
 | Q-45 | Answered; D-062 | Owner operates and supports. RPO is 4 months and RTO is one week.  About 20 users and 60 sections per term. |
-| Q-46 | Answered — accepted; D-063; OIE ratification pending | Accept |
+| Q-46 | Answered — accepted; D-063; ratified by OIE (D-084) | Accept |
 | Q-47 | Answered — determination received; D-064; details confirmed (Q-52, D-069) | I have confirmed with the authorized office that the small population policy is not to retain any data when k < 5. |
 | Q-48 | Answered — accepted; D-065 (R-03 subject to D-064) | Accepted as written |
 
@@ -529,4 +529,19 @@ No owner questions remain open for the SRS.
 **Owner answer (Q-60, verbatim):** "Accept". Status: Answered — accepted; D-079.
 
 No owner questions remain open for the SRS.
+
+---
+
+## Phase 2 Questions (v0.12) — Assessment Methodology
+
+Background: `docs/methodology/ASSESSMENT_METHODOLOGY.md`.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-61 | Performance categories (STA-008) are desirable and post-MVP. The methodology defines their structure now (contiguous intervals on the 0 – 5 scale, inclusive lower bounds, computed from the exact distribution, versioned). Should the category **thresholds and labels** be set now, or deferred to OIE when STA-008 is scheduled? | Methodology §4.15; spec §5.15.2 | Low | Phase 2 approval | Owner (+ OIE) | **Defer** the thresholds to OIE. Approve the structure now. A candidate set (Exceeds ≥ 4.00; Meets 3.00 – < 4.00; Approaching 2.00 – < 3.00; Below < 2.00) is offered for discussion only. |
+| Q-62 | Add two disclosures that change no calculation: (a) the share of an outcome's observations from dichotomous components (0.00 or 5.00 only), which drive "% ≥ threshold"; (b) each section's instruments and observation counts in course reports, with a note on section comparisons when instrument sets differ? | Methodology §4.3, §4.13; METH-12, METH-13 | Medium | Phase 2 approval | Owner | **Accept, in the MVP** as part of contribution analysis (CAL-022) and course reports (RPT-004). Both are small reporting additions. |
+
+**Owner answer (Q-61, verbatim):** "Amend. OIE does not set the thresholds. a program director does. The thresholds should be configurable and updatable.  Updated thresholds should not change previous finalized findings.  Initial thresholds should be set per what you provided in the recommendation." Status: Answered — amended; D-081.
+
+**Owner answer (Q-62, verbatim):** "Accept". Status: Answered — accepted; D-082.
 

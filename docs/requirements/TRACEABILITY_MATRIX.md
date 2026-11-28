@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.0 (accompanies SRS v1.0, approved D-080) |
-| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0) |
-| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.10 (requirements, classes, sources) and `SRS.md` v1.0 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
+| Version | 1.1 (accompanies SRS v1.1) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0, v1.1) |
+| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.10 (requirements, classes, sources) and `SRS.md` v1.1 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
 ## 1. How to Read This Matrix
 
@@ -27,7 +27,7 @@
 | MVP requirements with a stated uncovered part | 13 |
 | MVP requirements without coverage | 0 |
 | User stories | 35 |
-| Acceptance criteria | 182 |
+| Acceptance criteria | 184 |
 
 ## 3. Matrix
 
@@ -214,7 +214,7 @@
 | CAL-019 | Equal-weighted CLO diagnostic (definition per AMB-05) | §5.14.11 ; D-039, Q-22 | M | MVP | US-24 | AC-24.1 – AC-24.3 | — |
 | CAL-020 | Configurable threshold for the official-versus-diagnostic difference (default 0.50) | §5.14.11 ; D-039, D-077, Q-22, Q-58 | D | MVP | US-24 | AC-24.1, AC-24.4 | — |
 | CAL-021 | Equal-weighted-instrument diagnostic | — ; D-022, Q-05 | R | Rejected | — | — (not in MVP) | — |
-| CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares,… | §5.14.12 | M | MVP (partial) | US-25 | AC-25.1, AC-25.3 | — |
+| CAL-022 | Contribution analysis: datasets, N, instruments, courses, sections, CLOs, component means, relative shares,… | §5.14.12 ; D-082, Q-62 | M | MVP (partial) | US-25 | AC-25.1, AC-25.3, AC-25.6 | — |
 | CAL-023 | Disproportionate-contribution warnings (defaults: instrument 50%, course 60%) | §5.14.12 ; D-039, D-077, Q-22, Q-58 | M | MVP | US-25 | AC-25.2, AC-25.5 | — |
 | CAL-024 | Overlap detection and disclosure at each aggregation level | §5.12 ; D-023, Q-06 | R | Rejected | — | — (not in MVP) | — |
 | CAL-025 | Alternative official methodologies (equal CLO, course or instrument weighting; configurable weights) | §5.14.11 | F | Future | — | — (not in MVP) | — |
@@ -233,7 +233,7 @@
 | STA-005 | Each pooled-distribution mean equals the official attainment exactly | §5.15.1 | M | MVP | US-26 | AC-26.2 | — |
 | STA-006 | Histograms are for display only; official means come from exact data | §5.15.1 | M | MVP | US-26 | AC-26.4 | — |
 | STA-007 | Three distinct target measures (mean target, observation threshold, % target) with precedence | §5.15.2 ; D-039, Q-22 | M | MVP | US-26 | AC-07.3, AC-07.5, AC-26.1 | — |
-| STA-008 | Configurable performance categories | §5.15.2 | D | Post-MVP | — | — (not in MVP) | — |
+| STA-008 | Configurable performance categories, set per program by Directors and updatable without changing finalized… | §5.15.2 ; D-081, Q-61 | D | Post-MVP | — | — (not in MVP) | — |
 | STA-009 | Diagnostic distributions (of CLO, section and course attainment) | §5.15.3 | D | Post-MVP | — | — (not in MVP) | — |
 | STA-010 | No inferential statistics unless their assumptions are justified | §5.15.4 | M | MVP | US-26 | AC-26.5 | — |
 | STA-011 | Statistical limitations are communicated in reports | §5.15.4 | M | MVP | US-26 | AC-26.5 | — |
@@ -259,7 +259,7 @@
 | RPT-001 | Reports at any time, with preliminary and finalized results clearly distinguished | §5.17 | M | MVP | US-29 | AC-29.1 | — |
 | RPT-002 | Report filters (term, range, year, cycle, unit, program, course, section, instructor, PLO, CLO, framework,… | §5.17 | M | MVP (partial) | US-29 | AC-29.2 | Ranges, years, cycles, unit, instructor, framework and instrument-type filters: post-MVP |
 | RPT-003 | Section-level report | §5.17.1 | M | MVP | US-29 | AC-29.5 | — |
-| RPT-004 | Course-level report | §5.17.2 | M | MVP | US-29 | AC-29.4, AC-29.5 | Trends: post-MVP |
+| RPT-004 | Course-level report, including per-section instruments and observation counts (D-082) | §5.17.2 ; D-082, Q-62 | M | MVP | US-29 | AC-29.4 – AC-29.6 | Trends: post-MVP |
 | RPT-005 | Program-level report, including the diagnostic, contributions and coverage | §5.17.3 | M | MVP | US-30 | AC-30.1 | — |
 | RPT-006 | Traceability from a PLO result to CLOs, courses, sections, instruments and evidence | §5.17.3 | M | MVP | US-30 | AC-30.2 | — |
 | RPT-007 | Identify shared-course evidence in program reports | §5.17.3 | M | MVP | US-30 | AC-30.3 | — |
@@ -380,11 +380,11 @@
 | US-22 | Calculate PLO attainment from distinct evidence | CAL-008, CAL-009, CAL-010, CAL-013, CAL-015, NFR-INT-001, NFR-PRF-002 | AC-22.1 – AC-22.4 (4) |
 | US-23 | Distinguish coverage and status | CAL-017, CAL-018 | AC-23.1 – AC-23.3 (3) |
 | US-24 | Equal-weighted CLO diagnostic | CAL-019, CAL-020 | AC-24.1 – AC-24.4 (4) |
-| US-25 | Contribution analysis and warnings | CAL-022, CAL-023, CAL-027, CAL-028 | AC-25.1 – AC-25.5 (5) |
+| US-25 | Contribution analysis and warnings | CAL-022, CAL-023, CAL-027, CAL-028 | AC-25.1 – AC-25.6 (6) |
 | US-26 | Statistics, pooled distributions and targets | STA-001, STA-002, STA-003, STA-004, STA-005, STA-006, STA-007, STA-010, STA-011 | AC-26.1 – AC-26.6 (6) |
 | US-27 | Submit, review, return and finalize a section assessment | USR-010, WKF-001, WKF-002, WKF-003, WKF-004, WKF-005, WKF-006, WKF-007 | AC-27.1 – AC-27.8 (8) |
 | US-28 | Finalize a program report and reproduce it | HIS-001, HIS-002, HIS-003, RPT-014, RPT-015, WKF-008 | AC-28.1 – AC-28.4 (4) |
-| US-29 | Section and course reports | RPT-001, RPT-002, RPT-003, RPT-004, RPT-010, RPT-011, RPT-013 | AC-29.1 – AC-29.5 (5) |
+| US-29 | Section and course reports | RPT-001, RPT-002, RPT-003, RPT-004, RPT-010, RPT-011, RPT-013 | AC-29.1 – AC-29.6 (6) |
 | US-30 | Program report with traceability | RPT-005, RPT-006, RPT-007, RPT-016 | AC-30.1 – AC-30.4 (4) |
 | US-31 | Small-population display controls | PRV-007, PRV-010, RPT-017 | AC-31.1 – AC-31.4 (4) |
 | US-32 | Record findings | FND-001, FND-002, FND-003, FND-004, PRV-008 | AC-32.1 – AC-32.4 (4) |

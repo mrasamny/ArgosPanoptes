@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-11-28 |
-| Current phase | **Phase 1 — Requirements Analysis** — **complete** (requirements analysis approved, D-075; SRS v1.0 approved, D-080) |
-| Phase status | **Phase 1 is complete.** The owner approved the requirements analysis (D-075) and the SRS v1.0 (D-080) on 2026-11-28, after independent reviews REV-005 – REV-007 were addressed. The owner approved v0.4's content without a further follow-up review. No owner questions are open. Phase 2 requires the owner's explicit authorization. |
-| Branch | `phase/requirements`. The requirements analysis (`2a3ec1b`) and the approved SRS are committed. Not merged or pushed. |
-| Next checkpoint | Owner authorization to begin Phase 2 (assessment methodology design) |
+| Current phase | **Phase 2 — Assessment Methodology Design — complete** (methodology M-1.0 approved and ratified, D-085). Phase 3 not yet authorized. |
+| Phase status | **Phase 2 is complete.** The owner approved the methodology specification v1.0 (D-085) after reviews REV-008 – REV-011. OIE ratified both the Phase 1 methodology decisions (D-084) and the Phase 2 additions (D-085). No owner questions are open. |
+| Branch | Phase 1 and Phase 2 are committed and merged into `main`, which is pushed to `origin`. |
+| Next checkpoint | Owner authorization to begin Phase 3 (external integration feasibility) |
 
 ## Phase Overview
 
@@ -14,8 +14,8 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 | Phase | Name | Status |
 |---|---|---|
-| P1 | Requirements analysis | **In progress.** Requirements analysis (v0.9) approved (D-075). **Complete.** Requirements analysis approved (D-075); SRS v1.0 approved (D-080). |
-| P2 | Assessment methodology design | Not started. Awaiting the owner's authorization. OIE ratification (D-018) remains pending. The methodology questions (Q-41, Q-42, Q-46) are answered. |
+| P1 | Requirements analysis | **Complete.** Requirements analysis approved (D-075); SRS v1.0 approved (D-080). Merged into `main`. |
+| P2 | Assessment methodology design | **Complete.** Methodology v1.0 (M-1.0) approved (D-085); ratified by OIE (D-084, D-085). |
 | P3 | External integration feasibility | Not started. Constraint known: LTI 1.3 only (D-045). The sandbox request to DSU IT is pending. |
 | P4 | System architecture | Not started. Hosting, operations, RPO/RTO and sizing are known (D-043, D-062). Stack preferences are known (D-044). |
 | P5 | Database design | Not started |
@@ -25,6 +25,53 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-11-28 — Methodology approved; Phase 2 complete
+
+- The owner approved the methodology specification as a whole (D-085). `ASSESSMENT_METHODOLOGY.md` is v1.0, defining methodology version M-1.0.
+- OIE ratified the rules added in Phase 2: C-08 – C-12, D-077, D-081 and D-082 (D-085). All methodology decisions are now ratified.
+
+### 2026-11-28 — Response to REV-011; owner approval of C-08, C-09, C-12; OIE ratification (methodology v0.6)
+
+- REV-011's single Low finding was accepted: MR-35a now defers to MR-39a for the pooled diagnostic (`docs/reviews/REV-011-RESPONSE.md`). The reviewer recommends approval.
+- The owner approved C-08, C-09 and C-12 (D-083).
+- OIE ratified the 16 methodology and policy decisions that awaited ratification under D-018 (D-084). Their statuses are updated in the decision log and open questions, and the SRS §7.2 institutional action is marked complete.
+
+### 2026-11-28 — Response to methodology follow-up review REV-010 (methodology v0.5)
+
+- REV-009's findings were confirmed resolved. The one new finding was accepted (`docs/reviews/REV-010-RESPONSE.md`); it needs no owner decision.
+- New MR-39a: when a CLO is revised without a comparability designation during a multi-term period, the PLO's official attainment still pools, but its diagnostic and coverage are shown per term, with the pooled values labelled as not available.
+
+### 2026-11-28 — Response to methodology follow-up review REV-009 (methodology v0.4)
+
+- REV-008's five findings were confirmed resolved. Both new findings were accepted (`docs/reviews/REV-009-RESPONSE.md`); neither needs an owner decision.
+- MR-35a now covers every configured value, comparison by comparison: when the diagnostic, low-N or warning thresholds change within a multi-term period, those flags are shown per term, with no pooled verdict.
+- MR-28: an unmapped instrument with only item-level components has one pooled instrument distribution (STA-004).
+
+### 2026-11-28 — Response to methodology review REV-008 (methodology v0.3)
+
+- All five findings accepted (`docs/reviews/REV-008-RESPONSE.md`); none needs an owner decision.
+- Section-group evidence is reported as one labelled unit, never split among member sections (MR-25, MR-41, MR-45).
+- New MR-35a: when targets, thresholds or categories change within a multi-term period, attainment is still pooled, but comparisons are shown per term under each term's settings.
+- MR-28: an unmapped instrument with several totals shows each separately; none is pooled or chosen.
+- Scope corrected: section shares and CLO coverage percentages are post-MVP, matching CAL-022.
+- MR-30: type-7 quantiles defined when *h* is an integer, including *N* = 1.
+
+### 2026-11-28 — Owner answers to Q-61 and Q-62 (methodology v0.2)
+
+- **Q-61 amended (D-081):** performance category thresholds are set and updated by each program's Director, not OIE. Updates never change finalized results or findings. Every program starts with the recommended set (Exceeds ≥ 4.00; Meets 3.00 – < 4.00; Approaching 2.00 – < 3.00; Below < 2.00). New rule MR-44. STA-008 stays desirable and post-MVP.
+- **Q-62 accepted (D-082):** the dichotomous share (MR-41) and per-section instruments in course reports (MR-45) are added in the MVP. The approved SRS is amended to v1.1 under this decision (AC-25.6, AC-29.6). The traceability matrix is regenerated: 187 MVP requirements, 184 acceptance criteria.
+- MR-40 now separates configured values (targets, thresholds, categories) from the methodology version: changing a setting needs no new version and never alters finalized results.
+
+### 2026-11-28 — Phase 2 started: methodology specification v0.1
+
+- The owner authorized Phase 2. Branch `phase/methodology` was created from `main`.
+- `docs/methodology/ASSESSMENT_METHODOLOGY.md` v0.1:
+  - the default methodology retained (observation-weighted pooling of distinct evidence), stated as rules MR-01 – MR-43 under methodology version M-1.0;
+  - the 17 evaluations required by spec §7 Phase 2, including the group-graded per-group option (recommendation: keep per-student counting, D-063) and alternative methodologies;
+  - the 12 required worked examples, all computed with exact rational arithmetic;
+  - changes from the spec's methodology (C-01 – C-12). C-01 – C-07 are already approved; C-08 – C-12 are new.
+- New owner questions: Q-61 (performance category thresholds; recommendation: defer to OIE) and Q-62 (two additional disclosures; recommendation: accept). Proposals PD-041 and PD-042.
 
 ### 2026-11-28 — SRS approved; Phase 1 complete
 
@@ -167,8 +214,17 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-006-RESPONSE.md` | Development response to REV-006 |
 | `docs/reviews/REV-007-SRS.md` | Follow-up review of SRS v0.3 (reviewer's report; not modified; truncated at the start) |
 | `docs/reviews/REV-007-RESPONSE.md` | New. Development response to REV-007. |
-| `docs/requirements/SRS.md` | **v1.0, approved (D-080).** |
-| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.0, generated from the catalogue and SRS Appendix A |
+| `docs/requirements/SRS.md` | **v1.1, approved (D-080); amended by D-082.** |
+| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.1, generated from the catalogue and SRS Appendix A |
+| `docs/reviews/REV-008-METHODOLOGY.md` | Independent review of methodology v0.2 (reviewer's report; not modified) |
+| `docs/reviews/REV-008-RESPONSE.md` | Development response to REV-008 |
+| `docs/reviews/REV-009-METHODOLOGY.md` | Follow-up review of methodology v0.3 (reviewer's report; not modified) |
+| `docs/reviews/REV-009-RESPONSE.md` | Development response to REV-009 |
+| `docs/reviews/REV-010-METHODOLOGY.md` | Follow-up review of methodology v0.4 (reviewer's report; not modified) |
+| `docs/reviews/REV-010-RESPONSE.md` | Development response to REV-010 |
+| `docs/reviews/REV-011-METHODOLOGY.md` | Follow-up review of methodology v0.5 (reviewer's report; not modified; recommends approval) |
+| `docs/reviews/REV-011-RESPONSE.md` | New. Development response to REV-011. |
+| `docs/methodology/ASSESSMENT_METHODOLOGY.md` | **v1.0, approved (D-085); ratified by OIE.** |
 
 ## Outstanding Items
 
@@ -180,7 +236,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ### Institutional actions (owner to initiate)
 
-- OIE ratification of the methodology and policy decisions (D-018).
+- ~~OIE ratification of the methodology and policy decisions (D-018).~~ Completed (D-084, D-085).
 - DSU IT: a Canvas sandbox with fabricated students, and confirmation of the LTI 1.3 registration (D-045).
 - Academic Affairs: a faculty-evaluation policy check on section-level visibility (D-035).
 - Records management: confirmation of retention periods (D-050).
@@ -196,16 +252,14 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | Official attainment sensitive to the instrument selection mode (Total versus Items), mitigated only by disclosure | High | METH-01, R-01 |
 | Group-graded rubric evidence counted per team member | Medium | METH-15, D-063 |
 | LTI 1.3 may not expose question-level or rubric data, leaving file import as the only path | High | TD-01, D-045 |
-| Methodology decisions awaiting OIE ratification | High | D-018 |
+| ~~Methodology decisions awaiting OIE ratification~~ Closed: ratified (D-084) | — | D-018, D-084 |
 | Identifiable data leaking through transient processing channels | High | SEC-02, PRV-011 |
 | Local password accounts increase the credential-security burden | Medium | R-05 |
 
 ## Recommended Next Steps
 
-1. **Owner:** decide whether to authorize Phase 2 (assessment methodology design). Phase 2's methodology decisions remain subject to OIE ratification (D-018).
-2. **Owner (optional):** have Codex verify the REV-007 corrections in SRS v1.0, since v0.4 was approved without a follow-up review.
-3. **Owner:** decide whether to merge `phase/requirements` into `main`.
-4. **Owner:** continue the institutional actions listed above.
+1. **Owner:** decide whether to authorize Phase 3 (external integration feasibility). It depends on DSU IT's Canvas sandbox and confirmation of the LTI 1.3 registration (D-045, AS-08).
+2. **Owner:** continue the remaining institutional actions (DSU IT, Academic Affairs, records management).
 
 ## Change History
 
@@ -230,3 +284,11 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-28 | Updated after responding to follow-up review REV-007 |
 | 2026-11-28 | Owner answer to Q-60 recorded (D-079) |
 | 2026-11-28 | SRS approved (D-080); Phase 1 complete; work committed |
+| 2026-11-28 | Phase 2 authorized; methodology specification v0.1 drafted |
+| 2026-11-28 | Owner answers to Q-61 (amended) and Q-62 recorded (D-081, D-082) |
+| 2026-11-28 | Updated after responding to methodology review REV-008 |
+| 2026-11-28 | Updated after responding to methodology follow-up review REV-009 |
+| 2026-11-28 | Updated after responding to methodology follow-up review REV-010 |
+| 2026-11-28 | REV-011 addressed; D-083 and D-084 recorded |
+| 2026-11-28 | Methodology approved and Phase 2 additions ratified (D-085); Phase 2 complete |
+| 2026-11-28 | Phase 2 committed, merged into `main` and pushed |
