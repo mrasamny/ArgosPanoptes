@@ -3,19 +3,50 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_REVIEW.md` |
-| Version | 0.1 (Draft for independent review) |
-| Date | 2026-11-24 |
+| Version | 0.4 (Small-population rule applied per the owner's answers to Q-49 – Q-51) |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.4) |
 | Phase | Phase 1 — Requirements Analysis |
 | Author | Claude Code (development agent) |
 | Source reviewed | `docs/PROJECT_SPECIFICATION.md` at commit `e7afc48` (branch `phase/requirements`) |
-| Status | Awaiting project owner decisions and independent review by Codex |
+| Status | All owner questions (Q-01 – Q-52) answered. Institutional actions outstanding. Ready for follow-up review. |
 
 Related documents:
 
 - `docs/requirements/OPEN_QUESTIONS.md`: questions requiring project owner or institutional answers (`Q-xx`).
 - `docs/requirements/REQUIREMENTS_PRIORITIZATION.md`: the preliminary requirements catalogue with identifiers and priority classes.
-- `docs/DECISION_LOG.md`: baseline approved principles and proposed decisions awaiting approval.
+- `docs/DECISION_LOG.md`: baseline principles, owner decisions and proposals.
 - `docs/GLOSSARY.md`: definitions of the terms used here.
+
+### Revision 0.2 (2026-11-27)
+
+The owner answered Q-01 – Q-40. The independent review `docs/reviews/REV-001-REQUIREMENTS.md` (IR-P1-002) asked for those answers to be applied consistently. Version 0.2 makes the following changes:
+
+- Each affected issue now carries an **"Owner decision (v0.2)"** note, and the issue register (§10) has a resolution column.
+- Recommendations that the owner rejected or amended are marked as superseded. They are not deleted, so that the reasoning remains traceable.
+- A new §13 defines the operational rules needed to apply the owner's answers (R-01 – R-07). It includes synthetic worked examples.
+- A new issue, METH-15 (group-graded rubrics), arises from the owner's answer to Q-29.
+
+The v0.1 analysis below is otherwise unchanged. The development response to the review is in `docs/reviews/REV-001-RESPONSE.md`.
+
+### Revision 0.3 (2026-11-27)
+
+The owner answered the follow-up questions Q-41 – Q-48 (D-058 – D-065):
+
+- Q-41, Q-42, Q-43, Q-46 and Q-48 accept the recommendations as written. R-01 – R-07 and the METH-15 recommendation are approved.
+- Q-44 and Q-45 supply facts: about 50 CS sections per term; the owner operates the system; RPO 4 months, RTO 1 week; about 20 users and 60 sections per term.
+- Q-47 reports DSU's privacy determination: **no data is retained when *k* < 5**. This reverses the "store all evidence" part of Q-02 and withdraws the proposed amendment SA-01. The new §13.3.1 proposes how to apply the determination, and Q-49 – Q-51 ask the owner to confirm it.
+
+Each affected issue carries an **"Owner decision (v0.3)"** note where the v0.2 note no longer holds.
+
+### Revision 0.4 (2026-11-27)
+
+The owner answered Q-49 – Q-51 (D-066 – D-068):
+
+- The threshold *k* counts **students in the section**, not observations. A section with 10 students and 4 observations is retained.
+- A record of withheld evidence is kept.
+- The determination was made by the Office of Assessment.
+
+§13.3.1 is rewritten accordingly, with a new worked example. Q-52 asked the owner to confirm the details that follow from these answers; the owner accepted them as written (D-069).
 
 ---
 
@@ -113,12 +144,12 @@ The most significant concerns are listed below. Each would affect correctness, p
 | AMB — Ambiguities | 1 | 6 | 6 | 1 | 14 |
 | MIS — Missing | 0 | 5 | 6 | 5 | 16 |
 | BR — Business rules¹ | 2 | 9 | 6 | 1 | 18 |
-| METH — Methodology | 2 | 5 | 6 | 1 | 14 |
+| METH — Methodology | 2 | 6 | 6 | 1 | 15 |
 | TD — Technical deps. | 0 | 4 | 4 | 0 | 8 |
 | ID — Institutional deps. | 1 | 4 | 2 | 0 | 7 |
 | SEC — Security/privacy | 1 | 4 | 4 | 1 | 10 |
 | SIMP — Simplification | — | — | — | — | 9 |
-| **Total (excluding SIMP)** | **9** | **41** | **39** | **11** | **100** |
+| **Total (excluding SIMP)** | **9** | **42** | **39** | **11** | **101** |
 
 ¹ BR-12 and BR-13 are business-rule views of METH-02 and CON-01. They are counted in both categories, so the total contains two cross-referenced entries.
 
@@ -132,6 +163,8 @@ The complete register is in Section 10.
 
 - **Priority:** Low | **Resolve in:** P1 | **Question:** Q-37
 
+> **Owner decision (v0.2):** Accepted (Q-37). The `CLAUDE.md` numbering is authoritative.
+
 The specification's §7 defines 8 phases, with architecture and database design combined in Phase 4. `CLAUDE.md` defines 9 approval checkpoints, with architecture (4) and database (5) separate and implementation planning as 7. Phase numbers in reviews and status reports will therefore be ambiguous.
 
 **Recommendation.** Use the `CLAUDE.md` numbering as authoritative, because it governs the approval checkpoints. Record the mapping in the decision log. Architecture and database design may be reviewed together if the owner prefers, but they keep separate approval records.
@@ -139,6 +172,8 @@ The specification's §7 defines 8 phases, with architecture and database design 
 ### GOV-02 — The specification's "initial deliverables" exceed the Phase 1 task boundary
 
 - **Priority:** Medium | **Resolve in:** P1 | **Question:** Q-37
+
+> **Owner decision (v0.2):** Accepted (Q-37).
 
 §8 asks the "initial response" to include a methodology evaluation, an anonymous data model, a conceptual domain model, Canvas and Watermark feasibility, a preliminary architecture and technology stack, and an MVP recommendation. The Phase 1 task prohibits beginning architecture or database design. `CLAUDE.md` requires stopping at each phase.
 
@@ -155,6 +190,8 @@ The specification's §7 defines 8 phases, with architecture and database design 
 
 - **Priority:** High | **Resolve in:** P3 | **Question:** Q-28
 
+> **Owner decision (v0.2):** Accepted (Q-28). The request for a sandbox with fabricated students is still to be made to DSU.
+
 §5.11.1 calls for a Canvas proof of concept "using authorized, representative data." `CLAUDE.md` and §7 require synthetic assessment data and forbid identifiable student information in development examples. Real Canvas course data would necessarily pass identifiable data through development tooling.
 
 **Recommendation.** Conduct the proof of concept in a Canvas sandbox or test course populated with fabricated student accounts and synthetic submissions. This needs DSU Canvas administration to provision it (ID-01). If real data is ever needed to confirm format fidelity, that requires a separate, explicit, documented authorization and handling procedure.
@@ -162,6 +199,8 @@ The specification's §7 defines 8 phases, with architecture and database design 
 ### GOV-04 — Who approves the methodology as academic policy?
 
 - **Priority:** High | **Resolve in:** P1 | **Question:** Q-01
+
+> **Owner decision (v0.2):** Accepted (Q-01). The owner decides; the Office of Institutional Effectiveness (OIE) ratifies methodology and academic policy decisions.
 
 `CLAUDE.md` prohibits the development agent from making academic policy decisions. Many open items are academic policy rather than engineering:
 
@@ -181,6 +220,12 @@ It is not stated whether the project owner decides these alone, or whether DSU's
 ### CON-01 — Small populations versus "no records linking scores to the same student"
 
 - **Priority:** Critical | **Resolve in:** P1 (policy), P2 (rules), P4/P5 (enforcement) | **Spec:** §4.1, §5.13, §6.1 | **Questions:** Q-02, Q-18
+
+> **Owner decision (v0.2):** Accepted (Q-02). The determination by DSU's privacy authority is **still outstanding** (Q-47). The proposed operational rules for access, suppression, differencing and exports are in §13.3 (R-03).
+>
+> **Owner decision (v0.3):** DSU's privacy determination (Q-47, D-064) is that **no data is retained when *k* < 5**. This is Option B below. Its disadvantages (loss of small-section evidence, possible bias in PLO results) become accepted, documented consequences. The application of the rule is proposed in §13.3.1 (Q-49 – Q-51).
+>
+> **Owner decision (v0.4):** *k* counts students per section (Q-49, D-066). This is Option B applied per section: a section with fewer than 5 students retains nothing, while a section with 5 or more students retains all its evidence, including datasets with fewer than 5 observations. Option A's display suppression then protects those datasets. A record of withheld evidence is kept (Q-50, D-067). Details: §13.3.1, confirmed in Q-52 (D-069).
 
 **Issue.** §4.1 forbids "records linking assessment scores across components, instruments, courses, or academic terms to the same student." When a section has exactly one valid observation per component (for example, an independent study or a thesis section), every component distribution is that student's score. Together, the stored distributions form a complete per-student score record, attributable through the section, term and instructor. With N = 2 or 3, distributions can often be partly linked, especially with extreme scores (if one score is 0 on every component, they almost certainly belong to the same student).
 
@@ -208,6 +253,8 @@ The specification's wording "must not contain records linking…" should be amen
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §5.9, §5.10 | **Questions:** Q-03, Q-04
 
+> **Owner decision (v0.2):** Accepted (Q-03, Q-04).
+
 **Issue.** Programs commonly assess PLOs with evidence that does not belong to a single section:
 
 - nationally normed exit examinations (for example, ETS Major Field Tests);
@@ -231,11 +278,15 @@ Separately, Canvas courses often combine several sections (or cross-listed cours
 
 - **Priority:** Critical | **Resolve in:** P2 | **Spec:** §5.14.10, §5.14.11, §5.12 | **Question:** Q-05
 
+> **Owner decision (v0.2):** The recommendation was **rejected** (Q-05). The owner adopted the exclusive instrument-selection rule instead. See METH-01 and §13.2 (R-01).
+
 Explained in full under METH-01. Under observation-weighted aggregation, the instructor's choice of mapping granularity determines the weight of their evidence (whole instrument, groups, or individual questions). This is an implicit, unconstrained weighting control. It conflicts with §5.14.11's prohibition and with the consistency objective in §3 item 9.
 
 ### CON-04 — Director cannot modify instructor evidence versus operational reality
 
 - **Priority:** Medium | **Resolve in:** P2 (policy), P6 (workflow) | **Spec:** §5.2.2, §5.16 | **Question:** Q-20
+
+> **Owner decision (v0.2):** Accepted (Q-20). Self-submitted assessments are finalized by a different authorized person.
 
 **Issue.** Several realistic cases have no defined path:
 
@@ -256,6 +307,8 @@ Requires owner decision on which.
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §3, §5.11.3, §5.13 | **Question:** Q-23
 
+> **Owner decision (v0.2):** Accepted (Q-23).
+
 Some instructors will have only a mean and a count, or a percentage meeting a threshold, from external sources or legacy spreadsheets. Accepting such "summary-only" evidence would break the principle that official attainment equals the mean of the pooled distribution, because no distribution exists.
 
 **Recommendation.** Do not accept summary-only evidence for official attainment. If it is needed for legacy or historical data, store it as a separate, explicitly labelled class of evidence. It is excluded from official calculations and pooled distributions, and reported separately. Requires owner decision.
@@ -263,6 +316,8 @@ Some instructors will have only a mean and a count, or a percentage meeting a th
 ### CON-06 — Client-side sanitization preference versus server-side validation and API import
 
 - **Priority:** Medium | **Resolve in:** P3/P4 | **Spec:** §5.11.4 | **Question:** Q-24
+
+> **Owner decision (v0.2):** Accepted (Q-24).
 
 **Issue.** Client-side (browser) sanitization means identifiable data never reaches the server. However:
 
@@ -277,6 +332,8 @@ Some instructors will have only a mean and a count, or a percentage meeting a th
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §5.2.2, §5.17 | **Questions:** Q-18, Q-36
 
+> **Owner decision (v0.2):** Accepted (Q-18).
+
 **Issue.** §5.2.2 lets a Director see results from any course in their curriculum, including courses owned by other units. §5.17 supports filtering by instructor. Section-level results identify the instructor, so a Director in another department could compare named colleagues' section attainment. Many institutions have policies, sometimes in collective bargaining agreements, that program assessment data must not be used for individual faculty evaluation.
 
 **Recommendation.**
@@ -288,6 +345,8 @@ Some instructors will have only a mean and a count, or a percentage meeting a th
 ### CON-08 — The MVP list omits capabilities the likely pilot programs need
 
 - **Priority:** Medium | **Resolve in:** P1 (direction), P7 (final) | **Spec:** §7 Phase 6, §2.1 | **Question:** Q-31
+
+> **Owner decision (v0.2):** Answered (Q-31). Computer Science pilots the system. It uses the ABET outcomes as its PLOs, is not yet accredited, and plans to seek accreditation within three years. The resulting MVP interpretation is in §13.8 (R-07). **v0.3:** R-07 approved (Q-43, D-060).
 
 The specification's MVP list (16 items) omits:
 
@@ -303,6 +362,8 @@ Yet ABET-accredited programs (Computer Science, Engineering) are the specificati
 
 - **Priority:** Low | **Resolve in:** P2/P5 | **Spec:** §5.3
 
+> **Owner decision (v0.2):** Superseded by the owner's term-model direction (Q-13). See §13.5 (R-04).
+
 **Issue.** §5.3 correctly forbids deriving chronology from term codes, but effective-dated entities require an ordering of terms. Summer sub-sessions may overlap other terms.
 
 **Recommendation.** Order terms by start date with an explicit, Administrator-maintained sequence number as a tiebreaker. Define "effective from term X" as applying to all terms whose sequence is ≥ X's sequence.
@@ -316,6 +377,8 @@ Yet ABET-accredited programs (Computer Science, Engineering) are the specificati
 #### AMB-01 — Assessment period, assessment cycle and academic year are undefined
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §5.3, §5.14.14, §5.17 | **Question:** Q-13
+
+> **Owner decision (v0.2):** Amended (Q-13). DSU uses a mixture of semesters, overlapping accelerated sessions and other structures. Administrators define terms, codes and durations. See §13.5 (R-04).
 
 "Assessment cycle" appears in reporting filters and multi-term aggregation but is never defined. The following are also unclear:
 
@@ -334,6 +397,8 @@ A full PLO rotation schedule belongs to the assessment-plan question (MIS-03).
 #### AMB-02 — Which evidence is eligible for an official PLO result?
 
 - **Priority:** Critical | **Resolve in:** P2 | **Spec:** §5.14.6, §5.17 | **Question:** Q-14
+
+> **Owner decision (v0.2):** Accepted (Q-14).
 
 Undefined eligibility criteria include:
 
@@ -358,6 +423,8 @@ Preliminary reports may include submitted (not yet finalized) evidence and must 
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.4, §5.14.5, §5.14.14, §5.20 | **Question:** Q-15
 
+> **Owner decision (v0.2):** Accepted (Q-15).
+
 The specification requires that results from different outcome versions not be combined "unless their comparability has been established". It distinguishes a minor correction, a revision, a replacement and a discontinuation. It does not say:
 
 - who establishes comparability;
@@ -379,6 +446,8 @@ It also leaves an important clarification implicit. **Different CLO versions may
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.8, §5.14.14 | **Question:** Q-15
 
+> **Owner decision (v0.2):** Accepted (Q-15). For terms with overlapping sessions, "the section's term" is resolved by R-04.
+
 When a CLO→PLO mapping changes between terms within a reporting period, the mapping could be applied per term (as it was effective) or as currently effective.
 
 **Recommendation.** Always apply the mapping that was effective in each section's term. Report a period that spans a mapping change with a "mapping changed during period" notice. Retrospective application of current mappings is a separate, non-official retrospective analysis (§5.20).
@@ -386,6 +455,8 @@ When a CLO→PLO mapping changes between terms within a reporting period, the ma
 #### AMB-05 — The equal-weighted CLO diagnostic is underspecified
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.14.11 | **Question:** Q-22
+
+> **Owner decision (v0.2):** Accepted (Q-22).
 
 Unresolved points:
 
@@ -406,6 +477,8 @@ Unresolved points:
 
 - **Priority:** Medium | **Resolve in:** P2/P6 | **Spec:** §5.16 | **Question:** Q-04
 
+> **Owner decision (v0.2):** Accepted (Q-04).
+
 The workflow statuses attach to "course-section assessments," but the specification does not say:
 
 - whether there is exactly one assessment per section per term;
@@ -419,6 +492,8 @@ The workflow statuses attach to "course-section assessments," but the specificat
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §5.2 | **Question:** Q-17
 
+> **Owner decision (v0.2):** Accepted (Q-17).
+
 A Director may hold scope over "multiple programs, departments, or a college." The specification does not say whether department scope confers authority over all programs in the department, or how deans, provost staff, Office of Institutional Effectiveness staff and accreditation liaisons see reports. §4.6 discourages new roles.
 
 **Recommendation.**
@@ -430,6 +505,8 @@ A Director may hold scope over "multiple programs, departments, or a college." T
 #### AMB-08 — Target ownership and precedence
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.2.1, §5.2.2, §5.4, §5.7, §5.15.2 | **Question:** Q-22
+
+> **Owner decision (v0.2):** Accepted (Q-22).
 
 Targets appear in several places:
 
@@ -458,6 +535,8 @@ The precedence among them is not defined. A shared course's CLO target is set by
 
 - **Priority:** High | **Resolve in:** P4 | **Spec:** §4.2, §5.14.15, §5.17.7 | **Question:** Q-38
 
+> **Owner decision (v0.2):** Accepted (Q-38).
+
 The specification can be read two ways:
 
 - "Reproduce" means retrieving a stored snapshot.
@@ -476,6 +555,8 @@ The snapshot is authoritative if a past methodology version is ever retired.
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §2.1, §5.5, §5.14.9 | **Question:** Q-16
 
+> **Owner decision (v0.2):** Accepted (Q-16).
+
 ABET-style accreditation is per program. However, §2.1 mentions "institutional assessment frameworks." Institutional learning outcomes and general education assessment naturally aggregate across many programs, and across courses that belong to no major program. Cross-program aggregation needs deduplication *across programs*. The same evidence may reach an institutional outcome through two programs' PLOs.
 
 **Recommendation.** Calculate accreditation outcome attainment within one program's context only for the MVP. Treat institutional and general-education aggregation as a future enhancement. Even so, the engine's eligibility model must not assume a single program, so the enhancement remains a query change rather than a redesign. Owner to confirm whether general education assessment is in scope at all.
@@ -483,6 +564,8 @@ ABET-style accreditation is per program. However, §2.1 mentions "institutional 
 #### AMB-12 — Statistical conventions
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.15 | **Question:** Q-40
+
+> **Owner decision (v0.2):** Accepted (Q-40).
 
 These conventions are required but unspecified:
 
@@ -503,6 +586,8 @@ These conventions are required but unspecified:
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §7 Phase 8 | **Question:** Q-40
 
+> **Owner decision (v0.2):** Accepted (Q-40).
+
 **Recommendation.** With exact arithmetic (METH-06), the tolerance for agreement between the pooled-distribution mean and official attainment is **zero**. A non-zero tolerance (for example, 1 × 10⁻⁹) applies only to floating-point visualization or statistics such as standard deviation.
 
 #### AMB-14 — Who classifies a reimport?
@@ -521,26 +606,28 @@ The specification lists five reimport cases: duplicate, revised scores, revised 
 
 | ID | Missing requirement | Priority | Phase | Recommendation | Q |
 |---|---|---|---|---|---|
-| MIS-01 | **Authentication method.** No identity provider or password policy is specified. | High | P3/P4 | Use DSU's institutional SSO (SAML or OIDC) if it is available. Avoid local passwords. Require MFA for Administrators. | Q-25 |
+| MIS-01 | **Authentication method.** No identity provider or password policy is specified. | High | P3/P4 | *Superseded by Q-25:* support both local password accounts and an external OAuth 2.0/OIDC provider (for example, a self-hosted Authentik). Do not assume a DSU SSO trust. Require MFA for Administrators. Proposed security rules: §13.6 (R-05). | Q-25 |
 | MIS-02 | **Direct versus indirect evidence.** Accreditors distinguish direct evidence (student work) from indirect evidence (surveys, self-assessments). Graded Canvas surveys usually award completion points, not achievement. | High | P1/P2 | Add an evidence classification attribute. Exclude indirect evidence from official attainment by default and report it separately. | Q-11 |
 | MIS-03 | **Assessment plan or expected evidence.** Without it, "not assessed" cannot be distinguished from "not scheduled" (the specification asks for an evaluation of this). | High | P1 | See the detailed analysis below. | Q-12 |
 | MIS-04 | **Program-level report finalization.** Section assessments are finalized, but there is no defined act that finalizes a *program* report for a period. Findings must attach to "report versions" (§5.18), which presupposes one. | High | P2/P4 | Add a Director action, "finalize program assessment report for period", which creates an immutable snapshot (AMB-10). Findings attach to it. | Q-19 |
 | MIS-05 | **Bulk provisioning.** University-wide deployment implies hundreds of sections per term. Entering them one at a time is impractical. | Medium | P6/P7 | CSV bulk import of courses, sections and instructor assignments, without SIS integration. | Q-34 |
 | MIS-06 | **Notifications.** Deadlines, "returned for revision" and "ready for review" have no notification mechanism. | Low | P6 | MVP: in-app task lists. Email: desirable. | Q-35 |
 | MIS-07 | **Data retention.** No retention period is stated for evidence, findings, audit logs or deactivated users. | Medium | P4 | Align with the DSU records retention schedule. Accreditation cycles (for example, 6 years for ABET) suggest a minimum of 10 years for evidence and results. | Q-33 |
-| MIS-08 | **Deployment, operations and support.** Hosting, availability, RPO/RTO, operational ownership and budget are unstated. | High | P4 | Owner to identify the DSU IT hosting options and long-term maintainer. | Q-26 |
+| MIS-08 | **Deployment, operations and support.** Hosting, availability, RPO/RTO, operational ownership and budget are unstated. | High | P4 | *Partly answered (Q-26):* an existing server in DSU's cloud tenancy. Operational ownership, RPO/RTO and scale remain open (Q-45). *Answered (Q-45, D-062):* the owner operates and supports the system; RPO 4 months; RTO 1 week. | Q-26 |
 | MIS-09 | **Co-instructor concurrency.** Two instructors may edit the same section's assessment at the same time. | Low | P6 | Optimistic concurrency with conflict notice. | — |
 | MIS-10 | **In-app guidance and training material** for infrequent users. | Low | P6/P9 | Contextual help. The documentation requirement in §7 Phase 8 covers the rest. | — |
 | MIS-11 | **Supported browsers and devices.** | Low | P6 | Current versions of the major evergreen browsers. Mobile layouts for read-only views only. | — |
 | MIS-12 | **Instructor access to their own course's aggregates.** Can an instructor see course-level results across other sections? | Medium | P6 | Yes, anonymized by section (no instructor names). | Q-36 |
 | MIS-13 | **Mapping reuse across terms when Canvas identifiers change.** Canvas course copy creates new assignment IDs. §6.2 requires reusable mapping configurations. | Medium | P2/P6 | "Mapping templates" matched by instrument name and structure, confirmed by the instructor. | — |
 | MIS-14 | **Legacy historical data.** Programs have prior years of assessment data, which ABET reviews look back on. | Medium | P7 | Defer. If needed, import as historical summary evidence (CON-05). | Q-32 |
-| MIS-15 | **Performance targets.** There are no numeric response-time, volume or concurrency targets. | Medium | P4 | Owner to provide expected scale: programs, sections per term and users. | Q-26 |
+| MIS-15 | **Performance targets.** There are no numeric response-time, volume or concurrency targets. | Medium | P4 | Owner to provide expected scale: programs, sections per term and users. *Answered (Q-45, D-062):* about 20 users and 60 sections per term. | Q-26 |
 | MIS-16 | **API consumers.** "Well-documented backend API" is required, but its consumers (the front end only, or external systems?) are unstated. | Low | P4 | The API is internal for the front end, with OpenAPI documentation. There are no external consumers in the MVP. | — |
 
 #### MIS-03 — Assessment plan or expected evidence model (detailed analysis)
 
 - **Priority:** High | **Resolve in:** P1 | **Spec:** §5.14.13 | **Question:** Q-12
+
+> **Owner decision (v0.2):** Accepted (Q-12).
 
 **Why it matters.** Several mandatory reports depend on knowing what *should* have been assessed:
 
@@ -565,7 +652,7 @@ These rules directly change the observation set and therefore the official attai
 
 | ID | Situation | Why it matters | Recommended default | Priority | Q |
 |---|---|---|---|---|---|
-| BR-01 | **Missing submissions**, including Canvas "missing submission" policies that auto-assign a grade (often 0) | An auto-assigned zero is indistinguishable from an earned zero in a gradebook CSV, which lowers attainment for non-learning reasons | Exclude non-submissions from official evidence; report the count as "missing". Where the source cannot distinguish an auto-zero from a real zero, warn the instructor and require confirmation. Phase 3 must establish which sources expose the "missing" flag. | High | Q-10 |
+| BR-01 | **Missing submissions**, including Canvas "missing submission" policies that auto-assign a grade (often 0) | An auto-assigned zero is indistinguishable from an earned zero in a gradebook CSV, which lowers attainment for non-learning reasons | *Superseded by Q-10 (amended):* an auto-assigned numeric zero counts as a real zero. A missing record without a numeric score is excluded. Precedence rules and a worked example: §13.4 (R-02). | High | Q-10 |
 | BR-02 | **Excused** assignments | Excused means not assessed | Exclude; count as "excluded (excused)" | High | Q-10 |
 | BR-03 | **Ungraded or pending** submissions | Incomplete grading inflates or deflates the results | Exclude, count and warn. Block submission if pending grading exceeds a threshold, or require acknowledgment. | Medium | Q-10 |
 | BR-04 | **Multiple attempts** | Canvas may keep the highest, latest or average score | Use the score Canvas records as the official grade (its configured policy), and record that policy in the evidence metadata. Alternative: the first attempt (a better measure of learning, but often not available in exports). | Medium | Q-10 |
@@ -576,7 +663,7 @@ These rules directly change the observation set and therefore the official attai
 | BR-09 | **Late penalties and grade adjustments** (curves, manual overrides) | The recorded score reflects lateness, not achievement | Prefer the score *before* late deductions where the source exposes it (the Canvas API is believed to expose deducted points; verify in Phase 3). Otherwise use the recorded score and flag "late penalties may be included". Curved scores are accepted as recorded. | High | Q-10 |
 | BR-10 | **Incomplete grades and post-finalization grade changes** | Scores change after the term closes | Finalized evidence is never altered. A reimport after finalization creates a new evidence version, which is applied only through an authorized reopening (BR-11). | Medium | Q-10 |
 | BR-11 | **Who finalizes and who reopens** (the specification asks for a recommendation) | Integrity of official results; shared courses must not need multiple approvals | **Finalize:** a Director with *manage* scope over the course-owning program. **Reopen:** the same Director or an Administrator, with a mandatory reason. Reopening creates a new assessment version and never deletes the prior finalized version. Program-level report finalization (MIS-04): a Director of that program. | High | Q-19 |
-| BR-12 | **Overlapping components** (parent/child) | Partial double-measurement | See METH-02. | Critical | Q-06 |
+| BR-12 | **Overlapping components** (parent/child) | Partial double-measurement | *Resolved by the owner's exclusive selection rule (Q-05, Q-06):* see §13.2 (R-01). | Critical | Q-06 |
 | BR-13 | **Minimum N for reporting** | Disclosure risk | See CON-01: suppression below *k*, with *k* to be approved. | Critical | Q-02 |
 | BR-14 | **Revision of a shared course's CLOs by the owning program** | Other programs' CLO→PLO mappings reference the old CLO version. Silently carrying them forward could misrepresent their mapping, and silently dropping them loses coverage. | When a CLO is *revised*, existing mappings in *other* programs are carried forward but flagged "needs confirmation" for those programs' Directors. Official calculations for terms after the revision exclude unconfirmed mappings until they are confirmed. Corrections carry forward without flags. | High | Q-21 |
 | BR-15 | **Combined Canvas shells and cross-listed courses** | Evidence identity requires a section. Cross-listed courses have different CLOs. | Split by section during transient processing when the source provides section membership. Otherwise attribute to a declared section group of the *same course*. Cross-listed *different* courses (for example, an undergraduate course and its graduate counterpart) must be split; if they cannot be, the import is rejected with guidance. | High | Q-04 |
@@ -597,6 +684,8 @@ All numerical claims below were computed independently (Section 9). No change to
 #### METH-01 — Mapping granularity is an implicit, instructor-controlled weight
 
 - **Priority:** Critical | **Resolve in:** P2 | **Spec:** §5.12, §5.14.10, §5.14.11 | **Question:** Q-05
+
+> **Owner decision (v0.2):** The recommendation (Options B and D) was **rejected** (Q-05). The owner adopted an exclusive rule: for each instrument, the instructor maps *either* the total score *or* individual questions/criteria, never both. That rule removes overlap but **not** the weighting effect shown below. The example is retained as a documented consequence. Disclosure is through the contribution analysis required by spec §5.14.12. See §13.2 (R-01).
 
 **Worked example.** PLO 1 receives evidence from two CLOs in different courses. Each course has 30 students.
 
@@ -625,6 +714,8 @@ The underlying student performance is identical. Only a mapping decision differs
 
 - **Priority:** Critical | **Resolve in:** P2 | **Spec:** §5.12, §5.14.4–§5.14.9 | **Question:** Q-06
 
+> **Owner decision (v0.2):** The recommendation was **rejected** (Q-06). The exclusive selection rule (R-01) means that no instrument contributes both a total and its items, so within-instrument overlap cannot arise at any level. No general parent/child component hierarchy is required. The analysis below is retained for the record only.
+
 **Issue.** The specification treats overlap as a mapping-time warning ("warn instructors when their mappings could introduce unintended weighting"). Overlap actually arises at *each aggregation level*:
 
 - Same CLO: Exam Overall → CLO 1 and Exam Q5 → CLO 1. The instructor can see this at mapping time.
@@ -648,6 +739,8 @@ Overlap is also detectable only when parent/child relationships are known. Grade
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.12 | **Question:** Q-07
 
+> **Owner decision (v0.2):** Accepted (Q-07). Grouping is excluded from the MVP.
+
 **Worked example.** Q1 is worth 2 points and every student scores 2 (normalized 5.00). Q2 is worth 8 points and the mean raw score is 4 (normalized 2.50). Thirty students.
 
 | Interpretation | Observations | Attainment |
@@ -668,6 +761,8 @@ The summed group weights questions by points. The pooled items weight them by co
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.14.2 | **Question:** Q-08
 
+> **Owner decision (v0.2):** Accepted (Q-08). The recommendation left a choice between (b) and (c). Option (b), min–max, is assumed, pending confirmation (Q-41). **v0.3:** option (b) confirmed (D-058).
+
 **Issue.** Raw / max × 5 maps 0 to 0. Many rubrics use levels 1–4 (or 1–5) with no zero level. A student at the lowest level "Beginning" (1 of 4) normalizes to **1.25**. A student at "Proficient" (3 of 4) normalizes to 3.75. The floor is therefore inflated. Rubric levels are also ordinal: the distance from 1 to 2 is not necessarily equal to the distance from 3 to 4. Pass/fail, complete/incomplete and letter-grade columns have no numeric definition at all.
 
 **Alternatives.**
@@ -684,6 +779,8 @@ The summed group weights questions by points. The pooled items weight them by co
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.14.2 | **Question:** Q-09
 
+> **Owner decision (v0.2):** Accepted (Q-09).
+
 If normalized scores above 5 are retained, the scale is no longer 0–5 and thresholds and categories become ill-defined. If they are capped, the mean is lowered relative to raw performance. Agreement between the official result and the pooled distribution holds under either rule, provided the cap is applied to observations *before* both pooling and summation. It must never be applied to an aggregate.
 
 **Recommendation.**
@@ -696,6 +793,8 @@ If normalized scores above 5 are retained, the scale is no longer 0–5 and thre
 #### METH-06 — Exact arithmetic is required for thresholds and for agreement between the pooled mean and official attainment
 
 - **Priority:** High | **Resolve in:** P2 (requirement), P4/P5 (implementation) | **Spec:** §5.14.15, §5.15.2
+
+> **Owner decision (v0.2):** Accepted (Q-40).
 
 **Evidence.** In IEEE-754 double precision, `0.44 / 0.55 * 5` evaluates to `3.9999999999999996`. The exact value is 4.00. With a threshold of "≥ 4.00", this observation would be misclassified, and threshold percentages would silently be wrong. Similar cases exist for many score/maximum pairs with fractional points. The search in Section 9 found 172 such pairs with ≤2-decimal values and maxima up to 20.
 
@@ -722,11 +821,15 @@ The specification already handles this well. The requirement-level additions are
 
 - **Priority:** High | **Resolve in:** P2 | **Spec:** §5.14.14 | **Question:** Q-15
 
+> **Owner decision (v0.2):** Accepted (Q-15).
+
 Covered by AMB-03 and AMB-04. The methodology specification must include a worked example in which a CLO→PLO mapping changes mid-cycle and a PLO is revised with a "comparable" designation. §7 Phase 2 already requires example 10.
 
 #### METH-09 — Interpretation and threshold for the equal-weighted CLO diagnostic
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.14.11 | **Question:** Q-22
+
+> **Owner decision (v0.2):** Accepted (Q-22).
 
 The diagnostic gives a CLO with N = 3 the same weight as a CLO with N = 300. A large gap between the official result and the diagnostic can therefore come from a single noisy small-N CLO, not from disproportion.
 
@@ -740,6 +843,8 @@ The diagnostic gives a CLO with N = 3 the same weight as a CLO with N = 300. A l
 #### METH-10 — Disproportionate contribution warnings need defined groupings and defaults
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.14.12 | **Question:** Q-22
+
+> **Owner decision (v0.2):** Accepted (Q-22).
 
 **Recommendation.**
 
@@ -775,6 +880,8 @@ Pooling sections that used different instruments, of differing difficulty, is ma
 
 - **Priority:** Medium | **Resolve in:** P2 | **Spec:** §5.8 | **Question:** Q-39
 
+> **Owner decision (v0.2):** Accepted (Q-39).
+
 **Evaluation.**
 
 - *Value:* I/R/M levels are widely used in curriculum maps and accreditation self-studies. They let Directors see whether a PLO's evidence comes mainly from introductory courses, where lower attainment is expected, or from mastery-level courses.
@@ -782,6 +889,27 @@ Pooling sections that used different instruments, of differing difficulty, is ma
 - *Risk:* the temptation to weight or filter by level, which the specification forbids without an approved methodology.
 
 **Recommendation.** Include it as an optional descriptive attribute ("desirable"). Show it in curriculum maps and allow it as a *report filter or breakdown* only, clearly labelled as diagnostic. A methodology that computes official attainment from mastery-level evidence only would be a future, approval-gated alternative.
+
+#### METH-15 — Group-graded rubric assessments (new in v0.2)
+
+- **Priority:** High | **Resolve in:** P2 | **Spec:** §5.12, §5.14.10 | **Question:** Q-46
+
+> **Owner decision (v0.3):** The recommendation is accepted (Q-46, D-063): option (a), with group-graded instruments flagged and disclosed. Phase 2 analyzes option (b).
+
+**Issue.** The owner reports (Q-29) that rubrics are used mostly on group projects and presentations. When Canvas grades a group assignment as a group, every member receives the group's score. A 4-person team then contributes 4 identical observations from one piece of work. Two distortions follow:
+
+- the work's weight is multiplied by team size;
+- the distribution's spread is understated.
+
+**Options.**
+
+| Option | Advantages | Disadvantages |
+|---|---|---|
+| (a) Count one observation per student, as recorded | Consistent with the current methodology; no group information needed | Replicates group work; not individual evidence |
+| (b) Count one observation per group | Each piece of work is counted once | Needs group membership during transient processing (available only from some sources); changes the observation semantics |
+| (c) Exclude group-graded instruments from official attainment | Simple | Discards most of the program's rubric evidence |
+
+**Recommendation.** Option (a), with two additions. The instructor declares an instrument "group-graded" (Canvas may also expose this). Contribution analysis then discloses group-graded observations. Phase 2 will analyze option (b) with synthetic cases. This is an owner decision because it is methodology.
 
 ---
 
@@ -794,6 +922,8 @@ The Canvas and Watermark statements below are **hypotheses based on general know
 #### TD-01 — Canvas API authorization requires institutional action
 
 - **Priority:** High | **Resolve in:** P3 | **Question:** Q-28
+
+> **Owner decision (v0.2):** Q-28: DSU may permit **an LTI 1.3 registration only**. There will be no REST API developer key and no personal access tokens. File-based import is the MVP path. Phase 3 must establish what data an LTI 1.3 tool can obtain.
 
 | Mechanism | Institutional requirement (hypothesis) | Advantages | Disadvantages |
 |---|---|---|---|
@@ -823,11 +953,15 @@ The key implication is that **definitions and performance data come from differe
 
 - **Priority:** High | **Resolve in:** P3 | **Question:** Q-29
 
+> **Owner decision (v0.2):** Q-29: many instructors use New Quizzes. Exams migrated from Blackboard default to Classic Quizzes. Both formats must be supported.
+
 Instructure has announced a migration away from Classic Quizzes, with a timeline that has changed over time. Question-level import built only for Classic Quizzes risks obsolescence. Phase 3 must confirm the current timeline and DSU's quiz engine status, and prioritize the formats accordingly.
 
 #### TD-04 — Canvas Outcomes as an alternative source
 
 - **Priority:** Medium | **Resolve in:** P3 | **Question:** Q-29
+
+> **Owner decision (v0.2):** Q-29: Canvas Outcomes and the Learning Mastery Gradebook are not used now, but program-wide use is planned. An Outcomes import is recorded as a future enhancement (IMP-013).
 
 If DSU instructors already align rubrics or quiz banks to Canvas Outcomes, Canvas can report per-outcome results directly. This could reduce mapping effort. It also raises a design question (Canvas outcomes versus this application's CLOs).
 
@@ -836,6 +970,8 @@ If DSU instructors already align rubrics or quiz banks to Canvas Outcomes, Canva
 #### TD-05 — Watermark module and capabilities are unknown
 
 - **Priority:** High | **Resolve in:** P3 | **Question:** Q-30
+
+> **Owner decision (v0.2):** Q-30: Watermark-specific packaging is **deferred** until DSU's Watermark modules are known. A general results and findings export is retained in the MVP (§13.7, R-06).
 
 Watermark offers several products, including planning and self-study modules and student learning assessment modules. Some are marketed as collecting rubric-based assessment directly from an LMS. Which modules DSU licenses determines both:
 
@@ -849,8 +985,8 @@ Watermark offers several products, including planning and self-study modules and
 | ID | Dependency | Priority | Phase | Note |
 |---|---|---|---|---|
 | TD-06 | File parsing and generation libraries (XLSX, PDF, ZIP/QTI XML) | Medium | P4 | Choose well-maintained libraries with secure defaults (SEC-04) |
-| TD-07 | **Technology stack constraints.** The repository's `.gitignore` anticipates Python/Flask, JavaScript/TypeScript/React and MySQL/SQLite. | Medium | P4 | Is this a preference, a DSU IT constraint, or incidental? Phase 4 will justify the stack on its merits. The owner should state any constraints. (Q-27) |
-| TD-08 | Institutional SSO protocol (SAML, OIDC/Entra ID, CAS) | Medium | P4 | See MIS-01 (Q-25) |
+| TD-07 | **Technology stack constraints.** The repository's `.gitignore` anticipates Python/Flask, JavaScript/TypeScript/React and MySQL/SQLite. | Medium | P4 | *Answered (Q-27):* there are no constraints. These are the technologies the owner knows and wishes to oversee. A different stack requires the owner's permission. |
+| TD-08 | Institutional SSO protocol (SAML, OIDC/Entra ID, CAS) | Medium | P4 | *Answered (Q-25):* DSU uses WS-Federation (ADFS federated with Entra ID), but a trust relationship may not be permitted. See R-05. |
 
 ### 6.2 Institutional Dependencies
 
@@ -872,7 +1008,7 @@ Watermark offers several products, including planning and self-study modules and
 |---|---|---|---|---|
 | SEC-01 | **Small-population re-identification and differencing.** With few students, distributions reveal individual scores. Subtracting known sections from program totals can isolate small sections. | Critical | P1/P2 | CON-01 controls: configurable *k* suppression for non-owners, small-population flags, and access restriction to section-level detail. Document residual differencing risk. |
 | SEC-02 | **Leakage through transient processing.** Identifiable data can persist outside the database. Examples: reverse-proxy request-body temp files (some web servers buffer large uploads to disk); application and access logs; exception trackers that capture request payloads; background job queues; OS swap; browser caches; HTTP client debug logging of Canvas API responses. | High | P4 | Requirement: a privacy-by-design import pipeline. Process uploads synchronously in memory where feasible. Do not put raw rows into job queues. Disable request-body logging and capture for import endpoints. Configure proxies not to spool uploads, or to spool to encrypted, auto-purged storage. Privacy tests that scan logs, temp directories and the database for seeded synthetic identifiers (§7 Phase 8). |
-| SEC-03 | **Canvas credential compromise.** A stored personal access token gives full access to the instructor's Canvas account. | High | P3/P4 | Never store personal access tokens. If OAuth is used, store refresh tokens encrypted with a key outside the database, request minimum scopes, and support revocation. Prefer per-session tokens. |
+| SEC-03 | **Canvas credential compromise.** A stored personal access token gives full access to the instructor's Canvas account. | High | P3/P4 | Personal access tokens are not permitted at DSU (Q-28) and are never stored. If an LTI 1.3 launch yields tokens, store refresh tokens encrypted with a key outside the database, request minimum scopes, and support revocation. Prefer per-session tokens. |
 | SEC-04 | **Malicious uploads.** XML external entity attacks (QTI/IMSCC are XML in ZIP); zip bombs and zip-slip path traversal; oversized files; macro-enabled spreadsheets; CSV formula injection in *exports* (opened in Excel). | High | P4 | Hardened XML parsing (no external entities). Archive limits (size, entry count, compression ratio, path normalization). Type and size validation. Reject macro-enabled formats. Neutralize formula-leading characters in CSV/XLSX exports. |
 | SEC-05 | **Student names in free-text findings.** The "no student information in findings" rule cannot be technically guaranteed. | Medium | P6 | User guidance at entry; optional pattern-based warnings; an Administrator correction capability with audit. Accept and document the residual risk. |
 | SEC-06 | **Authorization flaws** (insecure direct object references; cross-program writes) in a resource-scoped model | High | P4 | A centralized authorization policy layer used by every API endpoint; deny by default; an automated permission-matrix test suite (§7 Phase 8). |
@@ -923,76 +1059,79 @@ All examples were recomputed independently (Python 3, exact and floating-point a
 
 ## 10. Issue Register
 
-| ID | Title | Priority | Phase | Owner decision | Q |
-|---|---|---|---|---|---|
-| GOV-01 | Phase numbering mismatch | Low | P1 | Yes | Q-37 |
-| GOV-02 | §8 deliverables versus phase boundary | Medium | P1 | Yes | Q-37 |
-| GOV-03 | Proof-of-concept data versus synthetic-data rule | High | P3 | Yes | Q-28 |
-| GOV-04 | Methodology approval authority | High | P1 | Yes | Q-01 |
-| CON-01 | Small-N versus no student-linked records | Critical | P1/P2 | Yes | Q-02 |
-| CON-02 | Section-only evidence versus program-level evidence | High | P1 | Yes | Q-03, Q-04 |
-| CON-03 | Implicit instructor weighting | Critical | P2 | Yes | Q-05 |
-| CON-04 | Director cannot edit versus unavailable instructor | Medium | P2/P6 | Yes | Q-20 |
-| CON-05 | Workload versus exact distributions | Medium | P2 | Yes | Q-23 |
-| CON-06 | Client-side sanitization versus validation and API | Medium | P3/P4 | Yes | Q-24 |
-| CON-07 | Cross-program visibility of instructor results | High | P1 | Yes | Q-18 |
-| CON-08 | MVP omits accreditation and multi-term | Medium | P1/P7 | Yes | Q-31 |
-| CON-09 | Term ordering | Low | P2/P5 | No | — |
-| AMB-01 | Period, cycle and year undefined | High | P1 | Yes | Q-13 |
-| AMB-02 | Official evidence eligibility | Critical | P2 | Yes | Q-14 |
-| AMB-03 | Version comparability | High | P2 | Yes | Q-15 |
-| AMB-04 | Mapping version in multi-term | High | P2 | Yes | Q-15 |
-| AMB-05 | Equal-weighted diagnostic details | Medium | P2 | Yes | Q-22 |
-| AMB-06 | Unit of assessment workflow | Medium | P2/P6 | Yes | Q-04 |
-| AMB-07 | Director scope and read-only stakeholders | High | P1 | Yes | Q-17 |
-| AMB-08 | Target ownership and precedence | Medium | P2 | Yes | Q-22 |
-| AMB-09 | Instrument distribution selection rule | Low | P2 | No | — |
-| AMB-10 | Reproduce: retrieve versus recompute | High | P4 | Yes | Q-38 |
-| AMB-11 | Cross-program frameworks | High | P1 | Yes | Q-16 |
-| AMB-12 | Statistical conventions | Medium | P2 | Confirm | Q-40 |
-| AMB-13 | Numerical tolerance | Medium | P2 | Confirm | Q-40 |
-| AMB-14 | Reimport classification | Medium | P2/P6 | No | — |
-| MIS-01 | Authentication method | High | P3/P4 | Yes | Q-25 |
-| MIS-02 | Direct versus indirect evidence | High | P1/P2 | Yes | Q-11 |
-| MIS-03 | Expected-evidence model | High | P1 | Yes | Q-12 |
-| MIS-04 | Program report finalization | High | P2/P4 | Yes | Q-19 |
-| MIS-05 | Bulk provisioning | Medium | P6/P7 | Yes | Q-34 |
-| MIS-06 | Notifications | Low | P6 | Yes | Q-35 |
-| MIS-07 | Data retention | Medium | P4 | Yes | Q-33 |
-| MIS-08 | Deployment and operations | High | P4 | Yes | Q-26 |
-| MIS-09 | Co-instructor concurrency | Low | P6 | No | — |
-| MIS-10 | In-app guidance | Low | P6/P9 | No | — |
-| MIS-11 | Browser support | Low | P6 | No | — |
-| MIS-12 | Instructor course aggregates | Medium | P6 | Yes | Q-36 |
-| MIS-13 | Mapping reuse across terms | Medium | P2/P6 | No | — |
-| MIS-14 | Legacy data | Medium | P7 | Yes | Q-32 |
-| MIS-15 | Performance targets | Medium | P4 | Yes | Q-26 |
-| MIS-16 | API consumers | Low | P4 | No | — |
-| BR-01 – BR-10, BR-17 | Exceptional data rules | High/Medium | P2 | Yes | Q-09, Q-10 |
-| BR-11 | Finalize and reopen authority | High | P1 | Yes | Q-19 |
-| BR-12 | Overlap rules | Critical | P2 | Yes | Q-06 |
-| BR-13 | Minimum N | Critical | P1/P2 | Yes | Q-02 |
-| BR-14 | Shared CLO revision impact | High | P2 | Yes | Q-21 |
-| BR-15 | Combined shells and cross-listing | High | P1/P2 | Yes | Q-04 |
-| BR-16 | Graded surveys | Medium | P2 | Yes | Q-11 |
-| BR-18 | Deleting sections with evidence | Low | P5 | No | — |
-| METH-01 | Granularity as implicit weight | Critical | P2 | Yes | Q-05 |
-| METH-02 | Overlap per outcome | Critical | P2 | Yes | Q-06 |
-| METH-03 | Grouped components | High | P2 | Yes | Q-07 |
-| METH-04 | Nonzero-minimum scales | High | P2 | Yes | Q-08 |
-| METH-05 | Extra-credit capping | High | P2 | Yes | Q-09 |
-| METH-06 | Exact arithmetic | High | P2 | Confirm | — |
-| METH-07 | Repeated measures | Medium | P2 | No | — |
-| METH-08 | Cross-time structure changes | High | P2 | Yes | Q-15 |
-| METH-09 | Diagnostic threshold | Medium | P2 | Yes | Q-22 |
-| METH-10 | Contribution warnings | Medium | P2 | Yes | Q-22 |
-| METH-11 | Constraint on future methodologies | Low | P2 | No | — |
-| METH-12 | Dichotomous items | Medium | P2 | No | — |
-| METH-13 | Cross-section comparability | Medium | P2 | No | — |
-| METH-14 | Introduced / Reinforced / Mastered | Medium | P2 | Yes | Q-39 |
-| TD-01 – TD-08 | Technical dependencies | High/Medium | P3/P4 | Partly | Q-25, Q-27 – Q-30 |
-| ID-01 – ID-07 | Institutional dependencies | Critical–Medium | P1–P9 | Yes | various |
-| SEC-01 – SEC-10 | Security and privacy | Critical–Low | P1–P6 | Partly | Q-02 |
+Items marked "Approved" for methodology or academic policy (Q-02, Q-05 – Q-11, Q-14, Q-15, Q-22, Q-39, Q-40) also require OIE ratification under Q-01. See §13.1.
+
+| ID | Title | Priority | Phase | Owner decision | Q | Resolution (v0.2) |
+|---|---|---|---|---|---|---|
+| GOV-01 | Phase numbering mismatch | Low | P1 | Yes | Q-37 | Approved (Q-37) |
+| GOV-02 | §8 deliverables versus phase boundary | Medium | P1 | Yes | Q-37 | Approved (Q-37) |
+| GOV-03 | Proof-of-concept data versus synthetic-data rule | High | P3 | Yes | Q-28 | Approved (Q-28); sandbox request outstanding |
+| GOV-04 | Methodology approval authority | High | P1 | Yes | Q-01 | Approved (Q-01); OIE ratifies |
+| CON-01 | Small-N versus no student-linked records | Critical | P1/P2 | Yes | Q-02 | Approved (Q-02); privacy determination (Q-47, D-064): no retention for sections with fewer than *k* = 5 students (Q-49, D-066); withheld-evidence record (D-067); R-03 approved (D-065); details confirmed (Q-52, D-069) |
+| CON-02 | Section-only evidence versus program-level evidence | High | P1 | Yes | Q-03, Q-04 | Approved (Q-03, Q-04) |
+| CON-03 | Implicit instructor weighting | Critical | P2 | Yes | Q-05 | Recommendation rejected; owner rule R-01 |
+| CON-04 | Director cannot edit versus unavailable instructor | Medium | P2/P6 | Yes | Q-20 | Approved (Q-20) |
+| CON-05 | Workload versus exact distributions | Medium | P2 | Yes | Q-23 | Approved (Q-23) |
+| CON-06 | Client-side sanitization versus validation and API | Medium | P3/P4 | Yes | Q-24 | Approved (Q-24) |
+| CON-07 | Cross-program visibility of instructor results | High | P1 | Yes | Q-18 | Approved (Q-18) |
+| CON-08 | MVP omits accreditation and multi-term | Medium | P1/P7 | Yes | Q-31 | Resolved (Q-31, Q-43); R-07 approved (D-060) |
+| CON-09 | Term ordering | Low | P2/P5 | No | — | Superseded by Q-13; R-04 approved (D-065) |
+| AMB-01 | Period, cycle and year undefined | High | P1 | Yes | Q-13 | Resolved (Q-13); R-04 approved (D-065) |
+| AMB-02 | Official evidence eligibility | Critical | P2 | Yes | Q-14 | Approved (Q-14) |
+| AMB-03 | Version comparability | High | P2 | Yes | Q-15 | Approved (Q-15) |
+| AMB-04 | Mapping version in multi-term | High | P2 | Yes | Q-15 | Approved (Q-15); R-04 |
+| AMB-05 | Equal-weighted diagnostic details | Medium | P2 | Yes | Q-22 | Approved (Q-22) |
+| AMB-06 | Unit of assessment workflow | Medium | P2/P6 | Yes | Q-04 | Approved (Q-04) |
+| AMB-07 | Director scope and read-only stakeholders | High | P1 | Yes | Q-17 | Approved (Q-17) |
+| AMB-08 | Target ownership and precedence | Medium | P2 | Yes | Q-22 | Approved (Q-22) |
+| AMB-09 | Instrument distribution selection rule | Low | P2 | No | — | Open (P2) |
+| AMB-10 | Reproduce: retrieve versus recompute | High | P4 | Yes | Q-38 | Approved (Q-38) |
+| AMB-11 | Cross-program frameworks | High | P1 | Yes | Q-16 | Approved (Q-16) |
+| AMB-12 | Statistical conventions | Medium | P2 | Confirm | Q-40 | Approved (Q-40) |
+| AMB-13 | Numerical tolerance | Medium | P2 | Confirm | Q-40 | Approved (Q-40) |
+| AMB-14 | Reimport classification | Medium | P2/P6 | No | — | Open (P2/P6) |
+| MIS-01 | Authentication method | High | P3/P4 | Yes | Q-25 | Resolved (Q-25); R-05 approved (D-065) |
+| MIS-02 | Direct versus indirect evidence | High | P1/P2 | Yes | Q-11 | Approved (Q-11) |
+| MIS-03 | Expected-evidence model | High | P1 | Yes | Q-12 | Approved (Q-12) |
+| MIS-04 | Program report finalization | High | P2/P4 | Yes | Q-19 | Approved (Q-19) |
+| MIS-05 | Bulk provisioning | Medium | P6/P7 | Yes | Q-34 | Resolved (Q-34, Q-44): bulk import in the MVP (D-061) |
+| MIS-06 | Notifications | Low | P6 | Yes | Q-35 | Approved (Q-35) |
+| MIS-07 | Data retention | Medium | P4 | Yes | Q-33 | Approved (Q-33); DSU schedule check outstanding |
+| MIS-08 | Deployment and operations | High | P4 | Yes | Q-26 | Resolved (Q-26, Q-45; D-043, D-062) |
+| MIS-09 | Co-instructor concurrency | Low | P6 | No | — | Open (P6) |
+| MIS-10 | In-app guidance | Low | P6/P9 | No | — | Open (P6/P9) |
+| MIS-11 | Browser support | Low | P6 | No | — | Open (P6) |
+| MIS-12 | Instructor course aggregates | Medium | P6 | Yes | Q-36 | Approved (Q-36) |
+| MIS-13 | Mapping reuse across terms | Medium | P2/P6 | No | — | Open (P2/P6) |
+| MIS-14 | Legacy data | Medium | P7 | Yes | Q-32 | Approved (Q-32) |
+| MIS-15 | Performance targets | Medium | P4 | Yes | Q-26 | Resolved for sizing (Q-45, D-062): about 20 users, 60 sections per term; numeric response-time targets set in P4 |
+| MIS-16 | API consumers | Low | P4 | No | — | Open (P4) |
+| BR-01 – BR-10, BR-17 | Exceptional data rules | High/Medium | P2 | Yes | Q-09, Q-10 | Resolved (Q-09, Q-10, Q-42); R-02 approved (D-059) |
+| BR-11 | Finalize and reopen authority | High | P1 | Yes | Q-19 | Approved (Q-19) |
+| BR-12 | Overlap rules | Critical | P2 | Yes | Q-06 | Resolved by owner rule R-01 |
+| BR-13 | Minimum N | Critical | P1/P2 | Yes | Q-02 | Approved (Q-02); privacy determination outstanding |
+| BR-14 | Shared CLO revision impact | High | P2 | Yes | Q-21 | Approved (Q-21) |
+| BR-15 | Combined shells and cross-listing | High | P1/P2 | Yes | Q-04 | Approved (Q-04) |
+| BR-16 | Graded surveys | Medium | P2 | Yes | Q-11 | Approved (Q-11) |
+| BR-18 | Deleting sections with evidence | Low | P5 | No | — | Open (P5) |
+| METH-01 | Granularity as implicit weight | Critical | P2 | Yes | Q-05 | Recommendation rejected; consequence documented (R-01) |
+| METH-02 | Overlap per outcome | Critical | P2 | Yes | Q-06 | Recommendation rejected; prevented by R-01 |
+| METH-03 | Grouped components | High | P2 | Yes | Q-07 | Approved (Q-07) |
+| METH-04 | Nonzero-minimum scales | High | P2 | Yes | Q-08 | Resolved (Q-08, Q-41): option (b) min–max (D-058) |
+| METH-05 | Extra-credit capping | High | P2 | Yes | Q-09 | Approved (Q-09) |
+| METH-06 | Exact arithmetic | High | P2 | Confirm | — | Approved (Q-40) |
+| METH-07 | Repeated measures | Medium | P2 | No | — | Open (P2) |
+| METH-08 | Cross-time structure changes | High | P2 | Yes | Q-15 | Approved (Q-15) |
+| METH-09 | Diagnostic threshold | Medium | P2 | Yes | Q-22 | Approved (Q-22) |
+| METH-10 | Contribution warnings | Medium | P2 | Yes | Q-22 | Approved (Q-22) |
+| METH-11 | Constraint on future methodologies | Low | P2 | No | — | Open (P2) |
+| METH-12 | Dichotomous items | Medium | P2 | No | — | Open (P2) |
+| METH-13 | Cross-section comparability | Medium | P2 | No | — | Open (P2) |
+| METH-14 | Introduced / Reinforced / Mastered | Medium | P2 | Yes | Q-39 | Approved (Q-39) |
+| METH-15 | Group-graded rubric assessments | High | P2 | Yes | Q-46 | Resolved (Q-46, D-063) |
+| TD-01 – TD-08 | Technical dependencies | High/Medium | P3/P4 | Partly | Q-25, Q-27 – Q-30 | Q-25, Q-27 – Q-30 answered; P3 verification outstanding |
+| ID-01 – ID-07 | Institutional dependencies | Critical–Medium | P1–P9 | Yes | various | Partly resolved; see §13.1 |
+| SEC-01 – SEC-10 | Security and privacy | Critical–Low | P1–P6 | Partly | Q-02 | SEC-01 per R-03; SEC-03 per Q-28; others open (P4) |
 
 ---
 
@@ -1017,3 +1156,345 @@ Reviewers should pay particular attention to:
 - the business-rule defaults in Section 5.3.
 
 The Canvas and Watermark statements in Section 6.1 are explicitly unverified hypotheses.
+
+---
+
+## 13. Resolution After Owner Decisions (v0.2)
+
+### 13.1 Status of Owner Answers and Institutional Determinations
+
+The owner answered all of Q-01 – Q-40. They are recorded as decisions D-018 – D-057 in `docs/DECISION_LOG.md`.
+
+Some answers still need institutional action before the affected requirements can be considered final:
+
+| Pending item | Applies to | Owner of action |
+|---|---|---|
+| OIE ratification of methodology and academic policy decisions (per Q-01) | Q-02, Q-05 – Q-11, Q-14, Q-15, Q-22, Q-39, Q-40 | Owner → OIE |
+| DSU privacy authority determination on storing small-population distributions | Q-02 (R-03) | **Received (Q-47, D-064)** from the Office of Assessment (D-068): no retention for sections with fewer than 5 students (D-066). Details confirmed (Q-52, D-069). |
+| Faculty-evaluation policy check for the visibility of section-level results | Q-18 | Owner → Academic Affairs |
+| Canvas sandbox with fabricated students; confirmation of the LTI 1.3 registration | Q-28 | Owner → DSU IT / Canvas administration |
+| Retention periods confirmed against the DSU records schedule | Q-33 | Owner → Records management |
+
+The owner's answers stand as the project's direction. The items above do not reopen them.
+
+The rules R-01 – R-07 below are the development agent's operational definitions for applying the answers. **v0.3:** all seven are approved (Q-42, Q-43, Q-48; D-059, D-060, D-065). R-03 is approved subject to the privacy determination, which replaces its storage rule (§13.3.1). Wording such as "proposed" in §13.2 – §13.8 is retained as originally written.
+
+### 13.2 R-01 — Exclusive Instrument Selection Mode (Q-05, Q-06)
+
+**Owner rule.** For an assessment instrument, the instructor maps either the total score or the individual questions or criteria to CLOs, but not both.
+
+**Proposed operational definition.**
+
+1. **Component level.** Every component is classified as *total-level* or *item-level*:
+   - *Total-level*: the instrument's overall score; for a rubric-scored assignment, the assignment score or the rubric total.
+   - *Item-level*: a question, or a rubric criterion.
+
+   No general parent/child component hierarchy is modelled (owner, Q-06). This amends spec §5.10, "relationships to other components."
+2. **Selection mode.** Each instrument in a section has a mapping mode, either *Total* or *Items*. It is set when the instrument's first mapping is created.
+   - **Total mode:** exactly one total-level component may be mapped, to one or more CLOs. Where an assignment score and a rubric total both exist, the instructor chooses one of them.
+   - **Items mode:** any subset of item-level components may be mapped, each to one or more CLOs. Unmapped items contribute nothing. The total cannot be mapped.
+3. **Validation.**
+   - A mapping that violates the instrument's mode is rejected, with an explanation naming the current mode.
+   - Changing mode requires an explicit confirmation that removes the instrument's existing mappings. This is audited.
+   - A mode change is permitted only while the assessment is a draft or has been returned for revision.
+   - Reused mapping templates are validated against the same rule before they are applied.
+4. **Grouped components** (post-MVP, Q-07). A group is item-level. A group and any of its member items cannot both be mapped.
+5. **Deduplication is unchanged.** An item mapped to several CLOs that reach the same outcome is counted once in that outcome (D-003).
+6. **Limitation.** Overlap *between different instruments* (for example, a quiz question reused on a final exam) is not detectable and is documented as a limitation.
+
+**Documented consequence (retained from METH-01).** The two permitted modes are not equivalent. This example has 30 exam takers and a capstone with 30 observations at a mean of 2.00.
+
+| Exam mapping mode | Exam observations | Exam share | Capstone share | PLO attainment |
+|---|---:|---:|---:|---:|
+| Items (10 questions, mean 4.50) | 300 | 90.9% | 9.1% | 4.27 |
+| Total (mean 4.50) | 30 | 50.0% | 50.0% | 3.25 |
+
+**Disclosure.** For each outcome, contribution analysis (spec §5.14.12; CAL-022, CAL-027) reports each instrument's:
+
+- mode;
+- number of mapped items;
+- observations;
+- share of the outcome's distinct observations.
+
+The approved instrument-share warning (50%, Q-22) flags the first row above.
+
+**Acceptance criteria.**
+
+- (a) Mapping a total-level component of an instrument in Items mode, or the reverse, is rejected.
+- (b) An item mapped to CLO 1 and CLO 2, both of which map to PLO 1, contributes its N once to PLO 1.
+- (c) The example above reproduces 4.2727 and 3.2500, with shares of 300/330 and 30/60.
+
+### 13.3 R-03 — Small-Population Controls (Q-02, Q-18)
+
+**Proposed specification amendment (SA-01, recorded in the decision log).** Add to spec §4.1:
+
+> "Exception: score-frequency distributions are retained for all evidence datasets, including those with very few observations, which may in substance describe identifiable individuals. Such data is protected as sensitive through access restriction, display suppression, and encryption at rest, as defined in the approved small-population policy."
+
+The amendment is effective only after the owner approves the wording and DSU's privacy authority completes its determination.
+
+> **v0.3: SA-01 is withdrawn.** The privacy determination (D-064) does not permit retaining small-population data. SA-02 (§13.3.1) replaces it.
+
+**Proposed rules.**
+
+1. ***k* = 5.** The value is configurable by the Administrator. Changes are audited and versioned with the reporting policy.
+2. **Full-detail viewers:**
+   - the section's instructors, for their own sections;
+   - Directors with *manage* scope over the course-owning program;
+   - Administrators.
+
+   They see all values, with a "small population" badge where N < *k*.
+3. **Restricted viewers:** all other users (cross-program Directors and read-only stakeholders).
+   - Their minimum reporting unit is **course × term** (Q-18).
+   - For a unit with N < *k*, they see "Suppressed (fewer than 5 observations)", with no mean, distribution, statistics or exact N.
+4. **Complementary suppression (differencing).** When a restricted viewer sees an aggregate whose disjoint constituent units include suppressed units, the combined N of the suppressed units must be 0 or ≥ *k*. Otherwise, further constituents are suppressed in increasing order of N. If that is not possible, the aggregate itself is suppressed.
+
+   "Constituent units" include **term units within a multi-term aggregate**. This prevents recovering Spring by subtracting Fall from Fall+Spring.
+5. **Exports** apply the requesting user's visibility. Exports made by full-detail viewers that contain small-population units are labelled "Contains small-population detail — restricted distribution."
+6. **Storage.** All evidence is retained. The database and backups are encrypted at rest. Access to evidence is logged.
+7. **Residual risks (documented).**
+   - Full-detail viewers can see small-N values.
+   - Differencing across *overlapping* outcomes (two PLOs that share some evidence) is not fully prevented.
+   - Both risks are accepted subject to the privacy authority's determination.
+
+**Synthetic example.** CSC 499-01 is an independent study with one student, who scores 7/10 (normalized 3.50). PLO 2 for the term draws on these course contributions:
+
+| Course × term | N | Mean | Full-detail viewer | Restricted viewer |
+|---|---:|---:|---|---|
+| CSC 201 | 40 | 4.00 | 4.00 (N 40) | 4.00 (N 40) |
+| CSC 310 | 12 | 3.00 | 3.00 (N 12) | Suppressed (complementary) |
+| CSC 499 | 1 | 3.50 | 3.50 (N 1, small-population badge) | Suppressed (< 5) |
+| **PLO 2 total** | 53 | 3.76 | 3.76 | 3.76 (N 53); suppressed units combined N = 13 |
+
+The restricted viewer can derive only the combined mean of CSC 310 and CSC 499, which is 39.5/13 = 3.04 over 13 observations.
+
+**Acceptance criteria.** The synthetic one-student and small-section cases above produce exactly these displays and exports for each viewer class.
+
+> **v0.3:** this example no longer applies. Under the privacy determination, the CSC 499 dataset (N = 1) is never stored. See the revised example in §13.3.1.
+
+#### 13.3.1 Applying the Privacy Determination (v0.4; PD-032 as amended)
+
+**Determination (Q-47, D-064).** The Office of Assessment (Q-51, D-068) determined that **no data is retained when *k* < 5**. It takes precedence over R-03 rule 6 and over D-019's "store all evidence" clause. R-03 rules 1 – 5 remain in force.
+
+**Owner answers (v0.4).**
+
+- **Q-49 (D-066):** *k* counts **students**, not observations. "If there are 10 students in the class but only 4 observations, then the observations should be included." This replaces v0.3's proposal to apply *k* to each evidence dataset's observation count.
+- **Q-50 (D-067):** keep a record of withheld evidence.
+
+**Application.** The owner approved the items below as written (Q-52, D-069).
+
+1. **Unit.** *k* applies to the **section**: the number of students in the section, or in the section group for a combined shell (D-021).
+   - "students" means the students in the imported data, excluding the Canvas Test Student and students identified as withdrawn.
+   - If the section has 5 or more students, all of its evidence datasets are retained, including those with fewer than 5 valid observations.
+   - If the section has fewer than 5 students, none of its evidence is retained.
+   - The student count is computed in memory during import. It is stored only as the fact that the section meets *k*, not as a number.
+2. **Threshold**. *k* cannot be set below 5. The Administrator may raise it. Raising it does not delete retained data. It suppresses display of retained data from sections below the new value, using R-03 rules 2 – 5.
+3. **Processing**. The data of a section below *k* is processed only in memory during import. It is never written to the database, application logs, backups, temporary files, exports or error reports. The import preview tells the user that the section's evidence will be withheld and why, without showing scores.
+4. **Corrections**. A corrected import that brings a section below *k* withdraws its evidence from current calculations. Earlier versions, which met *k*, stay in the version history. Finalized snapshots are unaffected.
+5. **Record of withheld evidence (Q-50, D-067).** For each withheld import, the system records:
+   - the section;
+   - the instruments named in the import;
+   - the reason, "fewer than *k* students";
+   - the date and the importing user (audit).
+
+   It records no student count, observation count or score. Reports state that their results exclude withheld evidence, for example "1 section withheld (fewer than 5 students)". Coverage reports distinguish withheld evidence from evidence never imported.
+6. **Display controls**. R-03's display suppression continues to count **observations**. A retained dataset with fewer than 5 valid observations (possible now that *k* counts students) is shown to full-detail viewers with the small-population badge. Restricted viewers see it suppressed, and complementary suppression applies. Unlike in v0.3, these R-03 rules are now active, not just safeguards.
+7. **Spec amendment SA-02** (revised; **approved**, Q-52, D-069). Add to spec §4.1:
+
+   > "Small-population rule: when a section, or section group, has fewer than *k* students (*k* ≥ 5, as set by the approved small-population policy), none of its assessment evidence is retained. Its source data is processed only transiently and discarded, and it contributes to no calculation. The application records only that the section's evidence was withheld and why, with no student count, observation count or score. Evidence from sections with *k* or more students is retained in full, including datasets with fewer than *k* observations, which are subject to the display controls of the small-population policy."
+
+**Consequences (documented).**
+
+- **Evidence loss** is smaller than under v0.3. Only sections with fewer than 5 students lose their evidence: independent studies, and small capstone or thesis sections. A program whose sections all have fewer than 5 students has no results.
+- **Possible bias.** Small upper-level sections may perform differently from large lower-level ones. Their absence can shift PLO results. The withheld-evidence record makes the gap visible.
+- **Disclosure.** A retained dataset can describe fewer than 5 students. For example, 4 of 10 students submitted. Instructors and other full-detail viewers can see it, and R-03 suppresses it for restricted viewers. At N = 5, a distribution in which all scores are equal still reveals each student's score to anyone who knows the roster.
+
+**Revised synthetic example** (PLO 2, one term). CSC 320-01 has 10 students. Only 4 submitted a 10-point assignment and received a numeric score: 10, 5, 5 and 0, normalized to 5.00, 2.50, 2.50 and 0.00. The other 6 were excused.
+
+| Course × term | Students | N | Mean | Retained? | Full-detail viewer | Restricted viewer |
+|---|---:|---:|---:|---|---|---|
+| CSC 201 | 40 | 40 | 4.00 | Yes | 4.00 (N 40) | 4.00 (N 40) |
+| CSC 310 | 12 | 12 | 3.00 | Yes | 3.00 (N 12) | Suppressed (complementary) |
+| CSC 320 | 10 | 4 | 2.50 | Yes (10 students ≥ 5) | 2.50 (N 4, small-population badge) | Suppressed (< 5 observations) |
+| CSC 499 | 1 | 1 | 3.50 | **No** (1 student < 5) | "Withheld: fewer than 5 students" | "Withheld: fewer than 5 students" |
+| **PLO 2 total** | — | 56 | 3.68 | — | 3.68 (N 56); 1 section withheld | 3.68 (N 56); 1 section withheld |
+
+- PLO 2 = (40 × 4.00 + 12 × 3.00 + 10.00) / 56 = 206 / 56 = 3.6786, which rounds to 3.68.
+- The restricted viewer can derive only the combined mean of CSC 310 and CSC 320: 46 / 16 = 2.875, over 16 observations.
+
+**Acceptance criteria.**
+
+- (a) Importing the CSC 499 file creates no evidence row, log entry, temporary file or backup content containing its scores or counts. It creates one withheld-evidence record.
+- (b) The CSC 320 dataset (10 students, 4 observations) is retained.
+- (c) PLO 2 for the term is exactly 206/56.
+- (d) The displays match the table for each viewer class.
+- (e) A correction that brings a retained section below 5 students withdraws it from current calculations, and its earlier version remains in history.
+- (f) The Administrator cannot set *k* below 5.
+
+### 13.4 R-02 — Exceptional-Data Precedence (Q-10)
+
+**Owner rule.** Count an auto-assigned zero as a real zero. Exclude missing, excused, ungraded, withdrawn and test-student records, which are not counted as observations.
+
+**Precedence** (proposed in v0.2; approved in v0.3, D-059). Rules are evaluated top-down for each source record. The first match wins.
+
+| # | Condition | Treatment |
+|---|---|---|
+| 1 | Canvas Test Student | Excluded (test student) |
+| 2 | Withdrawn, inactive or concluded enrollment, where the source identifies it | Excluded (withdrawn), **even if a numeric score is present** |
+| 3 | Excused | Excluded (excused), even if a numeric score is present |
+| 4 | A numeric score is present (including 0, whether auto-assigned by a missing-submission policy or entered manually, and whether or not the record carries a "missing" flag) | **Valid observation** at that score |
+| 5 | No numeric score, and the record is flagged missing or has no submission | Excluded (missing) |
+| 6 | No numeric score, and a submission exists but is ungraded | Excluded (ungraded) |
+| 7 | No numeric score, and the source cannot distinguish missing from ungraded | Excluded (no score) |
+
+**Interpretations** (confirmed, Q-42, D-059).
+
+- *Excluded records are tallied by reason in the evidence metadata* (spec §5.13.2 requires the "number of missing or excluded observations"). They are never counted as observations.
+- *The unamended parts of the Q-10 recommendation stand:*
+  - prefer pre-late-penalty scores where the source provides them;
+  - use the attempt that Canvas records as the grade;
+  - course totals and assignment-group totals are not mappable;
+  - post-finalization changes require reopening.
+- Withdrawn students who are not identifiable in the source are counted if they have a numeric score. This is a documented limitation.
+
+**Synthetic example** (a 10-point assignment):
+
+| Records | Count | Treatment |
+|---|---:|---|
+| Test Student, score 0 | 1 | Excluded (test student) |
+| Withdrawn, blank | 1 | Excluded (withdrawn) |
+| Excused | 1 | Excluded (excused) |
+| Flagged missing, auto-assigned 0 | 2 | Valid, 0 |
+| Flagged missing, blank | 1 | Excluded (missing) |
+| Submitted, ungraded | 1 | Excluded (ungraded) |
+| Earned 0 | 1 | Valid, 0 |
+| Scored 10 / 8 / 6 | 8 / 10 / 7 | Valid |
+
+The result is N = 28 valid observations, with exclusions tallied as 1 test student, 1 withdrawn, 1 excused, 1 missing and 1 ungraded. The pooled distribution is:
+
+| Normalized score | Frequency |
+|---:|---:|
+| 5.00 | 8 |
+| 4.00 | 10 |
+| 3.00 | 7 |
+| 0.00 | 3 |
+
+T = 101 and the attainment is 101/28 = **3.61**. The three zeros remain valid observations.
+
+### 13.5 R-04 — Term, Session and Period Model (Q-13)
+
+**Owner rule.** Administrators define the terms, their codes and their durations. DSU uses a mixture of structures. For example, a 16-week fall semester overlaps two 8-week fall accelerated sessions, and the same applies to spring and summer.
+
+**Proposed rules.**
+
+1. **Term identity.** Every term or session is its own record, defined by an Administrator, with:
+   - an institutional code (an identifier only);
+   - a name and a type (for example, semester, accelerated session, quarter, summer session);
+   - start and end dates, which may overlap other terms;
+   - an academic year (assigned, not derived);
+   - a status and a submission deadline.
+2. **Session relationship.** A term may optionally designate a **parent term** (Fall Accelerated I → Fall 2025). Only one level is allowed.
+3. **Sequence.** Each term without a parent has an Administrator-assigned **sequence** number that orders terms. A session inherits its parent's sequence. Neither dates nor codes are used for ordering or membership.
+4. **Effective dating.** Versioned entities (outcomes, mappings, curricula, targets) are effective over a sequence range. A section's applicable versions are those effective at its term's sequence, so sessions use their parent term's versions. Consequence: a mapping cannot change between a semester and its own accelerated sessions.
+5. **Period membership** is an explicit **set of terms**, never a date range:
+   - Selecting a parent term includes its sessions by default (this can be deselected).
+   - An *academic year* is all terms carrying that year.
+   - A *cycle* is a named set of terms, defined by a sequence range together with the sessions of those terms.
+6. **Counting.** Each evidence dataset belongs to one section, and each section to one term. The evidence set for a period is therefore a union of distinct datasets, and no dataset is counted twice.
+
+**Synthetic example.** The term codes are illustrative placeholders, not DSU codes. CLO 2 → PLO 1 is effective from sequence 10.
+
+| Term (code) | Parent | Sequence | Section | N | Mean | T |
+|---|---|---:|---|---:|---:|---:|
+| Fall 2025 (T-FA25) | — | 10 | CSC 201-01 | 30 | 4.00 | 120 |
+| Fall Accelerated I (T-FA25-A1) | Fall 2025 | 10 (inherited) | CSC 201-80 | 15 | 3.00 | 45 |
+| Fall Accelerated II (T-FA25-A2) | Fall 2025 | 10 (inherited) | CSC 201-81 | 12 | 3.50 | 42 |
+
+A report for "Fall 2025, including sessions" uses all three datasets once each: N = 57, T = 207, PLO 1 = **3.63**. All three sections apply the sequence-10 mapping.
+
+A date-range selection ending before Accelerated II ends would silently omit CSC 201-81. That is why membership is explicit.
+
+**Acceptance criteria.** The example above produces N = 57 and 3.6316. Selecting Fall 2025 *without* sessions produces N = 30 and 4.00.
+
+### 13.6 R-05 — Authentication (Q-25)
+
+**Owner rule.** Support both local password authentication and OAuth authentication, because a DSU SSO trust (WS-Federation/ADFS/Entra ID) may not be permitted. The intent is to establish a self-hosted OAuth/OIDC server such as Authentik.
+
+**Proposed rules.**
+
+1. **Two methods** against one internal user record:
+   - local accounts;
+   - OpenID Connect (the identity layer on OAuth 2.0) to a configurable provider.
+
+   Authorization never depends on the method. "OAuth authentication" is interpreted as OIDC, the standard way to authenticate users over OAuth 2.0.
+2. **No self-registration.** Every user is provisioned by an Administrator, or by a Director within scope.
+3. **Account linking.** An external identity (issuer + subject) is linked to a provisioned user only in one of two ways:
+   - (a) by an Administrator action; or
+   - (b) if enabled, at first login, when the provider asserts a **verified** email that matches exactly one active provisioned user.
+
+   Unlinked identities are denied.
+4. **Local passwords:**
+   - stored only as salted hashes using a memory-hard algorithm such as Argon2id;
+   - a minimum length of 12, with no composition rules;
+   - checked against a list of common or breached passwords;
+   - login throttling and temporary lockout;
+   - generic failure messages.
+
+   These follow NIST SP 800-63B guidance.
+5. **MFA for Administrators.** Local Administrator accounts must use app-based TOTP. Administrators who log in through OIDC must have MFA enforced by the provider. This is a deployment configuration requirement.
+6. **Password recovery.** Email notifications are deferred (Q-35), so the MVP uses **Administrator-initiated reset**: a one-time temporary credential that must be changed at next login, with an audit entry. Self-service email reset is desirable later.
+7. **Disabling an access path:**
+   - Per user: local login and OIDC login can each be disabled.
+   - Globally: local login can be disabled entirely once OIDC is established, keeping one documented break-glass Administrator account.
+   - Deactivating a user terminates all sessions and blocks both methods.
+8. **Sessions:**
+   - secure, HTTP-only cookies;
+   - idle and absolute timeouts;
+   - session invalidation on password change, method disablement or deactivation.
+9. **No assumption of DSU SSO.** A future DSU federation (for example, Entra ID over OIDC) is added as another OIDC provider configuration.
+
+### 13.7 R-06 — General Results and Findings Export (Q-30)
+
+**Owner rule.** Defer Watermark-specific packaging, while retaining a general findings export.
+
+**Proposed MVP export package.** It is generated per program and period, from a finalized program report snapshot, or from a preliminary report labelled as such. It contains:
+
+1. **A Markdown report:**
+   - program; period (with its terms); report version and finalization status; generation date;
+   - methodology version and summary; eligibility and exclusion rules;
+   - for each PLO:
+     - code and description; targets;
+     - official attainment; N; number of datasets; number of sections;
+     - % of observations ≥ threshold;
+     - coverage (assessed, mapped and expected CLOs);
+     - the equal-weighted CLO diagnostic and its difference from the official result;
+     - contributing courses and CLOs, with course-level CLO attainment;
+     - contribution by course and by instrument (including selection mode);
+     - indicators;
+     - a shared-course notice;
+   - the statistical-limitations statement;
+   - findings at the program, PLO, course and CLO levels.
+2. **CSV files:**
+   - PLO results;
+   - course-level CLO results;
+   - contribution analysis;
+   - pooled distributions (normalized value, frequency);
+   - findings.
+
+Both parts apply the visibility and suppression rules (R-03) and the formula-injection protection (EXP-008). Charts are viewed in the application. Chart images and PDF output are post-MVP (EXP-004).
+
+Watermark-specific packaging (EXP-003) becomes a future, feasibility-dependent item. It will be revisited once DSU's licensed Watermark modules are known.
+
+### 13.8 R-07 — MVP Accreditation Scope for the CS Pilot (Q-31)
+
+**Owner answer.** Computer Science pilots the system. It uses the ABET outcomes as its PLOs. It is not yet accredited and plans to seek accreditation in three years.
+
+The Q-31 recommendation was conditional on the pilots being accredited, so the following interpretation needed confirmation (Q-43). **v0.3:** confirmed (D-060).
+
+**Proposed interpretation.**
+
+- **In the MVP:**
+  - the ABET framework and its outcomes (ACR-001);
+  - adoption of those outcomes as CS PLOs through 1:1 mappings (ACR-002, ACR-003).
+
+  Under 1:1 adoption, PLO attainment equals accreditation outcome attainment, so the PLO reports serve ABET purposes.
+- **In the first post-MVP release:** accreditation-organized calculation and reports (CAL-011, RPT-008) and multi-term aggregation (CAL-012, already deferred by D-032). These are well within the three-year horizon. Evidence collected from the MVP onward remains usable.

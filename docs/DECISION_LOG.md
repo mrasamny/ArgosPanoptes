@@ -1,82 +1,174 @@
 # Decision Log — Academic Program Assessment System
 
-This log records project decisions, their status and their authority. Approved decisions supersede earlier proposals (`CLAUDE.md`). Only the project owner may approve a decision. The development agent records proposals. Codex's review findings are recorded in `docs/reviews/`, not here.
+This log records project decisions, their status and their authority. Approved decisions supersede earlier proposals (`CLAUDE.md`). Only the project owner may approve a decision. The development agent records proposals. Independent review findings are recorded in `docs/reviews/`, not here.
 
 **Status values**
 
 | Status | Meaning |
 |---|---|
 | Approved (baseline) | Stated by the owner in `docs/PROJECT_SPECIFICATION.md` or `CLAUDE.md` |
-| Approved | Approved by the owner after proposal |
+| Approved | Approved by the owner |
+| Approved — ratification pending | Approved by the owner as the project's direction. Under D-018, it awaits ratification by the Office of Institutional Effectiveness (OIE). |
+| Approved — determination pending | Approved by the owner. It awaits a named institutional determination before the affected requirements are final. |
 | Proposed | Recommended and awaiting owner decision |
 | Rejected | Considered and not adopted |
 | Superseded | Replaced by a later decision |
 
-**How to record a decision.** When an open question (`docs/requirements/OPEN_QUESTIONS.md`) is answered, add or update the entry here. Include the date, the approving authority, the rationale and the affected requirement identifiers.
+**How to record a decision.** When a question in `docs/requirements/OPEN_QUESTIONS.md` is answered, add or update the entry here. Include the date, the approving authority, the rationale and the affected requirement identifiers.
 
 ---
 
-## 1. Baseline Decisions (Approved by the Owner Through the Specification and Agent Instructions)
+## 1. Baseline Decisions (Approved Through the Specification and Agent Instructions)
 
-These decisions are fundamental. Under `CLAUDE.md`, changing any of them requires the owner's explicit approval.
+Under `CLAUDE.md`, changing any of these requires the owner's explicit approval.
 
-| ID | Decision | Source | Date |
-|---|---|---|---|
-| D-001 | Assessment scores are normalized to a 0-to-5 scale using raw / max × 5 as the default formula. | Spec §5.14.2; `CLAUDE.md` | Baseline |
-| D-002 | Observation-weighted aggregation of distinct normalized evidence is the default official methodology at every level. | Spec §4.4, §5.14; `CLAUDE.md` | Baseline |
-| D-003 | Attainment is calculated from distinct eligible underlying evidence. Repeated mapping paths are counted once per outcome. | Spec §5.14.7; `CLAUDE.md` | Baseline |
-| D-004 | Evidence is stored as anonymous exact score-frequency distributions. No student-linked information is persisted. | Spec §4.1, §5.13; `CLAUDE.md` | Baseline |
-| D-005 | Historical versions of evidence, outcomes, mappings and methodologies are preserved. Finalized results are never altered retroactively. | Spec §4.2, §5.20; `CLAUDE.md` | Baseline |
-| D-006 | Assessment observations are distinguished from unique students. Unique-student counts are never claimed. | Spec §5.14.1, §5.15; `CLAUDE.md` | Baseline |
-| D-007 | Official attainment equals the mean of the corresponding pooled score distribution. | Spec §4.4, §5.15.1; `CLAUDE.md` | Baseline |
-| D-008 | Equal-weighted CLO attainment is supported as a diagnostic statistic only. | Spec §5.14.11; `CLAUDE.md` | Baseline |
-| D-009 | Potentially disproportionate contributions are identified and reported. | Spec §5.14.12; `CLAUDE.md` | Baseline |
-| D-010 | Assessment evidence is stored separately from outcome mappings. | Spec §4.3; `CLAUDE.md` | Baseline |
-| D-011 | Modular monolithic architecture, unless an alternative is justified and approved. | Spec §6.3; `CLAUDE.md` | Baseline |
-| D-012 | Independence from Canvas and Watermark. Canvas is a source and Watermark a destination. Neither dictates the core design. | Spec §4.5; `CLAUDE.md` | Baseline |
-| D-013 | Three primary roles (Administrator, Director, Instructor), with resource-scoped authorization. | Spec §5.2; `CLAUDE.md` | Baseline |
-| D-014 | Corrective action planning and closing-the-loop workflows are out of scope (managed in Watermark). | Spec §2.5, §5.18 | Baseline |
-| D-015 | Development follows phased approval checkpoints. No production code before requirements, methodology, architecture, database, workflows and the implementation plan are approved. | `CLAUDE.md`; Spec §7 | Baseline |
-| D-016 | Synthetic assessment data only in development and testing. No commit, merge or push without explicit authorization. | `CLAUDE.md` | Baseline |
-| D-017 | Codex is the independent reviewer. Review findings are evaluated individually, not accepted automatically. | `CLAUDE.md` | Baseline |
+| ID | Decision | Source |
+|---|---|---|
+| D-001 | Assessment scores are normalized to a 0-to-5 scale, with raw / max × 5 as the default formula. *Refined by D-025 for rubrics with a nonzero minimum level.* | Spec §5.14.2; `CLAUDE.md` |
+| D-002 | Observation-weighted aggregation of distinct normalized evidence is the default official methodology at every level. | Spec §4.4, §5.14; `CLAUDE.md` |
+| D-003 | Attainment is calculated from distinct eligible underlying evidence. Repeated mapping paths are counted once per outcome. | Spec §5.14.7; `CLAUDE.md` |
+| D-004 | Evidence is stored as anonymous exact score-frequency distributions. No student-linked information is persisted. *Narrowed by D-064 and D-066: under DSU's privacy determination, no evidence is retained from a section with fewer than 5 students.* | Spec §4.1, §5.13; `CLAUDE.md` |
+| D-005 | Historical versions of evidence, outcomes, mappings and methodologies are preserved. Finalized results are never altered retroactively. | Spec §4.2, §5.20; `CLAUDE.md` |
+| D-006 | Observations are distinguished from unique students. Unique-student counts are never claimed. | Spec §5.14.1, §5.15; `CLAUDE.md` |
+| D-007 | Official attainment equals the mean of the corresponding pooled score distribution. | Spec §4.4, §5.15.1; `CLAUDE.md` |
+| D-008 | Equal-weighted CLO attainment is a diagnostic statistic only. | Spec §5.14.11; `CLAUDE.md` |
+| D-009 | Potentially disproportionate contributions are identified and reported. | Spec §5.14.12; `CLAUDE.md` |
+| D-010 | Assessment evidence is stored separately from outcome mappings. | Spec §4.3; `CLAUDE.md` |
+| D-011 | Modular monolithic architecture, unless an alternative is justified and approved. | Spec §6.3; `CLAUDE.md` |
+| D-012 | Independence from Canvas and Watermark. | Spec §4.5; `CLAUDE.md` |
+| D-013 | Three primary roles, with resource-scoped authorization. | Spec §5.2; `CLAUDE.md` |
+| D-014 | Corrective action planning and closing-the-loop workflows are out of scope. | Spec §2.5, §5.18 |
+| D-015 | Phased approval checkpoints. No production code before the planning phases are approved. | `CLAUDE.md`; Spec §7 |
+| D-016 | Synthetic data only. No commit, merge or push without explicit authorization. | `CLAUDE.md` |
+| D-017 | Codex is the independent reviewer. Review findings are evaluated individually. | `CLAUDE.md` |
 
 ---
 
-## 2. Proposed Decisions (Phase 1 — Awaiting Owner Approval)
+## 2. Owner Decisions on the Phase 1 Questions (Q-01 – Q-40)
 
-Each proposal is explained in `docs/requirements/REQUIREMENTS_REVIEW.md` (issue column) and posed as a question in `OPEN_QUESTIONS.md`. Proposals marked **‡** would modify or refine a baseline principle and need explicit approval under `CLAUDE.md`.
+The owner's answers were recorded in `docs/requirements/OPEN_QUESTIONS.md` and applied on 2026-11-27. The owner's verbatim wording remains in that document. The decision text below states the adopted direction. "Rec." means the recommendation in `OPEN_QUESTIONS.md` was accepted as written.
 
-| ID | Proposed decision | Issue | Q | Status |
+| ID | Q | Decision | Status | Affects |
 |---|---|---|---|---|
-| PD-001 | Use the 9-phase numbering in `CLAUDE.md` as authoritative. The specification's §8 initial deliverables are produced progressively in their respective phases. | GOV-01, GOV-02 | Q-37 | Proposed |
-| PD-002 | The project owner decides methodology and policy items, and the institutional body named by the owner ratifies them. | GOV-04 | Q-01 | Proposed |
-| PD-003 ‡ | Small-population policy: store all evidence; treat the database as sensitive; suppress distributions and detailed statistics below *k* (default 5, configurable) for non-owning viewers; amend spec §4.1 to state this. Subject to confirmation by DSU's privacy authority. | CON-01, SEC-01 | Q-02 | Proposed |
-| PD-004 | Evidence is attached to course sections only in the MVP. The design must allow other assessment contexts later. Combined shells are split per section, or attributed to a declared same-course section group. | CON-02, BR-15 | Q-03, Q-04 | Proposed |
-| PD-005 | Keep observation weighting as the official methodology. Add mapping-granularity guidance and warnings, and an equal-weighted-instrument diagnostic. | METH-01, CON-03 | Q-05 | Proposed |
-| PD-006 | Overlap rules: same-CLO ancestor/descendant mapping is prohibited; cross-CLO overlap is permitted; overlap is detected and disclosed at every aggregation level. | METH-02 | Q-06 | Proposed |
-| PD-007 | A grouped component means a per-student sum computed transiently from a single upload. Grouping is excluded from the MVP. | METH-03 | Q-07 | Proposed |
-| PD-008 ‡ | Rubrics with a nonzero minimum level use min–max normalization (or an approved conversion table). Point scores keep raw / max × 5. | METH-04 | Q-08 | Proposed |
-| PD-009 | Normalized observations are capped at 5.00 and floored at 0.00, with counts reported. Raw values are stored uncapped. Components with a zero or missing maximum are rejected. | METH-05, BR-05 – BR-07 | Q-09 | Proposed |
-| PD-010 | Exceptional-data defaults as listed in the review §5.3 (missing, excused, ungraded, attempts, withdrawn, test student, late penalties, totals). | BR-01 – BR-10, BR-17 | Q-10 | Proposed |
-| PD-011 ‡ | Classify evidence as direct or indirect. Only direct evidence contributes to official attainment. | MIS-02, BR-16 | Q-11 | Proposed |
-| PD-012 | Adopt a minimal expected-evidence model. A full assessment-plan module is out of scope. | MIS-03 | Q-12 | Proposed |
-| PD-013 | Official eligibility: finalized assessments; curriculum and mappings effective in the section's term; direct evidence. | AMB-02 | Q-14 | Proposed |
-| PD-014 | Version semantics: corrections are edited in place with an audit entry; revisions create versions (comparable only by explicit designation); replacements are new outcomes; multi-term calculations use term-effective mappings. | AMB-03, AMB-04 | Q-15 | Proposed |
-| PD-015 | Accreditation attainment is per program in the MVP. Cross-program institutional frameworks are a future enhancement. | AMB-11 | Q-16 | Proposed |
-| PD-016 | Keep three roles. Scope is (role, scope type, access ∈ {manage, read-only}). | AMB-07 | Q-17 | Proposed |
-| PD-017 | Cross-program Directors see course-level aggregates only. Section-level results are limited to the instructor, the owning-program Directors and Administrators. | CON-07 | Q-18 | Proposed |
-| PD-018 | The owning-program Director finalizes sections. That Director or an Administrator reopens them, with a reason and a new version. Program-report finalization creates an immutable snapshot. | BR-11, MIS-04 | Q-19 | Proposed |
-| PD-019 | Exact (rational or fixed-decimal) arithmetic; exact threshold comparisons; zero tolerance between the official result and the pooled mean. | METH-06, AMB-13 | Q-40 | Proposed |
-| PD-020 | File-based import (standardized CSV, manual entry, Canvas gradebook CSV) is the MVP import path. The Canvas API is an enhancement after Phase 3 and DSU approval. | TD-01, SIMP-01 | Q-28 | Proposed |
-| PD-021 | The Canvas proof of concept uses a sandbox with fabricated students only. | GOV-03 | Q-28 | Proposed |
-| PD-022 | Finalized results are both stored as immutable snapshots and verified by recomputation tests. | AMB-10 | Q-38 | Proposed |
-| PD-023 | Simplifications SIMP-02 to SIMP-09, as described in the review §8. | SIMP-* | — | Proposed |
+| D-018 | Q-01 | The owner decides methodology and academic policy. The **Office of Institutional Effectiveness** ratifies. | Approved | GOV-04 |
+| D-019 | Q-02 | Small-population policy per Rec.: store all evidence; treat the database as sensitive; suppress below *k* = 5 for viewers other than full-detail viewers; amend spec §4.1. *The "store all evidence" clause and the §4.1 exception (SA-01) are superseded by D-064.* | Approved — **partly superseded by D-064**; ratification pending | CON-01, PRV-007, PRV-010 |
+| D-020 | Q-03 | Evidence is tied to course sections in the MVP. The design must allow other assessment contexts later. | Approved | CON-02, EVD-009 |
+| D-021 | Q-04 | Combined shells are split per section, or attributed to a same-course section group. Cross-listed different courses are split, or the import is rejected. | Approved | BR-15, SCT-005, IMP-011 |
+| D-022 | Q-05 | **The owner's rule replaces the recommendation.** For each instrument, the instructor maps *either* the total score *or* individual questions/criteria to CLOs, never both. The granularity guidance and the equal-weighted-instrument diagnostic are **not** adopted. | Approved — ratification pending | METH-01, CMP-008 |
+| D-023 | Q-06 | **The owner's rule replaces the recommendation.** No parent/child component relationship. Overlap is prevented by D-022. | Approved — ratification pending | METH-02, INS-002 |
+| D-024 | Q-07 | A group score is the per-student sum, computed transiently from a single upload. Grouping is excluded from the MVP. | Approved — ratification pending | METH-03, CMP-003 |
+| D-025 | Q-08 | Nonzero-minimum rubrics use (b) min–max or (c) a conversion table. Point scores keep raw / max × 5. Non-numeric grades are excluded unless an approved conversion exists. Option (b), min–max, was confirmed (Q-41, D-058). | Approved — ratification pending | METH-04, CAL-002 |
+| D-026 | Q-09 | Cap normalized observations at 5.00 and floor them at 0.00, counting both. Store raw values uncapped. Reject components with a zero or missing maximum. | Approved — ratification pending | METH-05, CAL-003 |
+| D-027 | Q-10 | **Amended.** An auto-assigned zero counts as a real zero. Missing, excused, ungraded, withdrawn and test-student records are excluded and not counted as observations. The precedence R-02 was approved (Q-42, D-059). | Approved — ratification pending | BR-01 – BR-10, IMP-010 |
+| D-028 | Q-11 | Classify evidence as direct or indirect. Only direct evidence contributes to official attainment. Graded surveys are indirect. | Approved — ratification pending | MIS-02, INS-004 |
+| D-029 | Q-12 | A minimal expected-evidence model. A full assessment-plan module is out of scope. | Approved | MIS-03, MAP-006, SCT-006 |
+| D-030 | Q-13 | **Amended.** Administrators define terms, codes and durations, including overlapping accelerated sessions. The model R-04 was approved (Q-48, D-065). | Approved | AMB-01, TRM-* |
+| D-031 | Q-14 | Official eligibility: finalized assessments; curriculum and mappings effective in the section's term; direct evidence. | Approved — ratification pending | AMB-02, CAL-013 |
+| D-032 | Q-15 | Corrections are edited in place (audited). Revisions create versions, comparable only by designation. Replacements are new outcomes. Calculations use term-effective mappings. | Approved — ratification pending | AMB-03, AMB-04, PLO-003 |
+| D-033 | Q-16 | Accreditation attainment is per program. Cross-program frameworks are future. | Approved | AMB-11, ACR-004 |
+| D-034 | Q-17 | Three roles. Scope is (role, scope type, access ∈ {manage, read-only}). Stakeholders receive read-only scope. | Approved | AMB-07, USR-003, USR-007 |
+| D-035 | Q-18 | Section-level results are visible to the instructor, the owning-program Directors and Administrators. Cross-program Directors see course-level aggregates. | Approved (DSU faculty-evaluation policy check recommended) | CON-07, RPT-017 |
+| D-036 | Q-19 | The owning-program Director finalizes. That Director or an Administrator reopens, with a reason and a new version. Program-report finalization creates an immutable snapshot. | Approved | BR-11, MIS-04, WKF-007, WKF-008 |
+| D-037 | Q-20 | Reassignment with an audited reason. Self-submitted assessments are finalized by a different authorized person. | Approved | CON-04, USR-010 |
+| D-038 | Q-21 | A revised shared CLO flags other programs' mappings "needs confirmation". Unconfirmed mappings are excluded from later terms. | Approved | BR-14, CLO-004 |
+| D-039 | Q-22 | Target precedence (institution → program → outcome). Defaults: mean 3.50; observation threshold 3.00; 75%; diagnostic difference 0.50; instrument share 50%; course share 60%; low-N CLO marker 10. | Approved — ratification pending | AMB-05, AMB-08, METH-09, METH-10 |
+| D-040 | Q-23 | Summary-only evidence is not eligible for official attainment. A labelled legacy class may be added if needed. | Approved | CON-05, EVD-008 |
+| D-041 | Q-24 | Client-side sanitization is a preference. Phase 4 decides where sanitization runs. | Approved | CON-06, PRV-006 |
+| D-042 | Q-25 | **Amended.** Support both local password and OAuth/OIDC authentication. Do not assume a DSU WS-Federation/ADFS trust. A self-hosted OIDC server (for example, Authentik) is intended. The rules R-05 were approved (Q-48, D-065). | Approved | MIS-01, USR-008 |
+| D-043 | Q-26 | **Amended (partial).** The application is hosted on an existing server in DSU's cloud tenancy. Operations ownership, RPO/RTO and scale were answered in D-062 (Q-45). | Approved | MIS-08, NFR-OPS-001 |
+| D-044 | Q-27 | No technology-stack constraints. The owner is familiar with Python/Flask, React and MySQL and wants oversight. Any different stack requires the owner's permission. | Approved | TD-07, NFR-ARC-006 |
+| D-045 | Q-28 | File-based import first. DSU may permit **an LTI 1.3 registration only**: no REST developer key and no personal access tokens. The proof of concept uses a sandbox with fabricated students. | Approved (DSU IT action pending) | TD-01, GOV-03, IMP-006 |
+| D-046 | Q-29 | Recorded facts: New Quizzes is predominant; Classic Quizzes is used for exams migrated from Blackboard; Canvas Outcomes is not used yet, but program-wide use is planned; rubrics are mostly on group projects and presentations. | Approved (information) | TD-03, TD-04, METH-15 |
+| D-047 | Q-30 | **Amended.** Defer Watermark-specific packaging. Retain a general results and findings export in the MVP (R-06, approved in D-065). | Approved | TD-05, EXP-003, EXP-009 |
+| D-048 | Q-31 | Computer Science is the pilot. It uses the ABET outcomes as its PLOs, is not yet accredited, and targets accreditation in about 3 years. The MVP interpretation R-07 was approved (Q-43, D-060). | Approved | CON-08, ID-05 |
+| D-049 | Q-32 | Legacy data import is deferred beyond the MVP. If needed, it uses a labelled summary class. | Approved | MIS-14 |
+| D-050 | Q-33 | Retain evidence and finalized results for at least 10 years, subject to the DSU records schedule. | Approved (schedule check pending) | MIS-07, NFR-OPS-002 |
+| D-051 | Q-34 | CSV bulk section import goes in the MVP if the pilot has more than about 20 sections per term; otherwise post-MVP. The pilot has about 50 (Q-44, D-061), so it is in the MVP. | Approved | MIS-05, SCT-007 |
+| D-052 | Q-35 | In-app task lists in the MVP. Email notifications later. | Approved | MIS-06, WKF-009 |
+| D-053 | Q-36 | Instructors see course-level aggregates and anonymized section comparisons, subject to the minimum-N rules. | Approved | MIS-12 |
+| D-054 | Q-37 | The `CLAUDE.md` 9-phase numbering is authoritative. The spec's §8 deliverables are delivered progressively. | Approved | GOV-01, GOV-02 |
+| D-055 | Q-38 | Finalized results are stored as authoritative snapshots, and recomputation is verified by tests. | Approved | AMB-10, RPT-015 |
+| D-056 | Q-39 | I/R/M is an optional descriptive attribute of CLO→PLO mappings, usable as a report breakdown. It has no calculation effect. | Approved — ratification pending | METH-14, MAP-007 |
+| D-057 | Q-40 | Population SD; Hyndman–Fan type 7 quantiles; inclusive thresholds; half-up rounding to 2 decimals; exact arithmetic with zero tolerance. | Approved — ratification pending | AMB-12, AMB-13, METH-06 |
+
+### Follow-up questions (Q-41 – Q-52)
+
+Answered by the owner and recorded on 2026-11-27. The numbering continues the D-(17 + n) pattern.
+
+| ID | Q | Decision | Status | Affects |
+|---|---|---|---|---|
+| D-058 | Q-41 | Rubrics with a nonzero minimum level use option (b), min–max normalization: (score − min) / (max − min) × 5. Per-rubric conversion tables (option (c)) are not used. | Approved — ratification pending | METH-04, CAL-002 |
+| D-059 | Q-42 | R-02 (exceptional-data precedence) is approved as written, including interpretations (i) – (iv). | Approved — ratification pending | BR-01 – BR-10, BR-17, IMP-010 |
+| D-060 | Q-43 | R-07 is approved. The ABET framework and the 1:1 adoption of its outcomes as CS PLOs are in the MVP. Accreditation-organized calculation and reports (CAL-011, RPT-008) are in the first post-MVP release. (Multi-term aggregation, CAL-012, is deferred separately by D-032.) | Approved | CON-08, ORG-004, ACR-001 – ACR-003, CAL-011, RPT-008 |
+| D-061 | Q-44 | CS offers about 50 sections per term. This exceeds the D-051 threshold, so CSV bulk section import (SCT-007) is in the MVP. | Approved | MIS-05, SCT-007 |
+| D-062 | Q-45 | The owner operates and supports the application after delivery. Backup **RPO is 4 months** and **RTO is 1 week**. Sizing: about 20 users and 60 sections per term. | Approved | MIS-08, MIS-15, NFR-ARC-005, NFR-PRF-001, NFR-OPS-001 |
+| D-063 | Q-46 | Group-graded rubrics (METH-15) per PD-031: one observation per student as recorded; the instrument is flagged as group-graded and disclosed in contribution analysis. Phase 2 analyzes the per-group option. | Approved — ratification pending | METH-15, CAL-028 |
+| D-064 | Q-47 | **Privacy determination.** The owner confirmed with DSU's authorized office (the Office of Assessment, D-068) that **no data is retained when *k* < 5**. This supersedes the "store all evidence" clause of D-019 and withdraws SA-01. *k* counts students (D-066). The application is in PD-032. | Approved (details confirmed, Q-52, D-069) | CON-01, D-004, PRV-007, PRV-010, PRV-011 |
+| D-065 | Q-48 | R-01, R-03, R-04, R-05 and R-06 are approved as written. For R-03, D-064 takes precedence: rule 6 (retain all evidence) and SA-01 are superseded, and the residual risk of full-detail viewers seeing small-N values no longer arises. *(Under D-066 that risk returns for sections with 5 or more students but fewer than 5 observations on a component; R-03's display controls apply.)* | Approved | METH-01, CON-01, AMB-01, MIS-01, TD-05, and the requirements citing R-01, R-03 – R-06 |
+| D-066 | Q-49 | **Amended.** *k* counts the **students in a section** (or section group), not observations. A section with fewer than 5 students retains no evidence. A section with 5 or more students retains all its evidence, including datasets with fewer than 5 observations (owner: "If there are 10 students in the class but only 4 observations, then the observations should be included"). The other parts were confirmed in Q-52 (D-069). | Approved (details confirmed, Q-52, D-069) | CON-01, PRV-007, PRV-011 |
+| D-067 | Q-50 | Keep a record of withheld evidence: the section, the instruments, the reason and the audit details, with no student count, observation count or score. Reports disclose withheld evidence. | Approved | PRV-012, RPT-* |
+| D-068 | Q-51 | The privacy determination (D-064) was made by the **Office of Assessment**. The date and the form (written or verbal) were not stated; this record was made on 2026-11-27. | Approved | D-064 |
+| D-069 | Q-52 | The details of the small-population rule in review §13.3.1 are approved as written: (a) "students" excludes the Canvas Test Student and identified withdrawn students, and a combined shell counts the section group's total; (b) only whether the section meets *k* is stored, not the count; (c) *k* is never below 5 and may be raised; (d) data from a section below *k* is processed in memory only; (e) a correction that brings a section below *k* withdraws its evidence from current calculations; (f) R-03 display suppression counts observations; (g) the spec amendment **SA-02** wording is approved. | Approved | CON-01, PRV-007, PRV-010 – PRV-012, spec §4.1 |
 
 ---
 
-## 3. Decision History
+## 3. Phase 1 Proposals (PD-001 – PD-023): Outcome
 
-| Date | ID | Change | By |
+| ID | Proposal (summary) | Outcome |
+|---|---|---|
+| PD-001 | Phase numbering | Approved → D-054 |
+| PD-002 | Methodology approval authority | Approved → D-018 |
+| PD-003 | Small-population policy | Approved → D-019; storage clause superseded by D-064 |
+| PD-004 | Section-only evidence; section groups | Approved → D-020, D-021 |
+| PD-005 | Keep observation weighting, plus granularity guidance and an equal-weighted-instrument diagnostic | **Rejected.** Superseded by D-022. |
+| PD-006 | Cross-CLO overlap permitted, detected and disclosed | **Rejected.** Superseded by D-022, D-023. |
+| PD-007 | Grouping semantics; excluded from the MVP | Approved → D-024 |
+| PD-008 | Min–max for nonzero-minimum rubrics | Approved → D-025, D-058 |
+| PD-009 | Cap, floor and invalid-maximum rules | Approved → D-026 |
+| PD-010 | Exceptional-data defaults | **Amended** → D-027 |
+| PD-011 | Direct/indirect classification | Approved → D-028 |
+| PD-012 | Minimal expected-evidence model | Approved → D-029 |
+| PD-013 | Official eligibility | Approved → D-031 |
+| PD-014 | Version semantics | Approved → D-032 |
+| PD-015 | Per-program accreditation attainment | Approved → D-033 |
+| PD-016 | Role and scope model | Approved → D-034 |
+| PD-017 | Cross-program visibility | Approved → D-035 |
+| PD-018 | Finalization and reopening | Approved → D-036 |
+| PD-019 | Exact arithmetic | Approved → D-057 |
+| PD-020 | File-based import first | Approved, **amended by the DSU constraint** → D-045 |
+| PD-021 | Sandbox proof of concept | Approved → D-045 |
+| PD-022 | Snapshot plus recomputation | Approved → D-055 |
+| PD-023 | Simplifications SIMP-02 – SIMP-09 | **Partly decided.** SIMP-01, SIMP-06 and SIMP-07 were adopted through D-045, D-024 and D-029. SIMP-02 – SIMP-05, SIMP-08 and SIMP-09 remain **Proposed** (to be confirmed in P4/P5). |
+
+---
+
+## 4. Operational Proposals (PD-024 – PD-032)
+
+These proposals define how to apply the owner's decisions. PD-024 – PD-031 respond to review REV-001 and were decided on 2026-11-27. PD-032 applies the privacy determination (D-064). It was approved as amended (D-066, D-067, D-069). The full text and synthetic examples are in `docs/requirements/REQUIREMENTS_REVIEW.md` §13.
+
+| ID | Proposal | Implements | Q | Status |
+|---|---|---|---|---|
+| PD-024 | **R-01 Instrument selection mode.** Components are total-level or item-level. Each instrument has a Total or Items mode. Mixed mappings are rejected. Changing mode clears the instrument's mappings (draft only, audited). Groups count as item-level. Contribution analysis discloses mode, item count, observations and share. | D-022, D-023 | Q-48 | Approved → D-065 |
+| PD-025 | **R-02 Exceptional-data precedence**, evaluated top-down: test student → withdrawn → excused → numeric score present (including an auto-zero) = valid → missing → ungraded → no score. Exclusions are tallied by reason. The unamended Q-10 items stand. | D-027 | Q-42 | Approved → D-059 |
+| PD-026 | **R-03 Small-population controls**: full-detail and restricted viewer classes; suppression below *k*; complementary suppression across disjoint parts and term units; export labelling. **SA-01**: amend spec §4.1 with a small-population exception. | D-019, D-035 | Q-47, Q-48 | Approved → D-065, **amended by D-064** (storage rule and SA-01 superseded; see PD-032) |
+| PD-027 | **R-04 Term model**: Administrator-defined terms and sessions; an optional single-level parent; an Administrator-assigned sequence inherited by sessions; sequence-based effective dating; periods as explicit term sets (never date ranges). | D-030 | Q-48 | Approved → D-065 |
+| PD-028 | **R-05 Authentication**: local accounts and OIDC on one user record; no self-registration; Administrator or verified-email account linking; NIST 800-63B password rules; Administrator MFA; Administrator-initiated reset in the MVP; per-user and global method disablement, with a break-glass account. | D-042 | Q-48 | Approved → D-065 |
+| PD-029 | **R-06 General export**: a Markdown report plus CSV files (contents per §13.7). Visibility and suppression rules apply. Watermark packaging is future. | D-047 | Q-48 | Approved → D-065 |
+| PD-030 | **R-07 CS pilot MVP scope**: the ABET framework and 1:1 adoption in the MVP; accreditation-organized calculation, reports and multi-term aggregation in the first post-MVP release. | D-048 | Q-43 | Approved → D-060 |
+| PD-031 | **METH-15 Group-graded rubrics**: count per student as recorded; flag the instrument as group-graded; disclose in contribution analysis. Phase 2 analyzes the per-group option. | D-046 | Q-46 | Approved → D-063 |
+| PD-032 | **R-03 amendment: applying the privacy determination** (`REQUIREMENTS_REVIEW.md` §13.3.1). *k* = 5 applies to each evidence dataset (one component in one section or section group, at one version), counted as valid observations after the R-02 exclusions. *k* cannot be set below 5; it may be raised, which suppresses display of retained datasets below the new value but deletes nothing. A dataset below *k* is processed only in memory and is never written to the database, logs, backups, exports or error reports. A correction that brings the current version below *k* withdraws the dataset from current calculations; finalized snapshots are unaffected. **SA-02** replaces SA-01 as the proposed spec §4.1 amendment. | D-064 | Q-49, Q-50, Q-52 | **Approved as amended** → D-066, D-067, D-069. The approved text is review §13.3.1 (v0.4), not the summary in this row. |
+
+---
+
+## 5. Decision History
+
+| Date | IDs | Change | By |
 |---|---|---|---|
-| 2026-11-24 | D-001 – D-017 | Baseline decisions recorded from the specification and `CLAUDE.md` | Claude Code (recorded); Owner (source) |
+| 2026-11-24 | D-001 – D-017 | Baseline decisions recorded | Claude Code (recorded); Owner (source) |
 | 2026-11-24 | PD-001 – PD-023 | Phase 1 proposals recorded | Claude Code |
+| 2026-11-27 | D-018 – D-057 | Owner answers to Q-01 – Q-40 recorded. PD-001 – PD-023 outcomes recorded. D-001 and D-004 annotated. | Owner (decisions); Claude Code (recorded) |
+| 2026-11-27 | PD-024 – PD-031 | Operational proposals responding to REV-001 | Claude Code |
+| 2026-11-27 | D-058 – D-065 | Owner answers to Q-41 – Q-48 recorded, including the privacy determination (D-064). PD-024 – PD-031 outcomes recorded. D-004 and D-019 annotated. | Owner (decisions); Claude Code (recorded) |
+| 2026-11-27 | PD-032 | Proposed application of the privacy determination (R-03 amendment, SA-02) | Claude Code |
+| 2026-11-27 | D-066 – D-068 | Owner answers to Q-49 – Q-51 recorded. PD-032 amended. D-004, D-064 and D-065 annotated. | Owner (decisions); Claude Code (recorded) |
+| 2026-11-27 | D-069 | Owner answer to Q-52 recorded. PD-032 approved as amended; SA-02 wording approved. | Owner (decisions); Claude Code (recorded) |

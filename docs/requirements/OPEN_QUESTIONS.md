@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.1 |
-| Date | 2026-11-24 |
+| Version | 0.4 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.4) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | Awaiting project owner responses |
+| Status | All questions (Q-01 – Q-52) answered by the owner; institutional actions pending |
 
 ## How to Use This Document
 
@@ -28,7 +28,8 @@ When a question is answered, record the answer here (in the "Answer" column of t
 | **B** | Phase 2 (assessment methodology) can be approved | 11 |
 | **C** | Phase 3 (external integration feasibility) can proceed | 3 |
 | **D** | Phase 4 (architecture) or later | 9 |
-| | **Total** | **40** |
+| **F** | Follow-up questions arising from the owner's answers and review REV-001 (v0.2) | 8 |
+| | **Total** | **48** |
 
 ---
 
@@ -328,52 +329,115 @@ When a question is answered, record the answer here (in the "Answer" column of t
 
 ## Status Tracking
 
-| ID | Tier | Priority | Status | Answer / decision reference |
+| ID | Tier | Priority | Status (v0.2) | Owner answer (verbatim) |
 |---|---|---|---|---|
-| Q-01 | A | High | Open | Accept.  Office of Institutional Effectiveness|
-| Q-02 | A | Critical | Open | Accept |
-| Q-03 | A | High | Open | Accept |
-| Q-04 | A | High | Open | Accept |
-| Q-05 | B | Critical | Open | Reject. For an assessment instrument like a test, the instructor must either map the total score to CLOs or map each question to a CLO but not both.  If the instructor maps all the questions to the same CLO, then use the total or average score for the instrument.  This should prevent the issues with parent/child relationships |
-| Q-06 | B | Critical | Open | Reject.  There should'nt be a parent/child relationship.  See Q-05. |
-| Q-07 | B | High | Open | Accept |
-| Q-08 | B | High | Open | Accept |
-| Q-09 | B | High | Open | Accept |
-| Q-10 | B | High | Open | Amend. Count an auto-assigned zero as a real zero. Exclude, and do not count : missing, excused, ungraded, withdrawn and the test student. |
-| Q-11 | A | High | Open | Accept  |
-| Q-12 | A | High | Open | Accept  |
-| Q-13 | A | High | Open | Amend. Some schools have quarters others have semesters.  DSU uses a mixture.  For example, we have a fall semester that runs 16 weeks and fall accelerated I and II sessions or terms that run 8 weeks each and overlap the 16 week fall term.  The same is true for Spring and Summer.  Allow for flexibility by having the admin define the terms, their codes, and their duration. |
-| Q-14 | B | Critical | Open | Accept |
-| Q-15 | B | High | Open | Accept |
-| Q-16 | A | High | Open | Accept  |
-| Q-17 | A | High | Open | Accept  |
-| Q-18 | A | High | Open | Accept  |
-| Q-19 | A | High | Open | Accept  |
-| Q-20 | A | Medium | Open | Accept  |
-| Q-21 | A | High | Open | Accept  |
-| Q-22 | B | Medium | Open | Accept  |
-| Q-23 | A | Medium | Open | Accept  |
-| Q-24 | D | Medium | Open | Accept  |
-| Q-25 | D | High | Open | Amend.  DSU uses WS-Federation backed by ADFS federating with MicrosoftOnline (Entra ID/Microsoft 365). However, it not clear that DSU IT will allow a trust relationship to be established.  The intent is to establish a self-hosted OAuth/OIDC Server, such as Authentik.  For now, allow both local password and OAuth authentication.  |
-| Q-26 | D | High | Open | Amend.  The application will live on an existing server that uses DSU cloud tenancy.  |
-| Q-27 | D | Medium | Open | Ammend.  No constraints on the technology stack; however, these are the ones the owner is familiar with.  The owner would like to have oversight.  If a different stack is more efficient, then ask for permision to use.  |
-| Q-28 | C | High | Open | Accept.  DSU may allow an LTI 1.3 registration only.  Nothing else.  |
-| Q-29 | C | Medium | Open | DSU has migrated to Canvas.  Many instructors are using the New Quiz; however, there are some that migrated their exams from Blackboard are defaulted to the Classical Quiz.  Currently, Canvas Outcomes and the Learning Mastery Gradebook are not used, but there are plans to use it program wide.  Rubrics are used on certain assignments, but mostly on group projects and presentations. Accept  |
-| Q-30 | C | High | Open | Amend.  Watermark is very new at DSU and the Assessment office is still learning how it works.  Let's stash this effort for future work when it is clearer what modules will be licensed and used.  |
-| Q-31 | A | High | Open | Accept. CS will pilot the system.  While CS uses the ABET PLOs it is not yet ABET accredited.  The plan is to go for accreditation in 3 years |
-| Q-32 | D | Medium | Open | Accept  |
-| Q-33 | D | Medium | Open | Accept  |
-| Q-34 | D | Medium | Open | Accept  |
-| Q-35 | D | Low | Open | Accept  |
-| Q-36 | A | Medium | Open | Accept  |
-| Q-37 | A | Medium | Open | Accept  |
-| Q-38 | D | High | Open | Accept  |
-| Q-39 | B | Medium | Open | Accept  |
-| Q-40 | B | Medium | Open | Accept  |
+| Q-01 | A | High | Answered — accepted; D-018 | Accept.  Office of Institutional Effectiveness |
+| Q-02 | A | Critical | Answered — accepted; D-019; OIE ratification pending; storage clause superseded by the privacy determination (Q-47, D-064) | Accept |
+| Q-03 | A | High | Answered — accepted; D-020 | Accept |
+| Q-04 | A | High | Answered — accepted; D-021 | Accept |
+| Q-05 | B | Critical | Answered — rejected; owner rule adopted; D-022; OIE ratification pending | Reject. For an assessment instrument like a test, the instructor must either map the total score to CLOs or map each question to a CLO but not both.  This should prevent the issues with parent/child relationships |
+| Q-06 | B | Critical | Answered — rejected; owner rule adopted; D-023; OIE ratification pending | Reject.  There should'nt be a parent/child relationship.  See Q-05. |
+| Q-07 | B | High | Answered — accepted; D-024; OIE ratification pending | Accept |
+| Q-08 | B | High | Answered — accepted; D-025; OIE ratification pending; option (b) confirmed (Q-41, D-058) | Accept |
+| Q-09 | B | High | Answered — accepted; D-026; OIE ratification pending | Accept |
+| Q-10 | B | High | Answered — amended; D-027; OIE ratification pending; precedence R-02 confirmed (Q-42, D-059) | Amend. Count an auto-assigned zero as a real zero. Exclude, and do not count : missing, excused, ungraded, withdrawn and the test student. |
+| Q-11 | A | High | Answered — accepted; D-028; OIE ratification pending | Accept |
+| Q-12 | A | High | Answered — accepted; D-029 | Accept |
+| Q-13 | A | High | Answered — amended; D-030; R-04 approved (Q-48, D-065) | Amend. Some schools have quarters others have semesters.  DSU uses a mixture.  For example, we have a fall semester that runs 16 weeks and fall accelerated I and II sessions or terms that run 8 weeks each and overlap the 16 week fall term.  The same is true for Spring and Summer.  Allow for flexibility by having the admin define the terms, their codes, and their duration. |
+| Q-14 | B | Critical | Answered — accepted; D-031; OIE ratification pending | Accept |
+| Q-15 | B | High | Answered — accepted; D-032; OIE ratification pending | Accept |
+| Q-16 | A | High | Answered — accepted; D-033 | Accept |
+| Q-17 | A | High | Answered — accepted; D-034 | Accept |
+| Q-18 | A | High | Answered — accepted; D-035; faculty-evaluation policy check pending | Accept |
+| Q-19 | A | High | Answered — accepted; D-036 | Accept |
+| Q-20 | A | Medium | Answered — accepted; D-037 | Accept |
+| Q-21 | A | High | Answered — accepted; D-038 | Accept |
+| Q-22 | B | Medium | Answered — accepted; D-039; OIE ratification pending | Accept |
+| Q-23 | A | Medium | Answered — accepted; D-040 | Accept |
+| Q-24 | D | Medium | Answered — accepted; D-041 | Accept |
+| Q-25 | D | High | Answered — amended; D-042; R-05 approved (Q-48, D-065) | Amend.  DSU uses WS-Federation backed by ADFS federating with MicrosoftOnline (Entra ID/Microsoft 365). However, it not clear that DSU IT will allow a trust relationship to be established.  The intent is to establish a self-hosted OAuth/OIDC Server, such as Authentik.  For now, allow both local password and OAuth authentication. |
+| Q-26 | D | High | Answered in part — amended; D-043; remainder answered (Q-45, D-062) | Amend.  The application will live on an existing server that uses DSU cloud tenancy. |
+| Q-27 | D | Medium | Answered — amended; D-044 | Ammend.  No constraints on the technology stack; however, these are the ones the owner is familiar with.  The owner would like to have oversight.  If a different stack is more efficient, then ask for permision to use. |
+| Q-28 | C | High | Answered — accepted; D-045; DSU IT action pending | Accept.  DSU may allow an LTI 1.3 registration only.  Nothing else. |
+| Q-29 | C | Medium | Answered — information provided; accepted; D-046 | DSU has migrated to Canvas.  Many instructors are using the New Quiz; however, there are some that migrated their exams from Blackboard are defaulted to the Classical Quiz.  Currently, Canvas Outcomes and the Learning Mastery Gradebook are not used, but there are plans to use it program wide.  Rubrics are used on certain assignments, but mostly on group projects and presentations. Accept |
+| Q-30 | C | High | Answered — amended; D-047; R-06 approved (Q-48, D-065) | Amend.  Watermark is very new at DSU and the Assessment office is still learning how it works.  Defer Watermark-specific packaging while retaining a general findings export |
+| Q-31 | A | High | Answered — accepted; D-048; R-07 confirmed (Q-43, D-060) | Accept. CS will pilot the system.  While CS uses the ABET PLOs it is not yet ABET accredited.  The plan is to go for accreditation in 3 years |
+| Q-32 | D | Medium | Answered — accepted; D-049 | Accept |
+| Q-33 | D | Medium | Answered — accepted; D-050; records-schedule check pending | Accept |
+| Q-34 | D | Medium | Answered — accepted; D-051; condition met (Q-44, D-061): bulk import in the MVP | Accept |
+| Q-35 | D | Low | Answered — accepted; D-052 | Accept |
+| Q-36 | A | Medium | Answered — accepted; D-053 | Accept |
+| Q-37 | A | Medium | Answered — accepted; D-054 | Accept |
+| Q-38 | D | High | Answered — accepted; D-055 | Accept |
+| Q-39 | B | Medium | Answered — accepted; D-056; OIE ratification pending | Accept |
+| Q-40 | B | Medium | Answered — accepted; D-057; OIE ratification pending | Accept |
 
-**Suggested order of discussion.**
+**Status vocabulary.**
 
-1. Start with the four Critical questions: Q-02 (minimum N), Q-05 (mapping granularity), Q-06 (overlap rules) and Q-14 (official eligibility).
-2. Then Q-01, which determines who must ratify the others.
-3. Then the remaining Tier A questions.
-4. Institutional requests (Q-28, Q-30, Q-25, Q-26) have long lead times. They should be sent to the relevant DSU offices now, in parallel with the discussion.
+- **Answered — accepted / amended / rejected**: the owner's direction. It is recorded as the listed decision in `docs/DECISION_LOG.md`.
+- **OIE ratification pending**: under Q-01, the Office of Institutional Effectiveness ratifies methodology and academic policy decisions. The owner's answer stands as the project's direction in the meantime.
+- **Other "pending" notes** identify institutional actions or follow-up confirmations. They do not mean that the owner's answer is missing.
+
+---
+
+## Follow-Up Questions (v0.2)
+
+These questions arise from applying the owner's answers and from review REV-001. They do not reopen Q-05, Q-06 or Q-30. The operational rules R-01 – R-07 are in `REQUIREMENTS_REVIEW.md` §13.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-41 | The Q-08 recommendation offered two options for rubrics with a nonzero minimum level: (b) min–max normalization, or (c) a per-rubric conversion table. Which applies? | Q-08, METH-04 | High | P2 approval | Owner (+ OIE) | (b) min–max. It needs no per-rubric configuration. |
+| Q-42 | Confirm the exceptional-data precedence in R-02. In particular: (i) a numeric score, including an auto-assigned 0, takes precedence over a "missing" flag; (ii) withdrawn and excused status take precedence over a numeric score; (iii) excluded records are tallied by reason in metadata but never counted as observations; (iv) the unamended parts of Q-10 (pre-late-penalty scores, recorded attempt, totals not mappable, reopening) stand. | Q-10; REV-001 finding 04 | High | P2 approval | Owner (+ OIE) | Confirm as written. |
+| Q-43 | For the CS pilot (ABET outcomes, not yet accredited): include the framework and the 1:1 adoption in the MVP, and move accreditation-organized calculation and reports to the first post-MVP release? | Q-31 | Medium | P7 | Owner | Yes (R-07). |
+| Q-44 | How many CS sections are offered per term, including accelerated sessions? This settles whether CSV bulk section import is in the MVP. | Q-34 | Low | P7 | Owner | More than about 20 → MVP; otherwise post-MVP. |
+| Q-45 | Remaining parts of Q-26: who operates and supports the application after delivery; backup RPO/RTO; expected users and sections at full deployment. | Q-26 | Medium | P4 | Owner + DSU IT | Provide estimates, even rough ones. |
+| Q-46 | Group-graded rubrics (new issue METH-15): count one observation per student as recorded (flagged and disclosed), one per group, or exclude them? | Q-29 | High | P2 approval | Owner (+ OIE) | One per student, with group-graded instruments flagged and disclosed. Phase 2 will analyze the per-group option. |
+| Q-47 | Which DSU office is the privacy authority (Registrar, General Counsel, or another)? Will the owner submit the small-population policy (R-03 and amendment SA-01) for its determination? | Q-02; REV-001 finding 03 | Critical | SRS finalization | Owner → institution | Identify the office and submit R-03 together with the proposed §4.1 amendment. |
+| Q-48 | Approve the proposed operational rules R-01 (instrument selection mode), R-03 (small-population controls), R-04 (term/session/period model), R-05 (authentication) and R-06 (general export). Each may be approved, amended or rejected individually. | REV-001 findings 02, 03, 05, 06, 07 | High | SRS finalization | Owner | Approve as written. |
+
+### Owner Answers to the Follow-Up Questions (v0.3)
+
+| ID | Status | Owner answer (verbatim) |
+|---|---|---|
+| Q-41 | Answered — accepted; D-058; OIE ratification pending | Accept |
+| Q-42 | Answered — accepted; D-059; OIE ratification pending | Accept as written |
+| Q-43 | Answered — accepted; D-060 | Accept |
+| Q-44 | Answered; D-061 (bulk import in the MVP) | About 50 sections |
+| Q-45 | Answered; D-062 | Owner operates and supports. RPO is 4 months and RTO is one week.  About 20 users and 60 sections per term. |
+| Q-46 | Answered — accepted; D-063; OIE ratification pending | Accept |
+| Q-47 | Answered — determination received; D-064; details confirmed (Q-52, D-069) | I have confirmed with the authorized office that the small population policy is not to retain any data when k < 5. |
+| Q-48 | Answered — accepted; D-065 (R-03 subject to D-064) | Accepted as written |
+
+---
+
+## Follow-Up Questions (v0.3)
+
+These questions arise from the privacy determination (Q-47). The proposed application is in `REQUIREMENTS_REVIEW.md` §13.3.1 (PD-032).
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-49 | Confirm how the determination is applied: (i) *k* applies to each evidence dataset (one component in one section, at one version), counting valid observations after exclusions; a section with fewer than 5 students therefore retains nothing; (ii) *k* can never be set below 5 but may be raised; (iii) a dataset below *k* is processed in memory only and never written to the database, logs, backups or exports; (iv) a correction that brings a dataset below *k* withdraws it from current calculations; (v) approve the spec amendment SA-02, which replaces SA-01. If the office meant a different unit (for example, section enrollment), please say so. | Q-47 | Critical | SRS finalization | Owner (+ privacy office if unsure) | Confirm as written. |
+| Q-50 | May the system keep a record that a dataset was withheld: the section, instrument, component and the reason "fewer than *k*", with no N and no scores? Without it, reports cannot tell withheld evidence from evidence never imported. | Q-47 | High | SRS finalization | Owner → privacy office | Ask the office. Keep the record if permitted. |
+| Q-51 | For the audit trail, which office made the determination, on what date, and in what form (written or verbal)? | Q-47 | Low | Phase 1 approval | Owner | Record the office and date in the decision log. Keep a written confirmation on file outside the repository. |
+
+### Owner Answers (v0.4)
+
+| ID | Status | Owner answer (verbatim) |
+|---|---|---|
+| Q-49 | Answered — amended; D-066; remaining parts confirmed (Q-52, D-069) | k should be number of students.  If there are 10 students in the class but only 4 observations, then the observations should be included. |
+| Q-50 | Answered — accepted; D-067 | Keep the record. |
+| Q-51 | Answered in part; D-068 (date and form not stated) | Office of Assessment |
+
+---
+
+## Follow-Up Question (v0.4)
+
+The Q-49 answer settled the unit of *k*. The other parts of Q-49 were not addressed, and the answer raises new details. The revised rule is in `REQUIREMENTS_REVIEW.md` §13.3.1 (v0.4).
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-52 | Confirm the details of the small-population rule: (a) "students" are the students in the imported data, excluding the Canvas Test Student and students identified as withdrawn; for a combined shell, the section group's total; (b) the student count is not stored, only the fact that the section meets *k*; (c) *k* can never be set below 5 but may be raised; (d) a section below *k* is processed in memory only and never written to the database, logs, backups or exports; (e) a correction that brings a section below *k* withdraws its evidence from current calculations; (f) R-03's display suppression still counts observations, so restricted viewers do not see a retained dataset with fewer than 5 observations (such as 4 of 10 students); (g) approve the revised SA-02 wording. | Q-49 | High | SRS finalization | Owner (+ Office of Assessment if unsure) | Confirm as written. |
+
+**Owner answer (Q-52, verbatim):** "Accept as written". Status: Answered — accepted; D-069.
+
+**Suggested next step.** No owner questions remain open for Phase 1. The owner continues the institutional actions: OIE ratification, the Canvas sandbox and LTI confirmation (Q-28), the faculty-evaluation policy check (Q-18), and the records-schedule check (Q-33).
