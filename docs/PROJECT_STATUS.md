@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-11-28 |
-| Current phase | **Phase 3 complete** (D-091). Phase 4 (System architecture) has not been authorized. |
-| Phase status | Integration feasibility report v1.0 approved (D-091) after reviews REV-012 – REV-014; SRS v1.4 confirmed (D-090). File-based import is the MVP integration path; LTI 1.3 cannot retrieve Canvas-native evidence and is not in the MVP; Watermark is set aside (D-088). Question-level quiz and rubric formats are provisional until test-only files confirm them before Phase 7 (D-087). No questions are open. |
-| Branch | `phase/integration`, from `main` at `4f2fe91`. The Phase 3 work is uncommitted. |
-| Next checkpoint | Owner authorization to commit and merge Phase 3, and to begin Phase 4 |
+| Last updated | 2026-11-29 |
+| Current phase | **Phase 5 — Database Design** (authorized 2026-11-29, D-102). Phase 4 complete (D-101). |
+| Phase status | **Approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
+| Branch | Phase 4 committed on `phase/architecture`, merged into `main` and pushed (D-102). Phase 5 work on `phase/database`. |
+| Next checkpoint | Phase 5 database design draft → Codex review → owner approval |
 
 ## Phase Overview
 
@@ -16,15 +16,144 @@ Phase numbering follows `CLAUDE.md` (D-054).
 |---|---|---|
 | P1 | Requirements analysis | **Complete.** Requirements analysis approved (D-075); SRS v1.0 approved (D-080). Merged into `main`. |
 | P2 | Assessment methodology design | **Complete.** Methodology v1.0 (M-1.0) approved (D-085); ratified by OIE (D-084, D-085). |
-| P3 | External integration feasibility | **Complete.** Feasibility report v1.0 approved (D-091); SRS v1.4 confirmed (D-090). Layout verification with test-only files before Phase 7 (D-087). Not yet committed. |
-| P4 | System architecture | Not started. Hosting, operations, RPO/RTO and sizing are known (D-043, D-062). Stack preferences are known (D-044). |
-| P5 | Database design | Not started |
+| P3 | External integration feasibility | **Complete.** Feasibility report v1.0 approved (D-091); SRS v1.4 confirmed (D-090). Merged into `main` (`761e3b5`). Layout verification with test-only files before Phase 7 (D-087). |
+| P4 | System architecture | **Complete.** Architecture v1.0 and ADR-001 – ADR-012 approved (D-101), after REV-015 – REV-019. Merged into `main` (D-102). |
+| P5 | Database design | **Authorized** (D-102); not yet started |
 | P6 | User interface and workflow design | Not started |
 | P7 | Implementation planning | Not started |
 | P8 | Incremental implementation | Not started. No production code is authorized. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-11-29 — Phase 4 approved (D-101)
+
+- The owner approved the architecture: `ARCHITECTURE.md` v1.0 (the v0.13 content) and ADR-001 – ADR-012, now accepted.
+- Approved without a further Codex follow-up review of the REV-019 corrections (ledger record envelope, temporary restore key, ledger key).
+- The owner then authorized committing, merging and pushing the Phase 4 work, and Phase 5 (D-102).
+
+### 2026-11-29 — Response to architecture follow-up review REV-019 (architecture v0.13)
+
+- Both ARCH-005 findings accepted (`docs/reviews/REV-019-RESPONSE.md`); no owner decision needed.
+- **Ledger record format.** Each record now has a plaintext envelope (sequence number, type, purge ID, hash of the previous file) around an encrypted payload, so staging can check the chain without any key. Its receipt claims only that check; production checks the payloads at startup and restore.
+- **Ledger key corrected** (ADR-012): a symmetric host key, also in the offline recovery kit, so production can read its own ledger at restart.
+- **Restore access.** The restore after production loss uses a temporary key made per restore: write-only to one inbox, limited to staging's address, expiring after 7 days and removed afterwards.
+
+### 2026-11-29 — Q-76 answered (D-100; architecture v0.12; SRS v1.6)
+
+- **Staging pulls backups.** The staging server connects out to production over SSH, pulls the purge ledger about every 15 minutes and the encrypted nightly dumps after a successful ledger pull, and writes back a signed receipt.
+- **Corrections** are acknowledged once staging's receipt covers their purge record (normally within 15 minutes).
+- **Restores after production loss** run from staging, which pushes the dump and the ledger with a freshly signed `head`; an older copy cannot open the system.
+- **NFR-ARC-005 is met** once the pull works. If it is not working at go-live, the owner's exception applies until it is (SRS v1.6, AC-35.1).
+- **D-095 amended** (staging holds encrypted production backups only as ciphertext); **OneDrive superseded** (D-096 (a), D-097 (a)). Q-75 superseded.
+
+### 2026-11-29 — Response to architecture follow-up review REV-018 (architecture v0.11)
+
+- All four ARCH-004 findings accepted (`docs/reviews/REV-018-RESPONSE.md`).
+- **Recovery objective (High).** v0.10 wrongly said an off-server destination within 4 months of go-live meets NFR-ARC-005. A host lost before then has no recovery point. Corrected in §17.4, §20 and ADR-010; **Q-75** asks the owner for an exception or an off-server copy from go-live.
+- **Stale manual ledger (High).** The `--ledger-dir` restore is withdrawn: a downloaded folder cannot prove it is current. The restore gate requires the server to read the off-server `head` itself, and otherwise stays closed.
+- **Manual backup copy (Medium).** The stray instruction allowing hand-copied backups is removed; backups stay on the host.
+- **Single-volume loss (Medium).** A ledger mirror on the local backup volume, written and verified before acknowledgment, lets intact backups be restored safely if only the ledger volume fails.
+
+### 2026-11-29 — Q-74 answered (D-099; architecture v0.10)
+
+- **Backups are deferred** and do not block deployment. The off-server location is to be determined.
+- **§9.1 Rule 1** is restated: the purge ledger is at least as durable as every backup.
+- **Rule 2:** no database backup leaves the host before the verified ledger does, and database backups are not copied off-server by hand.
+- **Until a location is decided,** backups (nightly local encrypted dumps) and the ledger stay on the host, and corrections are acknowledged once stored locally.
+- **New High risk:** host loss loses all data until an off-server destination exists. NFR-ARC-005 needs one within 4 months of go-live.
+
+### 2026-11-29 — Response to architecture follow-up review REV-017 (architecture v0.9)
+
+- All three ARCH-003 findings accepted (`docs/reviews/REV-017-RESPONSE.md`).
+- **Acknowledgment.** A correction is now acknowledged as recorded only after its purge `intent` is verified off-server by the server itself. Until then it is held locally, shown as not yet recorded, and Administrators are alerted.
+- **Manual check withdrawn.** The manual hash path could not prove that a file was on OneDrive.
+- **Hash-chained ledger** with a `head` file.
+- **Fail-closed restore gate.** No users are admitted after a restore until the complete off-server ledger has been read and replayed, including a `--ledger-dir` restore when rclone is unavailable.
+- **Q-74:** rclone as a go-live prerequisite, and a verifiable alternative (SFTP) if DSU blocks it.
+
+### 2026-11-29 — Response to architecture follow-up review REV-016 (architecture v0.8)
+
+- Both ARCH-002 findings accepted (`docs/reviews/REV-016-RESPONSE.md`); no owner decision needed.
+- **Purge recovery (§9.1, ADR-009).** A correction is now accepted only after its purge `intent` is stored off-server and verified by content. Until then it is pending, and the unit is on hold.
+  - A restore from a pre-correction backup therefore never serves the evidence of an accepted correction, even if the host and its local ledger are lost.
+  - Residual risk: a host lost while a correction is still pending. The user was told it was pending, and the restore runbook has it re-entered.
+- **Verification by content, not size.**
+  - Automatic: `rclone check --download` compares the files byte for byte.
+  - Manual fallback: the browser computes the SHA-256 of the file downloaded back from OneDrive, and the server compares it with its own copy.
+  - Per-record ledger files are never overwritten.
+
+### 2026-11-29 — Q-73 answered (D-098; architecture v0.7)
+
+- Authentik's PostgreSQL data goes on a LUKS-encrypted volume, unlocked at boot with a key file.
+- Authentik is hosted at `https://pemacs.app/auth`, on the application's hostname (`https://pemacs.app/`). The proposed separate subdomain was not adopted, so the shared-origin risk is explicitly accepted. A staging test records the actual trust boundary before go-live and after Authentik upgrades.
+- Staging uses `staging.pemacs.app`.
+
+### 2026-11-29 — Response to architecture review REV-015 (architecture v0.6)
+
+- All six ARCH-001 findings accepted (`docs/reviews/REV-015-RESPONSE.md`).
+- **Fingerprint:** covers the entire payload, including rubric minima and eligibility. Changes are classified by field group (§9).
+- **Purge protocol:**
+  - an `intent` record first;
+  - immediate quarantine;
+  - a hash-verified OneDrive mirror;
+  - idempotent roll-forward replay before users are accepted;
+  - an Administrator-confirmed manual fallback (§9.1, ADR-009).
+- **Versioning:** only descriptive fields are edited in place; result-affecting fields always create a new version; snapshot manifests copy the values themselves (§10.4, §14, ADR-006).
+- **Shared origin:** the risk is restated correctly. A separate `auth.<domain>` subdomain is proposed (§17.2).
+- **Authentik's database:** a LUKS volume is proposed (§17.3, ADR-012).
+- **Baseline:** the header is updated.
+- **Q-73** asks the owner to decide the LUKS volume and the subdomain.
+
+### 2026-11-29 — Q-72 answered (D-097; architecture v0.5)
+
+- **Backups** go to the owner's DSU Microsoft 365 OneDrive.
+  - The rclone token can reach the owner's whole OneDrive. This is mitigated by a dedicated folder and, where DSU's tenant allows, a narrower app-folder scope; otherwise it is accepted as a risk.
+  - Whether DSU's tenant allows rclone is checked during staging setup. The fallback is a scheduled manual copy of the encrypted files.
+- **Staging certificate:** the owner's wildcard certificate on `staging.<domain>`, with an internal DNS entry, because DSU IT will not issue a test certificate. A wildcard certificate is obtained first if the current one is not.
+- No questions are open.
+
+### 2026-11-29 — Q-71 answered (D-096; architecture v0.4)
+
+- Backups and the ledger mirror go to OneDrive through rclone, encrypted before upload. Key option A gives unattended restarts. Authentik runs on the same hostname under `/auth/`, with shared-origin mitigations (`__Host-` cookie, strict CSP).
+- Q-72 restates the staging-certificate question in plain terms and asks which OneDrive account to use.
+
+### 2026-11-29 — Environments (D-095; architecture v0.3)
+
+- Development and initial testing on the owner's laptop, without TLS (`localhost` only); an internal-only staging server. Both use synthetic data only. New §17.2a; staging certificate options revised; multi-architecture images.
+
+### 2026-11-29 — Owner answers to Q-69 and Q-70 applied (architecture v0.2, SRS v1.5)
+
+- **Q-70 accepted (D-093):** browser-side sanitization (ADR-003), TypeScript, Docker Compose and the session timeouts. AC-13.11 and AC-13.12 were reworded (SRS v1.5); the matrix was regenerated with no gaps. D-041 is resolved.
+- **Q-69 answered (D-094):** §17 was rewritten for:
+  - RHEL with Docker Engine (SELinux enforcing);
+  - three Compose projects: nginx with the owner's certificate, the application (with MySQL and backup containers), and Authentik with its own PostgreSQL;
+  - OIDC routed through nginx with TLS verified;
+  - a staging-certificate recommendation better than self-signed;
+  - recommended sizing.
+- **New ADR-012:** InnoDB encryption at rest with a separate keyring volume, field-level encryption of secrets, and backups encrypted to an offline key, because the tenancy has no disk encryption.
+- **Q-71 opened:** off-server backup storage, key placement, certificate coverage of a second hostname, and the staging certificate choice.
+
+### 2026-11-29 — Phase 4 started: architecture v0.1 and ADR-001 – ADR-011
+
+- Phase 3 committed, merged into `main` and pushed (`761e3b5`). The owner authorized Phase 4 (D-092); branch `phase/architecture` was created.
+- `docs/architecture/ARCHITECTURE.md` v0.1 covers:
+  - drivers and the stack;
+  - modules with dependency rules;
+  - the conceptual domain model (no Student concept);
+  - the role and permission matrix;
+  - import, sanitization and privacy;
+  - evidence identity and deduplication;
+  - the calculation and statistics engine;
+  - distinct-evidence resolution;
+  - dynamic versus persisted results, snapshots and reporting with a single visibility filter;
+  - authentication and authorization;
+  - versioning, performance targets, the API and deployment.
+- `docs/decisions/ADR-001` – `ADR-011`: the significant decisions, with alternatives.
+- **Key proposal (ADR-003).** Canvas and standardized files are sanitized in the browser; the server never receives student identifiers and has no file-upload endpoint. AC-13.11 and AC-13.12 rewording is proposed (PD-046).
+- **D-078 check.** Authentik's source code shows `amr = ["pwd","mfa"]` after a password and second factor. Authentik's default `acr` is emitted for every login and must never be accepted.
+- Database design (ERD, schema, SQL) is left to Phase 5, per D-054.
+- New questions Q-69 (server environment) and Q-70 (PD-046).
 
 ### 2026-11-28 — Phase 3 approved (D-091); SRS v1.4 confirmed (D-090)
 
@@ -251,9 +380,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | Document | Status |
 |---|---|
 | `docs/requirements/REQUIREMENTS_REVIEW.md` | v0.9. The small-population rule is §13.3.1 as amended by §13.3.2 (parts A – D). |
-| `docs/requirements/OPEN_QUESTIONS.md` | v0.16. Q-01 – Q-68 answered; none open. |
+| `docs/requirements/OPEN_QUESTIONS.md` | v0.22. Q-01 – Q-74 answered; none open. |
 | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.11, approved (D-075, D-080); PRV-013 amended by D-086. IDs baselined. |
-| `docs/DECISION_LOG.md` | D-001 – D-091 recorded; PD-023 simplifications pending (P4/P5) |
+| `docs/DECISION_LOG.md` | D-001 – D-099 recorded; PD-023 simplifications pending (P4/P5) |
 | `docs/GLOSSARY.md` | v0.4 |
 | `docs/reviews/REV-001-RESPONSE.md` | Development response to REV-001 |
 | `docs/reviews/REV-002-RESPONSE.md` | Development response to REV-002, with the owner's decisions (§7) |
@@ -265,8 +394,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-006-RESPONSE.md` | Development response to REV-006 |
 | `docs/reviews/REV-007-SRS.md` | Follow-up review of SRS v0.3 (reviewer's report; not modified; truncated at the start) |
 | `docs/reviews/REV-007-RESPONSE.md` | New. Development response to REV-007. |
-| `docs/requirements/SRS.md` | **v1.4, approved (D-080); amended by D-082, D-086, D-089 and D-090.** |
-| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.4, generated from the catalogue and SRS Appendix A |
+| `docs/requirements/SRS.md` | **v1.5, approved (D-080); amended by D-082, D-086, D-089, D-090 and D-093.** |
+| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.5, generated from the catalogue and SRS Appendix A |
 | `docs/reviews/REV-008-METHODOLOGY.md` | Independent review of methodology v0.2 (reviewer's report; not modified) |
 | `docs/reviews/REV-008-RESPONSE.md` | Development response to REV-008 |
 | `docs/reviews/REV-009-METHODOLOGY.md` | Follow-up review of methodology v0.3 (reviewer's report; not modified) |
@@ -275,6 +404,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-010-RESPONSE.md` | Development response to REV-010 |
 | `docs/reviews/REV-011-METHODOLOGY.md` | Follow-up review of methodology v0.5 (reviewer's report; not modified; recommends approval) |
 | `docs/reviews/REV-011-RESPONSE.md` | New. Development response to REV-011. |
+| `docs/architecture/ARCHITECTURE.md` | **v0.10 draft.** Q-74 applied (D-099). Revised for REV-017. Revised for REV-016. Revised for REV-015; Q-73 applied (D-098). Q-72 applied (D-097). Q-71 applied (D-096). Environments added (D-095). Q-69 and Q-70 applied. Awaiting independent review and owner approval. |
+| `docs/decisions/ADR-001` – `ADR-012` | Architecture decision records: ADR-003 accepted (D-093); the rest proposed |
 | `docs/integration/INTEGRATION_FEASIBILITY.md` | **v1.0, approved (D-091).** Reviews REV-012 – REV-014 addressed. |
 | `docs/reviews/REV-012-INTEGRATION.md` | Independent review of feasibility v0.2 and SRS v1.2 (reviewer's report; not modified) |
 | `docs/reviews/REV-012-RESPONSE.md` | New. Development response to REV-012. |
@@ -282,6 +413,12 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-013-RESPONSE.md` | New. Development response to REV-013. |
 | `docs/reviews/REV-014-INTEGRATION.md` | Follow-up review of feasibility v0.4 and SRS v1.4 (reviewer's report; not modified) |
 | `docs/reviews/REV-014-RESPONSE.md` | New. Development response to REV-014. |
+| `docs/reviews/REV-015-ARCHITECTURE.md` | Independent review of architecture v0.5 and ADR-001 – ADR-012 (reviewer's report; not modified) |
+| `docs/reviews/REV-015-RESPONSE.md` | New. Development response to REV-015. |
+| `docs/reviews/REV-016-ARCHITECTURE.md` | Follow-up review of architecture v0.7 (reviewer's report; not modified) |
+| `docs/reviews/REV-016-RESPONSE.md` | New. Development response to REV-016. |
+| `docs/reviews/REV-017-ARCHITECTURE.md` | Follow-up review of the purge design in v0.8 (reviewer's report; not modified) |
+| `docs/reviews/REV-017-RESPONSE.md` | New. Development response to REV-017. |
 | `docs/methodology/ASSESSMENT_METHODOLOGY.md` | **v1.0, approved (D-085); ratified by OIE.** |
 
 ## Outstanding Items
@@ -290,7 +427,13 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 | Question | Topic | Needed before |
 |---|---|---|
-| — | No questions open. | — |
+| — | No questions open. Approval of Phase 4 is pending. | — |
+
+### Owner actions before staging and production
+
+- Confirm that the TLS certificate is a wildcard (`*.<domain>`), or obtain one (D-097).
+- Create an internal DNS entry for `staging.<domain>`.
+- During staging setup, connect rclone to the DSU OneDrive. If DSU's tenant blocks it, use the manual-copy fallback (D-097).
 
 ### Institutional actions (owner to initiate)
 
@@ -309,6 +452,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | One person operates and supports the system | Medium | D-062, NFR-OPS-001 |
 | Official attainment sensitive to the instrument selection mode (Total versus Items), mitigated only by disclosure | High | METH-01, R-01 |
 | Group-graded rubric evidence counted per team member | Medium | METH-15, D-063 |
+| If the staging pull is not working at go-live, host loss loses all data until it is (owner's exception, no end date) | High while it lasts | D-100, NFR-ARC-005, AC-35.1 |
+| After production is lost, an unavailable staging server keeps the restored system closed, possibly beyond the 1-week RTO | Medium | ARCHITECTURE.md §9.1, §20 |
+| Staging and production are both inside DSU; a DSU-wide incident could affect both | Low | D-100 |
 | Canvas export layouts are documented but not yet observed; differences found in test files before Phase 7 may change import parsing | Medium | Feasibility §8, D-087 |
 | Instructors' declared eligible counts for quiz and rubric imports may be wrong; only the largest-component-N check and the audit trail guard them | Medium | D-086, PRV-013 |
 | ~~Methodology decisions awaiting OIE ratification~~ Closed: ratified (D-084) | — | D-018, D-084 |
@@ -317,8 +463,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Owner:** authorize committing Phase 3 and merging `phase/integration` into `main`.
-2. **Owner:** authorize Phase 4 (System architecture) when ready.
+1. **Claude Code:** Phase 5 (Database design) on `phase/database`. It will turn the conceptual model (§6), versioning (§14), the purge tables and the audit design into a MySQL schema and Alembic migration plan.
+2. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 3. **Owner:** supply test-only export files before Phase 7 (D-087).
 
 ## Change History
@@ -359,3 +505,18 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-28 | Response to REV-013; feasibility report v0.4; SRS v1.4 |
 | 2026-11-28 | Response to REV-014; feasibility report v0.5; Q-68 |
 | 2026-11-28 | Q-68 confirmed (D-090); Phase 3 approved (D-091) |
+| 2026-11-29 | Phase 3 merged; Phase 4 authorized (D-092); architecture v0.1 and ADR-001 – ADR-011 drafted |
+| 2026-11-29 | Q-70 accepted (D-093), SRS v1.5; Q-69 answered (D-094); architecture v0.2; ADR-012; Q-71 |
+| 2026-11-29 | Environments recorded (D-095); architecture v0.3 |
+| 2026-11-29 | Q-71 answered (D-096); architecture v0.4; Q-72 |
+| 2026-11-29 | Q-72 answered (D-097); architecture v0.5; no questions open |
+| 2026-11-29 | Response to REV-015; architecture v0.6; Q-73 |
+| 2026-11-29 | Q-73 answered (D-098); architecture v0.7; no questions open |
+| 2026-11-29 | Response to REV-016; architecture v0.8 |
+| 2026-11-29 | Response to REV-017; architecture v0.9; Q-74 |
+| 2026-11-29 | Q-74 answered (D-099); architecture v0.10; no questions open |
+| 2026-11-29 | Response to REV-018; architecture v0.11; Q-75 opened |
+| 2026-11-29 | Q-76 answered (D-100); architecture v0.12; SRS v1.6; no questions open |
+| 2026-11-29 | Response to REV-019; architecture v0.13 |
+| 2026-11-29 | Phase 4 approved (D-101); architecture v1.0 |
+| 2026-11-29 | Phase 4 committed and merged; Phase 5 authorized (D-102) |

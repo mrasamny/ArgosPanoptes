@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.16 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16) |
+| Version | 0.24 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.24) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | Q-01 – Q-68 answered by the owner; no questions open; institutional actions pending |
+| Status | Q-01 – Q-76 answered or superseded; no questions open; institutional actions pending |
 
 ## How to Use This Document
 
@@ -589,3 +589,84 @@ Background: `docs/reviews/REV-014-INTEGRATION.md` §6, `docs/reviews/REV-014-RES
 | Q-68 | Confirm SRS v1.4? It adds AC-13.14, which tests the D-089 attempt rule, with no new behaviour. The cases: tied (5, 0)/(0, 5) attempts declined under "keep highest"; attempt 2 used under "keep latest"; the other declines; the overall score still usable. It also aligns the Appendix A note for IMP-005 with AC-13.9. | REV-014 §6; REV-013 INT-002-02, -03 | Low | Phase 3 approval | Owner | **Confirm.** The changes make an approved decision testable. The reviewer asked that you confirm them explicitly, rather than have the development agent treat them as covered by D-089. |
 
 **Owner answer (Q-68, verbatim):** "I confirm Q-68". Status: Answered — confirmed; D-090. SRS v1.4 approved.
+
+---
+
+## Phase 4 Questions (v0.17) — System Architecture
+
+Background: `docs/architecture/ARCHITECTURE.md` (§8, §12, §17, §21) and `docs/decisions/ADR-001` – `ADR-011`.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-69 | **Server environment.** For the existing DSU cloud server, please confirm:<br/>(a) the operating system, and whether Docker is permitted;<br/>(b) the hostname, and whether TLS certificates come from DSU or from ACME (Let's Encrypt);<br/>(c) whether the tenancy provides disk encryption;<br/>(d) an off-server location for encrypted backups and the purge-ledger mirror;<br/>(e) whether the server can reach the Authentik instance. | ADR-009, ADR-010; NFR-SEC-002, NFR-ARC-005 | Medium | Phase 7 | Owner (+ DSU IT) | Linux with Docker; ACME if publicly reachable, otherwise a DSU certificate behind nginx; tenancy disk encryption; DSU-managed storage for backups. |
+| Q-70 | Approve PD-046?<br/>(a) **ADR-003:** files containing student rows are sanitized in the browser; the server accepts only anonymous evidence payloads and has no file-upload endpoint; AC-13.11 and AC-13.12 are reworded (`ARCHITECTURE.md` §8.4).<br/>(b) **TypeScript** for the React frontend and **Docker Compose** for deployment, as stack details within D-044.<br/>(c) Session timeouts of 30 minutes idle and 12 hours absolute. | D-041, D-044; ADR-002, ADR-003, ADR-007 | High | Phase 4 approval | Owner | **Accept.** (a) Identifiers never reach the server. This removes the hardest AC-13.11 controls (spooling, swap, crash dumps), and the server's file-parsing attack surface. The trust trade-off equals the approved manual-entry declaration (AS-07). (b) Type checking for privacy-critical adapter code; one-command deploy, restore and rollback for a single operator. (c) Suits infrequent users. |
+
+**Owner answer (Q-70, verbatim):** "Accept". Status: Answered — accepted; D-093. SRS amended to v1.5 (AC-13.11, AC-13.12).
+
+**Owner answer (Q-69, verbatim):** "The OS is Redhad linux.  I want the application and all its components in Docker containers.  I have a domain and TLS certificate that application can use and will be behind a reverse nginx proxy.  I would like to set up a deployment server with a self-signed TLS certificate; however, you may suggest something better. The tenant does not have disk encryption, but you may use a Docker container with that capability.  The Authentik server will need to sit, for now, in the same physical server as this application." Status: Answered; D-094. Item (d), off-server backup storage, was not answered and is carried into Q-71.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-71 | **Remaining deployment choices:**<br/>(a) an off-server location for encrypted backups and the purge-ledger mirror;<br/>(b) database encryption key placement: **A**, a key file on the host (unattended restarts), or **B**, supplied by the operator at each start (stronger, but every reboot needs the operator);<br/>(c) whether the TLS certificate covers a second hostname for Authentik (wildcard or SAN);<br/>(d) the staging certificate for the internal-only server (D-095): the owner's wildcard on a subdomain, DSU's internal CA, Let's Encrypt with DNS-01, or a private CA, rather than a bare self-signed certificate. | D-094, D-095; `ARCHITECTURE.md` §17.2, §17.3; ADR-009, ADR-010, ADR-012 | Medium | Phase 7 | Owner (+ DSU IT) | (a) Any DSU-managed storage outside this server. (b) **A.** (c) If not, a certificate for `auth.<domain>` is needed. (d) The wildcard if available, otherwise DSU's internal CA, otherwise DNS-01. |
+
+**Owner answer (Q-71, verbatim):** "a) backups will be hosted on my OneDrive. b) got with A.  I need an unattended restart. c) authentik will be on the same hostname behind a reverse proxy. d)I don't understand what you are asking for this part." Status: (a) – (c) answered; D-096. (d) restated in plain terms as Q-72 (b).
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-72 | (a) Which OneDrive holds the backups: your DSU Microsoft 365 account, a personal account, or a dedicated one? If it is DSU's, will DSU IT allow rclone (the backup upload tool) to connect to it?<br/>(b) The staging server needs its own TLS certificate. Is your certificate a **wildcard**, issued for `*.<domain>`? If not, does DSU IT issue certificates for internal servers? | D-095, D-096; `ARCHITECTURE.md` §17.2, §17.4 | Medium | Setting up staging (b) and production backups (a) | Owner (+ DSU IT) | (a) A DSU OneDrive used only for these backups, ideally under a dedicated account. The upload tool's access then cannot reach your other files if the server is compromised. Confirm that DSU IT allows the connection. (b) If wildcard, reuse it for `staging.<domain>`; otherwise ask DSU IT for an internal certificate. |
+
+**Owner answer (Q-72, verbatim):** "a) it my microsoft 365 account.  b) DSU IT will not issue a test cert.  So make it a wildcard account." Status: Answered; D-097.
+
+- **(a)** Backups go to the owner's DSU Microsoft 365 OneDrive. The rclone token's access to the owner's whole OneDrive is mitigated where possible and otherwise accepted. Whether DSU's tenant allows rclone is checked during staging setup; the fallback is a scheduled manual copy.
+- **(b)** Read as: staging uses the owner's wildcard certificate (`*.<domain>`) on `staging.<domain>`. If the current certificate is not a wildcard, one is obtained before staging is set up.
+
+---
+
+## Follow-Up Question (v0.21) — Review REV-015 (Architecture)
+
+Background: `docs/reviews/REV-015-ARCHITECTURE.md`, `docs/reviews/REV-015-RESPONSE.md`, `docs/architecture/ARCHITECTURE.md` §17.2, §17.3.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-73 | (a) **Authentik's live database.** Encrypt Authentik's PostgreSQL data with a LUKS-encrypted volume on the host, unlocked automatically at boot with a key file? This is a small piece of host setup outside Docker; PostgreSQL and Authentik stay in containers. The alternative is an approved exception to NFR-SEC-002 for Authentik's data.<br/>(b) **Authentik's address.** Move Authentik from `https://<domain>/auth/` to its own subdomain `https://auth.<domain>/`? Your wildcard certificate covers it, and the browser then isolates Authentik from the application. The alternative is keeping the single hostname, explicitly accepting that a flaw in either system's pages could act on the other. This would amend D-096 (c). | REV-015 ARCH-001-01, ARCH-001-04 | High | Phase 4 approval | Owner | **(a) Accept.** Authentik holds sign-in identities and MFA enrolment, and a key-file unlock keeps restarts unattended. **(b) Accept.** With the wildcard certificate it costs only a DNS entry, gives a real browser boundary, and avoids the less-tested subpath setup. |
+
+**Owner answer (Q-73, verbatim):** "a) Accept  b) Authentik will be hosted on https://pemacs.app/auth". Status: Answered; D-098.
+
+- **(a)** Authentik's database is placed on a LUKS-encrypted volume.
+- **(b)** The separate subdomain is not adopted. Authentik stays on the application's hostname, so the shared-origin risk is explicitly accepted and tested on staging. The application is taken to be at `https://pemacs.app/`.
+
+---
+
+## Follow-Up Question (v0.22) — Review REV-017 (Architecture)
+
+Background: `docs/reviews/REV-017-ARCHITECTURE.md`, `docs/reviews/REV-017-RESPONSE.md`, `docs/architecture/ARCHITECTURE.md` §9.1.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-74 | **Where the purge ledger lives if DSU blocks rclone.** When a correction shows a section has fewer than 5 students, a small record of the purge must be stored off-server, somewhere **the server itself can read back and check**. A file you copy by hand cannot be verified (REV-017).<br/>(a) Make working rclone access to the OneDrive backup folder a **go-live prerequisite**, tested on staging first?<br/>(b) If DSU's Microsoft 365 settings block rclone, where should the purge record live instead: an **SFTP folder on another DSU server**, such as the staging server, reached with an SSH key, or another location you name? | REV-017 ARCH-003-02, -03; D-096, D-097 | High | Phase 4 approval (a); before go-live (b) | Owner (+ DSU IT) | **(a) Accept.** **(b) An SFTP folder on the staging server or another DSU server,** if production can reach it. It needs no Microsoft approval, and the server verifies it directly. Only small, encrypted, non-identifying records go there. Backups stay on OneDrive, by hand if necessary (D-097). |
+
+**Owner answer (Q-74, verbatim):** "a) No.  Backup will be addressed at a later time.  Backup should not stop the app from deployment. b) Amend. The staging server cannot be reached from the outsinde.  So, that will not be possible. Put that as will To be determined." Status: Answered; D-099. The off-server location is to be determined. Until then, backups and the purge ledger stay on the host. An off-server destination is needed within 4 months of go-live for NFR-ARC-005. *(Corrected by REV-018: a host lost before that destination exists has no recovery point, so NFR-ARC-005 is not met in the meantime; see Q-75.)*
+
+---
+
+## Follow-Up Question (v0.23) — Review REV-018 (Architecture)
+
+Background: `docs/reviews/REV-018-ARCHITECTURE.md`, `docs/reviews/REV-018-RESPONSE.md`, `docs/architecture/ARCHITECTURE.md` §17.4.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-75 | **What happens if the server is lost before off-server backups exist.** The approved requirement NFR-ARC-005 says at most 4 months of data may be lost, and the system can be restored within 1 week. Until backups leave the server, losing the server loses **everything**, including Authentik's accounts. That is true on day 1 as much as on day 100, so the requirement is not met in that period, however soon backups are added.<br/>(a) Grant a **temporary, documented exception**: NFR-ARC-005 applies from the day an off-server backup is in place, and until then you accept the risk of total loss if the server fails?<br/>(b) If (a), should the exception **end by a set date**, for example 4 months after go-live?<br/>(c) The alternative is to keep NFR-ARC-005 from go-live, which makes an off-server backup a deployment prerequisite and reverses D-099 (a). | REV-018 ARCH-004-01; D-062, D-099; NFR-ARC-005, AC-35.1 | High | Phase 4 approval | Owner | **(a) Accept**, consistent with D-099. **(b) Yes, 4 months after go-live,** so the exception cannot become permanent by default. On acceptance, SRS v1.6 records the exception in NFR-ARC-005 and AC-35.1. |
+
+**Status (Q-75):** Superseded by Q-76 (D-100). The owner proposed having the staging server pull backups, which meets NFR-ARC-005 once working. Q-76 (d) applies the exception only if the pull is not working at go-live, until it is; no end date was set.
+
+---
+
+## Follow-Up Question (v0.24) — Owner Proposal: Staging Pulls Backups
+
+Background: owner proposal, 2026-11-29: "How about setting up up the stagging server to pull backups nightly." `docs/architecture/ARCHITECTURE.md` §9.1, §17.4.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-76 | **Off-server backups by having the staging server pull them.** Staging connects out to production over SSH, pulls the purge records about every 15 minutes and the encrypted nightly backups after them, and leaves a signed receipt so production knows the records arrived.<br/>(a) Can staging open SSH connections to the production server?<br/>(b) May staging store encrypted production backups that it never decrypts or restores (amending D-095's synthetic-only rule for staging)?<br/>(c) Is disk space on staging for about 14 nightly plus some monthly copies acceptable, with retention set later?<br/>(d) Keep backups from blocking deployment: if the pull is not working at go-live, the Q-75 exception applies until it is? | Owner proposal; Q-75; REV-018 ARCH-004-01; D-095, D-099 | High | Phase 4 approval | Owner (+ DSU IT for (a)) | (a) needed; (b) yes, ciphertext only; (c) yes; (d) yes |
+
+**Owner answer (Q-76, verbatim):** "a) yes b) yes c) fine d) yes, go ahead" Status: Answered; D-100. Applied in `ARCHITECTURE.md` v0.12, ADR-009, ADR-010 and SRS v1.6 (AC-35.1).
