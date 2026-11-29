@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.4 (accompanies SRS v1.4) |
-| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4) |
-| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.4 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
+| Version | 1.6 (accompanies SRS v1.6) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4); 2026-11-29 (v1.5, v1.6) |
+| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.6 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
 ## 1. How to Read This Matrix
 

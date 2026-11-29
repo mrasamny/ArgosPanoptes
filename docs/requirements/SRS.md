@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/SRS.md` |
-| Version | 1.4 (approved; amended by D-082, D-086, D-089 and D-090) |
-| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4) |
+| Version | 1.6 (approved; amended by D-082, D-086, D-089, D-090, D-093 and D-100) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4); 2026-11-29 (v1.5, v1.6) |
 | Phase | Phase 1 — Requirements Analysis (final deliverable) |
 | Author | Claude Code (development agent) |
-| Baseline | `PROJECT_SPECIFICATION.md` as amended (SA-02, §5.10); decisions D-001 – D-082, D-086, D-089, D-090; requirements analysis approved (D-075); SRS approved (D-080); amended by D-082, D-086, D-089 and D-090 |
+| Baseline | `PROJECT_SPECIFICATION.md` as amended (SA-02, §5.10); decisions D-001 – D-082, D-086, D-089, D-090, D-093, D-100; requirements analysis approved (D-075); SRS approved (D-080); amended by D-082, D-086, D-089, D-090, D-093 and D-100 |
 | Status | **Approved by the owner (D-080), 2026-11-28.** Phase 1 is complete. Changes now require owner approval. |
 
 ## 1. Introduction
@@ -365,8 +365,8 @@ Requirements: IMP-004, IMP-005, IMP-007, IMP-008, IMP-011, PRV-001 – PRV-005, 
 - **AC-13.8** The file formats are identified in Phase 3 from official documentation (`INTEGRATION_FEASIBILITY.md` §5.6) and confirmed with test-only export files before Phase 7 (D-087, AS-01, AS-02). A format not confirmed by then is not supported in the MVP; its evidence uses the standardized CSV or manual entry (US-14). Both New and Classic Quizzes are supported, at least at overall-score level through the gradebook CSV. *(v1.3, REV-012 INT-001-05, D-089.)*
 - **AC-13.9** *(IMP-005, partial.)* Where Phase 3 identifies a Canvas definition file that complements a performance file (for example, a quiz export holding question maxima), the import associates the two by instrument and reports unmatched questions. Candidate file pairs are identified in Phase 3 and become supported when test-only files show a stable item key (D-087), which completes this criterion. Matching uses that key only. An item without a matched maximum is excluded from calculation and listed in the preview; it is never normalized against an inferred maximum. *(v0.2, REV-005; v1.3, REV-012 INT-001-01 and -05, D-089.)*
 - **AC-13.10** The same synthetic evidence entered through the gradebook import, the standardized CSV and manual entry produces identical stored distributions and metadata, apart from the recorded source (IMP-008). *(v0.2, REV-005)*
-- **AC-13.11** Each upload is received, parsed, de-identified and checked for retention eligibility **in memory**, within the request that submits it. No uploaded content or intermediate data is written to disk, a temporary file, a cache, a queue or a log at any stage; the web framework's spooling of uploads to disk is disabled, and the upload size limit (NFR-SEC-004) keeps in-memory processing feasible. If the section (or section group) has fewer than 5 eligible students, or its eligibility is unknown, all content is discarded and only the withheld record (AC-15.1) may be created. For an eligible section, only sanitized anonymous distributions, with no identifiers, may be held for the preview and confirmation, and they expire if not confirmed. Phase 4 sets the deployment controls that keep process memory out of unencrypted swap and crash dumps (PRV-005, PRV-011). *(v0.2, REV-005; rewritten v0.3, REV-006 SRS-002-01: v0.2 allowed file-backed temporary staging.)*
-- **AC-13.12** Given each of: a gradebook upload for a section with 4 eligible students; an import interrupted by terminating the server process during parsing; and an anonymous upload with no declaration, each seeded with synthetic identifiers and distinctive score values (for example, 7.3141), then afterwards none of the seeded values is found in the database, temporary directories, other file stores, logs, error reports, caches, queues or a backup taken afterwards (PRV-011, NFR-TST-002). *(v0.3, REV-006)*
+- **AC-13.11** Files containing student rows are read, parsed, de-identified and checked for retention eligibility **in the user's browser** (ADR-003). The server exposes no endpoint that accepts an uploaded file. It accepts only anonymous evidence payloads, which contain no identifier, no row-level data and no row order, and it refuses a payload carrying distributions for a section (or section group) with fewer than 5 eligible students, keeping only the withheld record (AC-15.1). The browser holds file contents only in memory, never in browser storage, and releases them after confirmation or cancellation; sanitized distributions held for the preview are discarded if not confirmed (PRV-005, PRV-011). *(v0.2, REV-005; rewritten v0.3, REV-006 SRS-002-01; rewritten v1.5 for browser-side sanitization, D-093.)*
+- **AC-13.12** Given each of: a gradebook file for a section with 4 eligible students; an import abandoned by closing the browser during parsing; and an anonymous upload with no declaration, each seeded with synthetic identifiers and distinctive score values (for example, 7.3141), then afterwards none of the seeded identifiers appears in any request captured at the reverse proxy in a test environment. Nor does any seeded identifier, or any seeded value of the withheld sections, appear in the database, temporary directories, other file stores, logs, error reports or a backup taken afterwards (PRV-011, NFR-TST-002). *(v0.3, REV-006; rewritten v1.5, D-093.)*
 
 - **AC-13.13** Given a Canvas quiz Student Analysis CSV (Classic Quizzes or New Quizzes) or a Bulk Download Rubrics CSV, when it is submitted, then the instructor declares the number of **eligible** students for each section (or section group) in the same submission, under the rules for anonymous imports (AC-14.2, AC-14.4, AC-14.7). The file's rows are never used as the count, because these files may omit students who did not attempt or were not assessed, and no Gradebook CSV is required. Example: CSC 330-01, a New Quizzes Student Analysis listing 4 students who attempted, with a declaration of 10 eligible students: the evidence is retained (D-066) and the count of 10 is stored. With no declaration, or a declaration below 5, the evidence is withheld (AC-15.1). *(v1.2, Q-63, D-086)*
 
@@ -654,7 +654,7 @@ Requirements: AUD-001 – AUD-004.
 
 Requirements: NFR-ARC-005, NFR-OPS-001, NFR-OPS-002, NFR-DOC-001.
 
-- **AC-35.1** A documented restore, carried out by the owner on a test server, recovers the system from the latest backup within 1 week (RTO). Backups are taken at least every 4 months (RPO). More frequent backups are recommended.
+- **AC-35.1** A documented restore, carried out by the owner on a test server, recovers the system from the latest backup within 1 week (RTO). Backups are taken at least every 4 months (RPO). More frequent backups are recommended. *Exception (D-100):* if off-server backups are not working at go-live, this criterion applies from the day they are; until then, the owner accepts that a loss of the server loses all data.
 - **AC-35.2** After a restore, the purge ledger is replayed automatically before the system accepts users (AC-16.7).
 - **AC-35.3** Evidence and finalized results are retained for at least 10 years, subject to the DSU records schedule.
 - **AC-35.4** Markdown guides exist for Administrators, Directors, Instructors, developers and the operator.
@@ -751,6 +751,8 @@ An MVP requirement counts as covered only when Appendix A lists at least one acc
 | 1.2 | 2026-11-28 | Amended by owner decision D-086 (Q-63, Phase 3): Canvas quiz and rubric imports take the eligible-student count from the instructor's audited declaration (BR-R07, AC-13.13; PRV-013 added to US-13). |
 | 1.3 | 2026-11-28 | Amended by owner decision D-089 (Q-67, PD-045), revised for REV-012: provenance rule for files without a section column (AC-13.5); formats identified in Phase 3 and confirmed before Phase 7 (AC-13.8, Appendix A IMP-004); key-only pairing and exclusion of unmatched items (AC-13.9); quiz and rubric files in the "Files in" interface row. |
 | 1.4 | 2026-11-28 | Confirmed by the owner (D-090, Q-68). Revised for REV-013 under D-089: AC-13.14 (quiz attempt selection, traced to IMP-004); Appendix A IMP-005 note aligned with AC-13.9. |
+| 1.5 | 2026-11-29 | Amended by owner decision D-093 (Q-70, PD-046): AC-13.11 and AC-13.12 reworded for browser-side sanitization with no file-upload endpoint (ADR-003). |
+| 1.6 | 2026-11-29 | Amended by owner decision D-100 (Q-76 (d), superseding Q-75): AC-35.1 exception while off-server backups are not yet working at go-live. |
 
 ## Appendix A. Requirement-to-Acceptance-Criteria Map
 
