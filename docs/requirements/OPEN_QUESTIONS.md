@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.12 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.12) |
+| Version | 0.16 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | All questions (Q-01 – Q-62) answered by the owner; institutional actions pending |
+| Status | Q-01 – Q-68 answered by the owner; no questions open; institutional actions pending |
 
 ## How to Use This Document
 
@@ -545,3 +545,47 @@ Background: `docs/methodology/ASSESSMENT_METHODOLOGY.md`.
 
 **Owner answer (Q-62, verbatim):** "Accept". Status: Answered — accepted; D-082.
 
+---
+
+## Phase 3 Questions (v0.13) — External Integration Feasibility
+
+Background: `docs/integration/INTEGRATION_FEASIBILITY.md` (§5, §6, §8, §9).
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-63 | Quiz Student Analysis and rubric CSVs may list only students who attempted or were assessed, so they cannot always establish a section's eligible-student count (PRV-013, MR-11). How should eligibility be established for these imports? | Feasibility §5.1, §7 | High | Phase 3 approval | Owner | **Allow a Gradebook CSV uploaded in the same submission to supply the per-section eligible count** (a Canvas student-row file, processed in memory); otherwise the audited declaration. Count a performance file's own rows only when it lists all enrolled students. |
+| Q-64 | Can export files containing **only fabricated students or the Canvas Test Student** be supplied (or the DSU IT sandbox obtained) to verify the documented file layouts (§8)? | Feasibility §8; AS-08 | High | Phase 7 (MVP finalization) | Owner (+ DSU IT) | Yes, before Phase 7. Never use exports with real students. |
+| Q-65 | Which Watermark modules does DSU license? Does DSU use or plan Watermark's Canvas rubric collection, and if so, which system is the record for PLO results? | Feasibility §6 | Medium | Phase 4 | Owner (+ Watermark administrator) | Confirm with DSU's Watermark administrator. |
+| Q-66 | Add to the general export (R-06, EXP-009): copy-ready plain-text blocks per PLO matching the Watermark P&SS fields, and a .txt rendering of the Markdown report (Markdown is not a listed Watermark attachment type)? | Feasibility §6 | Medium | Phase 3 approval | Owner | Accept, in the MVP. PDF stays post-MVP. |
+
+**Owner answer (Q-63, verbatim):** "Amend. Allow instructor to indicate the per-section count instead of uploading a gradebook." Status: Answered — amended; D-086. The instructor declares each section's eligible-student count for quiz and rubric imports, under the anonymous-import declaration rules; no Gradebook CSV is required, and the file's rows are not used as the count (SRS v1.2 AC-13.13).
+
+**Owner answer (Q-64, verbatim):** "Accept". Status: Answered — accepted; D-087. Owner action: supply test-only export files or sandbox access before Phase 7.
+
+**Owner answer (Q-65, verbatim):** "Let's forget about Watermark at this time." Status: Answered — withdrawn; D-088.
+
+**Owner answer (Q-66, verbatim):** "Amend.  see Q-65". Status: Answered — amended; D-088. No Watermark-oriented additions; the general export (R-06, EXP-009) is unchanged.
+
+---
+
+## Follow-Up Question (v0.15) — Review REV-012 (Integration)
+
+Background: `docs/reviews/REV-012-INTEGRATION.md`, `docs/reviews/REV-012-RESPONSE.md`, `docs/integration/INTEGRATION_FEASIBILITY.md` §3.3, §5.3, §5.5, §5.6.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-67 | Approve PD-045? (a) **Quiz attempts:** the instructor states the quiz's Canvas scoring policy at upload; question-level evidence uses an unambiguous attempt ("keep latest": highest-numbered; "keep highest": highest total), and is declined for the whole quiz when the graded attempt is ambiguous (averaged scoring, unstated policy with multiple attempts, or tied highest attempts with different question scores); the overall score stays usable. (b) **SRS v1.3 alignment:** provenance rule for files without a section column (AC-13.5); formats and file pairs identified in Phase 3 and confirmed with test files before Phase 7, unconfirmed ones unsupported in the MVP (AC-13.8, AC-13.9); quiz and rubric files listed under "Files in". | REV-012 INT-001-02, -04, -05, -06 | High | Phase 3 approval | Owner | **Accept.** (a) never guesses which attempt was graded, so MR-08 holds wherever question-level evidence is accepted. Excluding only the ambiguous students would leave a selected subset of the class. (b) aligns the SRS with D-087 instead of claiming Phase 3 confirmed formats it could not observe. |
+
+**Owner answer (Q-67, verbatim):** "Accept". Status: Answered — accepted; D-089. PD-045 approved; SRS v1.3 approved.
+
+---
+
+## Follow-Up Question (v0.16) — Review REV-014 (Integration)
+
+Background: `docs/reviews/REV-014-INTEGRATION.md` §6, `docs/reviews/REV-014-RESPONSE.md`.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-68 | Confirm SRS v1.4? It adds AC-13.14, which tests the D-089 attempt rule, with no new behaviour. The cases: tied (5, 0)/(0, 5) attempts declined under "keep highest"; attempt 2 used under "keep latest"; the other declines; the overall score still usable. It also aligns the Appendix A note for IMP-005 with AC-13.9. | REV-014 §6; REV-013 INT-002-02, -03 | Low | Phase 3 approval | Owner | **Confirm.** The changes make an approved decision testable. The reviewer asked that you confirm them explicitly, rather than have the development agent treat them as covered by D-089. |
+
+**Owner answer (Q-68, verbatim):** "I confirm Q-68". Status: Answered — confirmed; D-090. SRS v1.4 approved.

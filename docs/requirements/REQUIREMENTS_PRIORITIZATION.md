@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` |
-| Version | 0.10 (editorial clarifications after review REV-005; CRS-001 and WKF-007 updated for D-076; CAL-020 and CAL-023 for D-077; USR-008 for D-078 and D-079; STA-008, CAL-022 and RPT-004 for D-081 and D-082) |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9); 2026-11-28 (v0.10) |
+| Version | 0.11 (v0.10: editorial clarifications after review REV-005; CRS-001 and WKF-007 updated for D-076; CAL-020 and CAL-023 for D-077; USR-008 for D-078 and D-079; STA-008, CAL-022 and RPT-004 for D-081 and D-082); v0.11: PRV-013 amended for D-086 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.9); 2026-11-28 (v0.10, v0.11) |
 | Phase | Phase 1 — Requirements Analysis |
 | Source | `docs/PROJECT_SPECIFICATION.md` (commit `e7afc48`); `docs/requirements/REQUIREMENTS_REVIEW.md` |
 | Status | Approved with the requirements analysis (D-075) and the SRS (D-080). Identifiers are **baselined**. |
@@ -197,7 +197,7 @@ The MVP is a *candidate*. It is finalized in Phase 7 (implementation planning), 
 | PRV-010 | Complementary suppression across disjoint parts and term units for restricted viewers; exports apply the requester's visibility and are labelled when they contain small-population detail | 6.1 | M | Yes | Approved (R-03, D-065). Active for retained datasets with fewer than 5 observations (D-066). |
 | PRV-011 | **Non-retention below *k* students:** evidence from a section (or section group) with fewer than *k* students is processed in memory only. It is never written to the database, logs, temporary files, backups or exports, and contributes to no calculation. Sections with *k* or more students are retained in full, including datasets with fewer than *k* observations. The import preview states that a section will be withheld, without showing scores. An accepted correction that brings a section below *k* **purges all its evidence versions** and derived statistics, adds a withheld record, and reissues affected finalized snapshots without the section; a purge ledger is replayed after any backup restore. Each retained section's student count is stored. | 4.1, 6.1 | M | Yes | Approved (Q-47, Q-49; D-064, D-066); details and SA-02 approved (Q-52, D-069); corrections purge all versions (D-070); retained sections store their student count (D-071) |
 | PRV-012 | Record of withheld evidence (section, instruments, reason, audit details; no student count, observation count or score). Reports and coverage state that withheld evidence is excluded. | 6.1 | M | Yes | Approved (Q-50, D-067) |
-| PRV-013 | **Retention eligibility by import path:** student-row imports count eligible rows in memory; anonymous imports (frequency CSV, manual entry) require the importer's audited declaration of the section's **eligible** students (definition shown on the form), no smaller than the largest component N; withheld if no declaration is given. No enrollment figure from another source establishes eligibility. | 4.1, 5.11.3 | M | Yes | Approved (Q-55, Q-56; D-072, D-073) |
+| PRV-013 | **Retention eligibility by import path:** Gradebook CSV imports count eligible rows in memory; Canvas quiz Student Analysis and rubric CSV imports (D-086) and anonymous imports (frequency CSV, manual entry) require the importer's audited declaration of the section's **eligible** students (definition shown on the form), no smaller than the largest component N; withheld if no declaration is given. No enrollment figure from another source establishes eligibility. | 4.1, 5.11.3 | M | Yes | Approved (Q-55, Q-56; D-072, D-073); amended (Q-63, D-086) |
 
 ### 4.10 Evidence Storage (EVD)
 

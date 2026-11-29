@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-11-28 |
-| Current phase | **Phase 2 — Assessment Methodology Design — complete** (methodology M-1.0 approved and ratified, D-085). Phase 3 not yet authorized. |
-| Phase status | **Phase 2 is complete.** The owner approved the methodology specification v1.0 (D-085) after reviews REV-008 – REV-011. OIE ratified both the Phase 1 methodology decisions (D-084) and the Phase 2 additions (D-085). No owner questions are open. |
-| Branch | Phase 1 and Phase 2 are committed and merged into `main`, which is pushed to `origin`. |
-| Next checkpoint | Owner authorization to begin Phase 3 (external integration feasibility) |
+| Current phase | **Phase 3 complete** (D-091). Phase 4 (System architecture) has not been authorized. |
+| Phase status | Integration feasibility report v1.0 approved (D-091) after reviews REV-012 – REV-014; SRS v1.4 confirmed (D-090). File-based import is the MVP integration path; LTI 1.3 cannot retrieve Canvas-native evidence and is not in the MVP; Watermark is set aside (D-088). Question-level quiz and rubric formats are provisional until test-only files confirm them before Phase 7 (D-087). No questions are open. |
+| Branch | `phase/integration`, from `main` at `4f2fe91`. The Phase 3 work is uncommitted. |
+| Next checkpoint | Owner authorization to commit and merge Phase 3, and to begin Phase 4 |
 
 ## Phase Overview
 
@@ -16,7 +16,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
 |---|---|---|
 | P1 | Requirements analysis | **Complete.** Requirements analysis approved (D-075); SRS v1.0 approved (D-080). Merged into `main`. |
 | P2 | Assessment methodology design | **Complete.** Methodology v1.0 (M-1.0) approved (D-085); ratified by OIE (D-084, D-085). |
-| P3 | External integration feasibility | Not started. Constraint known: LTI 1.3 only (D-045). The sandbox request to DSU IT is pending. |
+| P3 | External integration feasibility | **Complete.** Feasibility report v1.0 approved (D-091); SRS v1.4 confirmed (D-090). Layout verification with test-only files before Phase 7 (D-087). Not yet committed. |
 | P4 | System architecture | Not started. Hosting, operations, RPO/RTO and sizing are known (D-043, D-062). Stack preferences are known (D-044). |
 | P5 | Database design | Not started |
 | P6 | User interface and workflow design | Not started |
@@ -25,6 +25,57 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-11-28 — Phase 3 approved (D-091); SRS v1.4 confirmed (D-090)
+
+- The owner confirmed Q-68 (D-090) and approved Phase 3 (D-091). `INTEGRATION_FEASIBILITY.md` is v1.0 (the v0.5 content); SRS v1.4 is approved. Phase 4 has not been authorized.
+
+### 2026-11-28 — Response to integration follow-up review REV-014 (feasibility v0.5)
+
+- All INT-002 findings confirmed resolved. INT-003-01 (Low) accepted (`docs/reviews/REV-014-RESPONSE.md`): the report baseline now names SRS v1.4 and D-089, and the duplicate §5.5 table header was removed.
+- The reviewer recommends approval, subject to owner confirmation of SRS v1.4. Q-68 asks for that confirmation; the SRS v1.4 header marks it pending.
+
+### 2026-11-28 — Response to integration follow-up review REV-013 (feasibility v0.4, SRS v1.4)
+
+- All three INT-002 findings accepted (`docs/reviews/REV-013-RESPONSE.md`); no owner decision needed.
+- The §4 Classic Quiz row no longer allows Gradebook-derived question maxima; maxima come only from a matched definition source.
+- New SRS AC-13.14 tests the D-089 attempt-selection rule, including the tied (5, 0)/(0, 5) case. It is traced to IMP-004 and cites MR-08.
+- The Appendix A IMP-005 note now uses the D-087/D-089 gate. Matrix v1.4: 186 criteria, no gaps.
+
+### 2026-11-28 — Q-67 accepted (D-089)
+
+- PD-045 approved: the quiz attempt-selection rule and the SRS v1.3 alignment. SRS v1.3 is approved; its pending markers were replaced with D-089. Open questions v0.15: none open.
+
+### 2026-11-28 — Response to integration review REV-012 (feasibility report v0.3, SRS v1.3 proposed)
+
+- All six INT-001 findings accepted (`docs/reviews/REV-012-RESPONSE.md`).
+- **New Quizzes pairing** is provisional. Item Analysis omits items ungraded on at least half of submissions, and no join key is documented. Matching is by a stable key only. An unmatched item is excluded and listed, never normalized against an inferred maximum. The QTI export is the fallback.
+- **Attempt selection.** Matching an attempt's total to the kept score was wrong. The proposed rule: the instructor states the scoring policy, and question-level import is declined for the whole quiz when the graded attempt is ambiguous (PD-045, Q-67).
+- **Rubric CSV** is conditional on Enhanced Rubrics, which is enforced on 2026-12-19 (the earlier 2026-01-29 was wrong). Fallback: the standardized CSV or manual entry.
+- **Files without a section column:** one section only with an audited attestation of a single-section shell; otherwise a section group, or rejection.
+- **New §5.6:** formats and pairs are identified in Phase 3 and confirmed before Phase 7. Unconfirmed ones are not supported in the MVP.
+- **SRS v1.3, proposed and pending owner approval (PD-045):** AC-13.5, AC-13.8, AC-13.9, AS-01, AS-02, Appendix A IMP-004 and the "Files in" row. Matrix v1.3 regenerated: 185 criteria, no gaps.
+
+### 2026-11-28 — Owner answers to Q-63 – Q-66 applied (feasibility report v0.2, SRS v1.2)
+
+- **Q-63 amended (D-086):** for Canvas quiz and rubric imports, the instructor declares each section's eligible-student count in the same submission, under the anonymous-import declaration rules; no Gradebook CSV is needed. PRV-013 (catalogue v0.11) and BR-R07 amended; new AC-13.13; SRS v1.2. Traceability matrix v1.2 regenerated: 185 acceptance criteria, no coverage gaps.
+- **Q-64 accepted (D-087):** test-only export files or sandbox access before Phase 7.
+- **Q-65, Q-66 (D-088):** Watermark set aside for now. PD-044 not adopted; the general export is unchanged. Feasibility §6 keeps the desk findings as background only.
+- PD-043 recorded as amended. Open questions v0.14: none open.
+
+### 2026-11-28 — Phase 3 started: integration feasibility report v0.1
+
+- The owner authorized Phase 3; LTI 1.3 registration is not available. Branch `phase/integration` was created from `main`.
+- Desk research against current Instructure and Watermark documentation, with every claim labelled documented, secondary or unverified.
+- `docs/integration/INTEGRATION_FEASIBILITY.md` v0.1:
+  - the Canvas capability matrix for seven artifact types;
+  - the evaluation of the REST API, LTI 1.3 and file exports;
+  - the recommended file-based workflow (files per evidence type, sanitization, attempts, status mapping, pairing);
+  - the Watermark assessment;
+  - effects on approved requirements;
+  - a sandbox verification plan.
+- Key finding: an LTI 1.3 tool can read only line items it created, so it cannot retrieve instructors' existing Canvas evidence; automated retrieval would need a REST API developer key, which DSU does not permit.
+- New questions Q-63 – Q-66; proposals PD-043 and PD-044.
 
 ### 2026-11-28 — Methodology approved; Phase 2 complete
 
@@ -200,9 +251,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | Document | Status |
 |---|---|
 | `docs/requirements/REQUIREMENTS_REVIEW.md` | v0.9. The small-population rule is §13.3.1 as amended by §13.3.2 (parts A – D). |
-| `docs/requirements/OPEN_QUESTIONS.md` | v0.11. Q-01 – Q-60 answered. |
-| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.10, approved (D-075, D-080). IDs baselined. |
-| `docs/DECISION_LOG.md` | D-001 – D-074 recorded; no proposals pending except PD-023 simplifications (P4/P5) |
+| `docs/requirements/OPEN_QUESTIONS.md` | v0.16. Q-01 – Q-68 answered; none open. |
+| `docs/requirements/REQUIREMENTS_PRIORITIZATION.md` | v0.11, approved (D-075, D-080); PRV-013 amended by D-086. IDs baselined. |
+| `docs/DECISION_LOG.md` | D-001 – D-091 recorded; PD-023 simplifications pending (P4/P5) |
 | `docs/GLOSSARY.md` | v0.4 |
 | `docs/reviews/REV-001-RESPONSE.md` | Development response to REV-001 |
 | `docs/reviews/REV-002-RESPONSE.md` | Development response to REV-002, with the owner's decisions (§7) |
@@ -214,8 +265,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-006-RESPONSE.md` | Development response to REV-006 |
 | `docs/reviews/REV-007-SRS.md` | Follow-up review of SRS v0.3 (reviewer's report; not modified; truncated at the start) |
 | `docs/reviews/REV-007-RESPONSE.md` | New. Development response to REV-007. |
-| `docs/requirements/SRS.md` | **v1.1, approved (D-080); amended by D-082.** |
-| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.1, generated from the catalogue and SRS Appendix A |
+| `docs/requirements/SRS.md` | **v1.4, approved (D-080); amended by D-082, D-086, D-089 and D-090.** |
+| `docs/requirements/TRACEABILITY_MATRIX.md` | v1.4, generated from the catalogue and SRS Appendix A |
 | `docs/reviews/REV-008-METHODOLOGY.md` | Independent review of methodology v0.2 (reviewer's report; not modified) |
 | `docs/reviews/REV-008-RESPONSE.md` | Development response to REV-008 |
 | `docs/reviews/REV-009-METHODOLOGY.md` | Follow-up review of methodology v0.3 (reviewer's report; not modified) |
@@ -224,6 +275,13 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | `docs/reviews/REV-010-RESPONSE.md` | Development response to REV-010 |
 | `docs/reviews/REV-011-METHODOLOGY.md` | Follow-up review of methodology v0.5 (reviewer's report; not modified; recommends approval) |
 | `docs/reviews/REV-011-RESPONSE.md` | New. Development response to REV-011. |
+| `docs/integration/INTEGRATION_FEASIBILITY.md` | **v1.0, approved (D-091).** Reviews REV-012 – REV-014 addressed. |
+| `docs/reviews/REV-012-INTEGRATION.md` | Independent review of feasibility v0.2 and SRS v1.2 (reviewer's report; not modified) |
+| `docs/reviews/REV-012-RESPONSE.md` | New. Development response to REV-012. |
+| `docs/reviews/REV-013-INTEGRATION.md` | Follow-up review of feasibility v0.3 and SRS v1.3 (reviewer's report; not modified) |
+| `docs/reviews/REV-013-RESPONSE.md` | New. Development response to REV-013. |
+| `docs/reviews/REV-014-INTEGRATION.md` | Follow-up review of feasibility v0.4 and SRS v1.4 (reviewer's report; not modified) |
+| `docs/reviews/REV-014-RESPONSE.md` | New. Development response to REV-014. |
 | `docs/methodology/ASSESSMENT_METHODOLOGY.md` | **v1.0, approved (D-085); ratified by OIE.** |
 
 ## Outstanding Items
@@ -232,12 +290,12 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 | Question | Topic | Needed before |
 |---|---|---|
-| — | None open | — |
+| — | No questions open. | — |
 
 ### Institutional actions (owner to initiate)
 
 - ~~OIE ratification of the methodology and policy decisions (D-018).~~ Completed (D-084, D-085).
-- DSU IT: a Canvas sandbox with fabricated students, and confirmation of the LTI 1.3 registration (D-045).
+- Test-only Canvas export files (fabricated students or the Test Student) or a DSU IT sandbox, before Phase 7 (D-087); LTI 1.3 registration later, if wanted (D-045).
 - Academic Affairs: a faculty-evaluation policy check on section-level visibility (D-035).
 - Records management: confirmation of retention periods (D-050).
 
@@ -251,15 +309,17 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | One person operates and supports the system | Medium | D-062, NFR-OPS-001 |
 | Official attainment sensitive to the instrument selection mode (Total versus Items), mitigated only by disclosure | High | METH-01, R-01 |
 | Group-graded rubric evidence counted per team member | Medium | METH-15, D-063 |
-| LTI 1.3 may not expose question-level or rubric data, leaving file import as the only path | High | TD-01, D-045 |
+| Canvas export layouts are documented but not yet observed; differences found in test files before Phase 7 may change import parsing | Medium | Feasibility §8, D-087 |
+| Instructors' declared eligible counts for quiz and rubric imports may be wrong; only the largest-component-N check and the audit trail guard them | Medium | D-086, PRV-013 |
 | ~~Methodology decisions awaiting OIE ratification~~ Closed: ratified (D-084) | — | D-018, D-084 |
 | Identifiable data leaking through transient processing channels | High | SEC-02, PRV-011 |
 | Local password accounts increase the credential-security burden | Medium | R-05 |
 
 ## Recommended Next Steps
 
-1. **Owner:** decide whether to authorize Phase 3 (external integration feasibility). It depends on DSU IT's Canvas sandbox and confirmation of the LTI 1.3 registration (D-045, AS-08).
-2. **Owner:** continue the remaining institutional actions (DSU IT, Academic Affairs, records management).
+1. **Owner:** authorize committing Phase 3 and merging `phase/integration` into `main`.
+2. **Owner:** authorize Phase 4 (System architecture) when ready.
+3. **Owner:** supply test-only export files before Phase 7 (D-087).
 
 ## Change History
 
@@ -292,3 +352,10 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-28 | REV-011 addressed; D-083 and D-084 recorded |
 | 2026-11-28 | Methodology approved and Phase 2 additions ratified (D-085); Phase 2 complete |
 | 2026-11-28 | Phase 2 committed, merged into `main` and pushed |
+| 2026-11-28 | Phase 3 authorized; integration feasibility report v0.1 drafted |
+| 2026-11-28 | Owner answers to Q-63 – Q-66 applied (D-086 – D-088); SRS v1.2; feasibility report v0.2 |
+| 2026-11-28 | Response to REV-012; feasibility report v0.3; SRS v1.3 proposed (PD-045, Q-67) |
+| 2026-11-28 | Q-67 accepted (D-089); SRS v1.3 approved |
+| 2026-11-28 | Response to REV-013; feasibility report v0.4; SRS v1.4 |
+| 2026-11-28 | Response to REV-014; feasibility report v0.5; Q-68 |
+| 2026-11-28 | Q-68 confirmed (D-090); Phase 3 approved (D-091) |

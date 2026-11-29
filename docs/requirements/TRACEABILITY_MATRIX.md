@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.1 (accompanies SRS v1.1) |
-| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0, v1.1) |
-| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.10 (requirements, classes, sources) and `SRS.md` v1.1 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
+| Version | 1.4 (accompanies SRS v1.4) |
+| Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4) |
+| Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.4 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
 ## 1. How to Read This Matrix
 
@@ -27,7 +27,7 @@
 | MVP requirements with a stated uncovered part | 13 |
 | MVP requirements without coverage | 0 |
 | User stories | 35 |
-| Acceptance criteria | 184 |
+| Acceptance criteria | 186 |
 
 ## 3. Matrix
 
@@ -146,8 +146,8 @@
 | IMP-001 | Standardized CSV import of instruments, components, maximum scores and anonymous scores or frequencies, wit… | §5.11.3 | M | MVP | US-14 | AC-14.1, AC-14.2 | — |
 | IMP-002 | Manual entry of scores and of score frequencies | §5.11.3 | M | MVP | US-14 | AC-14.6 | — |
 | IMP-003 | Excel (XLSX) import | §5.11.3 | D | Post-MVP | — | — (not in MVP) | — |
-| IMP-004 | Canvas file import (formats determined in Phase 3; at least the gradebook CSV; both New and Classic Quizzes… | §5.11.2 ; D-046, Q-29 | M | MVP | US-13 | AC-13.1, AC-13.8 | File formats beyond the gradebook CSV are fixed in Phase 3 (AS-01, AS-02) |
-| IMP-005 | Associate definition files with performance files | §5.11.2 | M | MVP (partial) | US-13 | AC-13.9 | Supported definition and performance file pairs are fixed in Phase 3 |
+| IMP-004 | Canvas file import (formats determined in Phase 3; at least the gradebook CSV; both New and Classic Quizzes… | §5.11.2 ; D-046, Q-29 | M | MVP | US-13 | AC-13.1, AC-13.8, AC-13.14 | File formats beyond the gradebook CSV are identified in Phase 3 and confirmed before Phase 7 (AS-01, AS-02, D-087) |
+| IMP-005 | Associate definition files with performance files | §5.11.2 | M | MVP (partial) | US-13 | AC-13.9 | Candidate file pairs are identified in Phase 3 and become supported when test-only files show a stable item key (D-087, D-089) |
 | IMP-006 | Canvas integration through an LTI 1.3 registration only (DSU constraint). No REST developer key, no persona… | §5.11.1 ; D-045, Q-28 | D | Post-MVP | — | — (not in MVP) | — |
 | IMP-007 | Validate imports and give clear feedback on missing or inconsistent data | §5.11.2 | M | MVP | US-13 | AC-11.2, AC-13.6, AC-14.3, AC-14.4, AC-17.3 | — |
 | IMP-008 | Modular import adapters feeding one standardized internal representation | §5.11.5 | M | MVP | US-13 | AC-13.10 | — |
@@ -173,7 +173,7 @@
 | PRV-010 | Complementary suppression across disjoint parts and term units for restricted viewers; exports apply the re… | §6.1 ; D-065, D-066, R-03 | M | MVP | US-31 | AC-31.1, AC-31.3, AC-31.4 | — |
 | PRV-011 | Non-retention below *k* students: evidence from a section (or section group) with fewer than *k* students i… | §4.1, 6.1 ; D-064, D-066, D-069, D-070, D-071, Q-47, Q-49, Q-52 | M | MVP | US-15, US-16 | AC-13.4, AC-13.11, AC-13.12, AC-14.3, AC-14.7, AC-15.1 – AC-15.3, AC-16.5 – AC-16.7, AC-35.2 | — |
 | PRV-012 | Record of withheld evidence (section, instruments, reason, audit details; no student count, observation cou… | §6.1 ; D-067, Q-50 | M | MVP | US-15 | AC-15.1, AC-15.4, AC-23.3 | — |
-| PRV-013 | Retention eligibility by import path: student-row imports count eligible rows in memory; anonymous imports… | §4.1, 5.11.3 ; D-072, D-073, Q-55, Q-56 | M | MVP | US-14 | AC-14.2 – AC-14.5, AC-15.3 | — |
+| PRV-013 | Retention eligibility by import path: Gradebook CSV imports count eligible rows in memory; Canvas quiz Stud… | §4.1, 5.11.3 ; D-072, D-073, D-086, Q-55, Q-56, Q-63 | M | MVP | US-13, US-14 | AC-13.13, AC-14.2 – AC-14.5, AC-15.3 | — |
 
 ### 4.10 Evidence Storage (EVD)
 
@@ -368,7 +368,7 @@
 | US-10 | Map CLOs to PLOs and review the curriculum map | MAP-001, MAP-002, MAP-003, MAP-004, MAP-005, MAP-006, MAP-007, MAP-008 | AC-10.1 – AC-10.5 (5) |
 | US-11 | Set up sections and instructors | CRS-001, SCT-001, SCT-002, SCT-003, SCT-004, SCT-005, SCT-006, SCT-007 | AC-11.1 – AC-11.9 (9) |
 | US-12 | Define instruments and components | CMP-004, INS-001, INS-002, INS-003, INS-004 | AC-12.1 – AC-12.5 (5) |
-| US-13 | Import a Canvas gradebook export | IMP-004, IMP-005, IMP-007, IMP-008, IMP-011, NFR-SEC-004, NFR-SEC-006, NFR-TST-002, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-009 | AC-13.1 – AC-13.12 (12) |
+| US-13 | Import a Canvas gradebook export | IMP-004, IMP-005, IMP-007, IMP-008, IMP-011, NFR-SEC-004, NFR-SEC-006, NFR-TST-002, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-009, PRV-013 | AC-13.1 – AC-13.14 (14) |
 | US-14 | Enter anonymous evidence (standardized CSV or manual entry) | IMP-001, IMP-002, PRV-013 | AC-14.1 – AC-14.7 (7) |
 | US-15 | Withhold evidence from small sections | PRV-011, PRV-012 | AC-15.1 – AC-15.5 (5) |
 | US-16 | Reimport, revise and correct evidence | EVD-007, IMP-009, NFR-INT-002, PRV-011, WKF-005 | AC-16.1 – AC-16.7 (7) |
