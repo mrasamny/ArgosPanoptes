@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Accepted** by the owner with Phase 4 approval (D-101; `docs/architecture/ARCHITECTURE.md` v1.0) |
+| Status | **Accepted** by the owner with Phase 4 approval (D-101; `docs/architecture/ARCHITECTURE.md` v1.0); amended by D-103 (binary log off) |
 | Date | 2026-11-29 |
 | Deciders | Owner (approval); Claude Code (proposal) |
 
@@ -26,7 +26,7 @@ Authentik, on the same server, stores identities and MFA enrolment in PostgreSQL
 **Application database.** MySQL 8.4 InnoDB data-at-rest encryption:
 
 - `default_table_encryption=ON`;
-- redo, undo and binary-log encryption on;
+- redo and undo log encryption on; the binary log is **off** (D-103), so no copy of purged evidence survives in it;
 - the keyring component file on a separate root-only `keyring` volume, which is excluded from database volume snapshots.
 
 **Secrets:**

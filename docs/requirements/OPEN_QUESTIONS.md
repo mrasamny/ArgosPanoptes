@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.24 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.24) |
+| Version | 0.29 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.25); 2026-12-01 (v0.26 – v0.29) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | Q-01 – Q-76 answered or superseded; no questions open; institutional actions pending |
+| Status | Q-01 – Q-79 answered or superseded; no questions open; institutional actions pending |
 
 ## How to Use This Document
 
@@ -670,3 +670,35 @@ Background: owner proposal, 2026-11-29: "How about setting up up the stagging se
 | Q-76 | **Off-server backups by having the staging server pull them.** Staging connects out to production over SSH, pulls the purge records about every 15 minutes and the encrypted nightly backups after them, and leaves a signed receipt so production knows the records arrived.<br/>(a) Can staging open SSH connections to the production server?<br/>(b) May staging store encrypted production backups that it never decrypts or restores (amending D-095's synthetic-only rule for staging)?<br/>(c) Is disk space on staging for about 14 nightly plus some monthly copies acceptable, with retention set later?<br/>(d) Keep backups from blocking deployment: if the pull is not working at go-live, the Q-75 exception applies until it is? | Owner proposal; Q-75; REV-018 ARCH-004-01; D-095, D-099 | High | Phase 4 approval | Owner (+ DSU IT for (a)) | (a) needed; (b) yes, ciphertext only; (c) yes; (d) yes |
 
 **Owner answer (Q-76, verbatim):** "a) yes b) yes c) fine d) yes, go ahead" Status: Answered; D-100. Applied in `ARCHITECTURE.md` v0.12, ADR-009, ADR-010 and SRS v1.6 (AC-35.1).
+
+---
+
+## Phase 5 Question (v0.25) — Database Design
+
+Background: `docs/database/DATABASE_DESIGN.md` §7.2, §8.1, §12.2.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-77 | (a) **Reopened sections.** While a finalized section is reopened for a correction, do official results keep using its last finalized version until it is finalized again, or does the section drop out of official results meanwhile?<br/>(b) **Free text on purged sections.** When the small-population purge removes a section's evidence, should the findings and return comments recorded on that section be deleted with it, since they may quote its statistics? Program-level findings on a reissued snapshot would be relinked to the new snapshot and flagged for their authors to review.<br/>(c) **MySQL binary log.** Turn the binary log off, amending architecture §17.3? It would otherwise keep copies of purged evidence and of imported values. Nothing uses it: there is no replication, and backups are nightly dumps. | Phase 5 database design; AC-27.4; BR-R08, AC-16.5; ADR-012 | Medium | Phase 5 approval | Owner | (a) **Keep the last finalized version** until re-finalized: AC-27.4 retains it, and results do not change while a correction is in progress. (b) **Yes, delete them,** and flag relinked program-level findings. (c) **Yes, turn it off.** |
+
+**Owner answer (Q-77, verbatim):** "Q-77: a) Accept b) Accept c) Accept" Status: Answered; D-103. Applied in `DATABASE_DESIGN.md` v0.2, architecture v1.1 (§17.3) and ADR-012.
+
+## Follow-Up Question (v0.26) — Review REV-020 (Database)
+
+Background: `docs/database/DATABASE_DESIGN.md` v0.3 §7.3; `docs/reviews/REV-020-RESPONSE.md` §3.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-78 | **Findings that cover a purged section without being recorded on it.** D-103 (b) deletes findings recorded on the section and flags program findings on a reissued snapshot. Findings at course or CLO level for the section's term, and PLO or program findings on preliminary results for a period that includes the term, can also quote the section's statistics: for a single-section course, the course mean *is* the section mean. When a section is purged, should these findings be (A) kept and flagged `needs_review`, (B) deleted, or (C) left unchanged? | REV-020 DB-001-02; BR-R08, AC-16.5; D-103 (b) | Medium | Phase 5 approval | Owner | **(A) Flag them,** consistent with D-103 (b). They interpret more than the section, so deleting them would lose work; the flag asks the author to remove any quoted statistic. Like D-103 (b), it relies on the author. |
+
+**Owner answer (Q-78, verbatim):** "Q-78: Option A" Status: Answered; D-104. Applied in `DATABASE_DESIGN.md` v0.4 (§7.2, §7.3).
+
+## Follow-Up Question (v0.28) — Review REV-021 (Database)
+
+Background: `docs/database/DATABASE_DESIGN.md` v0.5 §7.3; `docs/reviews/REV-021-RESPONSE.md` §2.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-79 | **Retained findings that quote a purged section.** D-103 (b) and D-104 keep some findings when a section's evidence is purged and flag them `needs_review`, but their text can still quote the section's mean or N, which AC-16.5 forbids any table to hold. Should the purge (A) **clear the text**, keeping each flagged finding's record (author, scope, links, dates) with a fixed notice asking the author to rewrite it; (B) keep the text under an **exception to AC-16.5**, visible only to its author and Administrators until reviewed and cleared automatically after a set time; or (C) **automatically redact** the section's own figures from the text? | REV-021 DB-002-01; BR-R08, AC-16.5; D-103 (b), D-104 | High | Phase 5 approval | Owner | **(A).** It satisfies AC-16.5 as written and is testable. (B) changes an approved requirement and keeps the values stored. (C) is unreliable: one figure can be written many ways, and short numbers appear in unrelated text. |
+
+**Owner answer (Q-79, verbatim):** "Q-79: Option A" Status: Answered; D-105. Applied in `DATABASE_DESIGN.md` v0.6 (§7.2, §7.3, §15).

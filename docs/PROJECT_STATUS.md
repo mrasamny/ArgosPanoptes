@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-11-29 |
-| Current phase | **Phase 5 — Database Design** (authorized 2026-11-29, D-102). Phase 4 complete (D-101). |
-| Phase status | **Approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
-| Branch | Phase 4 committed on `phase/architecture`, merged into `main` and pushed (D-102). Phase 5 work on `phase/database`. |
-| Next checkpoint | Phase 5 database design draft → Codex review → owner approval |
+| Last updated | 2026-12-01 |
+| Current phase | **Phase 6 — User Interface and Workflow Design** (authorized 2026-12-01, D-107). Phase 5 complete (D-106). |
+| Phase status | **Phase 5 approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
+| Branch | Phase 5 committed on `phase/database`, merged into `main` and pushed (D-107). Phase 6 work on `phase/ui-workflow`. |
+| Next checkpoint | Phase 6 draft → Codex review → owner approval of Phase 6 |
 
 ## Phase Overview
 
@@ -18,13 +18,63 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P2 | Assessment methodology design | **Complete.** Methodology v1.0 (M-1.0) approved (D-085); ratified by OIE (D-084, D-085). |
 | P3 | External integration feasibility | **Complete.** Feasibility report v1.0 approved (D-091); SRS v1.4 confirmed (D-090). Merged into `main` (`761e3b5`). Layout verification with test-only files before Phase 7 (D-087). |
 | P4 | System architecture | **Complete.** Architecture v1.0 and ADR-001 – ADR-012 approved (D-101), after REV-015 – REV-019. Merged into `main` (D-102). |
-| P5 | Database design | **Authorized** (D-102); not yet started |
-| P6 | User interface and workflow design | Not started |
+| P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
+| P6 | User interface and workflow design | **In progress** (authorized, D-107) |
 | P7 | Implementation planning | Not started |
 | P8 | Incremental implementation | Not started. No production code is authorized. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-01 — Phase 5 approved (D-106)
+
+- The owner approved the database design: `DATABASE_DESIGN.md` v1.0 (the v0.7 content), with ADR-013 now accepted.
+- Approved without a further Codex follow-up review of the REV-022 correction (transaction-scoped purge guard).
+- The owner then authorized committing, merging and pushing the Phase 5 work, and Phase 6 (D-107).
+
+### 2026-12-01 — Response to database follow-up review REV-022 (database design v0.7)
+
+- The one DB-003 finding accepted (`docs/reviews/REV-022-RESPONSE.md`); no owner decision needed.
+- **Purge delete guard (Medium).** The guard that lets the purge delete protected rows was a session variable, which survives a rollback, so a failed purge could leave deletes enabled on a reused connection. It is now a row inserted inside the purge transaction, removed by any rollback; the purge's connection is closed after use, and stray rows are cleared at startup.
+
+### 2026-12-01 — Q-79 answered (D-105; database design v0.6)
+
+- When the purge flags a finding for review (D-103 (b), D-104), it also replaces the finding's text with a fixed notice asking the author to rewrite it; the finding's record is kept. AC-16.5 is now met for findings.
+
+### 2026-12-01 — Response to database follow-up review REV-021 (database design v0.5)
+
+- Both DB-002 findings accepted (`docs/reviews/REV-021-RESPONSE.md`).
+- **Component replacement (Medium).** The v0.3 procedure could not satisfy its own constraints. The old component is now retired first, then the new one is inserted pointing back to it.
+- **Retained findings (High).** Findings kept and flagged under D-103 (b) and D-104 can still quote a purged section's mean or N, which AC-16.5 forbids. Raised as **Q-79**; recommendation: clear their text, keeping the finding records.
+
+### 2026-12-01 — Q-78 answered (D-104; database design v0.4)
+
+- When a section's evidence is purged, findings that cover it without being recorded on it (course, CLO, and preliminary PLO or program findings for its term or a period including it) are kept and flagged `needs_review` for their authors.
+
+### 2026-12-01 — Response to database review REV-020 (database design v0.3)
+
+- All four DB-001 findings accepted (`docs/reviews/REV-020-RESPONSE.md`).
+- **Same-unit links (High).** Composite foreign keys now tie each evidence version to a dataset and submission of the same reporting unit and instrument, and each submission to its own unit's eligibility declaration. The purge by reporting unit is therefore complete (DB-10).
+- **Free text and the purge (High).** Every free-text column has a class and a purge treatment (§7.3). Status and reopening reasons are cleared with the return comments; audit events about a unit carry no free text, and free text is never copied into audit values. Labels remain a documented Low residual risk.
+- **Component classification (Medium).** Instrument and component rows are immutable; a classification change creates a replacement component, so earlier finalized sections keep their classification (DB-11).
+- **Instrument identity (Medium).** Exactly one non-blank source key, and a `NOT NULL` identity key.
+- **Q-78:** findings that cover a purged section without being recorded on it.
+
+### 2026-11-29 — Q-77 answered (D-103; database design v0.2; architecture v1.1)
+
+- A reopened section keeps its last finalized version in official results until finalized again.
+- The purge also deletes findings on the purged section and clears its return comments; program-level findings on a reissued snapshot are relinked and flagged for review (`finding.needs_review`).
+- The MySQL binary log is off; architecture §17.3 (v1.1) and ADR-012 amended.
+
+### 2026-11-29 — Phase 5 database design draft (v0.1)
+
+- `docs/database/DATABASE_DESIGN.md` v0.1: entity-relationship diagrams; about 50 tables with keys, cardinalities, unique constraints, check constraints and indexes; no student entity.
+- **Versioning:** identity and append-only version tables; a global revision clock binds finalized sections to the versions in effect (new ADR-013).
+- **Integrity in the schema:** components can map only to CLOs of their own course (composite keys); eligibility counts below 5 cannot be stored; triggers protect immutable columns; the audit table is insert-only.
+- **Distinct-evidence resolution** in SQL, with variants for preliminary, CLO, course, accreditation and contribution results, and the indexes they use.
+- **Privacy:** purgeable values never copied outside their tables; fingerprints purged with the evidence; exact values in JSON stored as strings; binary, general and slow query logs off (proposed).
+- Migration plan, database accounts, server configuration, sizing and a Phase 8 verification plan.
+- **Q-77:** reopened sections in official results; free text on purged sections; turning off the MySQL binary log.
 
 ### 2026-11-29 — Phase 4 approved (D-101)
 
@@ -427,13 +477,13 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 | Question | Topic | Needed before |
 |---|---|---|
-| — | No questions open. Approval of Phase 4 is pending. | — |
+| — | No questions open. | — |
 
 ### Owner actions before staging and production
 
 - Confirm that the TLS certificate is a wildcard (`*.<domain>`), or obtain one (D-097).
 - Create an internal DNS entry for `staging.<domain>`.
-- During staging setup, connect rclone to the DSU OneDrive. If DSU's tenant blocks it, use the manual-copy fallback (D-097).
+- Confirm with DSU IT that staging can reach production on SSH (port 22), for the backup pull (D-100; OneDrive superseded).
 
 ### Institutional actions (owner to initiate)
 
@@ -463,9 +513,11 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Claude Code:** Phase 5 (Database design) on `phase/database`. It will turn the conceptual model (§6), versioning (§14), the purge tables and the audit design into a MySQL schema and Alembic migration plan.
-2. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
-3. **Owner:** supply test-only export files before Phase 7 (D-087).
+1. **Claude Code:** draft the Phase 6 user interface and workflow design.
+2. **Codex:** review the Phase 6 draft.
+3. **Owner:** approve Phase 6.
+4. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
+5. **Owner:** supply test-only export files before Phase 7 (D-087).
 
 ## Change History
 
@@ -520,3 +572,12 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-11-29 | Response to REV-019; architecture v0.13 |
 | 2026-11-29 | Phase 4 approved (D-101); architecture v1.0 |
 | 2026-11-29 | Phase 4 committed and merged; Phase 5 authorized (D-102) |
+| 2026-11-29 | Phase 5 database design draft v0.1; ADR-013; Q-77 |
+| 2026-11-29 | Q-77 answered (D-103); database design v0.2; architecture v1.1 |
+| 2026-12-01 | Response to REV-020; database design v0.3; Q-78 |
+| 2026-12-01 | Q-78 answered (D-104); database design v0.4; no questions open |
+| 2026-12-01 | Response to REV-021; database design v0.5; Q-79 |
+| 2026-12-01 | Q-79 answered (D-105); database design v0.6; no questions open |
+| 2026-12-01 | Response to REV-022; database design v0.7 |
+| 2026-12-01 | Phase 5 approved (D-106); database design v1.0; ADR-013 accepted |
+| 2026-12-01 | Phase 5 committed and merged; Phase 6 authorized (D-107) |

@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document | `docs/architecture/ARCHITECTURE.md` |
-| Version | 1.0 (approved; the v0.13 content) |
+| Version | 1.1 (approved; amended by D-103) |
 | Date | 2026-11-29 |
 | Phase | Phase 4 — System Architecture (`CLAUDE.md` numbering, D-054) |
 | Author | Claude Code (development agent) |
-| Baseline | SRS v1.6; methodology M-1.0; integration feasibility v1.0; decisions D-001 – D-101 |
-| Status | **Approved by the owner (D-101), 2026-11-29.** Phase 4 is complete. Q-69 – Q-76 answered or superseded (D-093 – D-100); revised for REV-015 – REV-019. The owner approved without a further follow-up review of v0.13. Changes now require owner approval. |
+| Baseline | SRS v1.6; methodology M-1.0; integration feasibility v1.0; decisions D-001 – D-103 |
+| Status | **Approved by the owner (D-101), 2026-11-29.** Phase 4 is complete. Q-69 – Q-76 answered or superseded (D-093 – D-100); revised for REV-015 – REV-019. The owner approved without a further follow-up review of v0.13. Changes now require owner approval. Amended by D-103 (binary log off, §17.3). |
 | ADRs | `docs/decisions/ADR-001` – `ADR-012` |
 
 ## 1. Scope of This Document
@@ -929,7 +929,7 @@ NFR-SEC-002 still requires encryption at rest.
 
 | Layer | Mechanism |
 |---|---|
-| Application database | **MySQL InnoDB data-at-rest encryption:** `default_table_encryption=ON`, with redo, undo and binary-log encryption. The keyring component file sits on a separate `keyring` volume (ADR-012). |
+| Application database | **MySQL InnoDB data-at-rest encryption:** `default_table_encryption=ON`, with redo and undo log encryption. **The binary log is off** (D-103): there is no replication, backups are nightly dumps, and a binary log would keep copies of purged evidence (`DATABASE_DESIGN.md` §12.2). The keyring component file sits on a separate `keyring` volume (ADR-012). |
 | Sensitive fields | TOTP secrets and the OIDC client secret are additionally encrypted by the application, with a key from the environment file |
 | Backups | Encrypted to a public key whose private key the owner keeps offline. A stolen backup is unreadable on its own. |
 | Authentik's PostgreSQL | **Approved (D-098; REV-015 ARCH-001-01):** a **LUKS-encrypted volume** holding Authentik's PostgreSQL data. Standard PostgreSQL has no built-in table encryption, and Authentik's live database holds identities, sessions and MFA enrolment, so encrypted backups alone do not meet NFR-SEC-002 (v0.5 was wrong to leave it to host access controls). Details below. |
@@ -1083,6 +1083,7 @@ NFR-SEC-002 still requires encryption at rest.
 | 0.12 | 2026-11-29 | Q-76 answered (D-100): the staging server pulls the purge ledger about every 15 minutes and encrypted backups nightly, and returns signed receipts; corrections are acknowledged on receipt; restores after production loss are driven from staging with a freshly signed `head`; OneDrive superseded; local-only mode only until the pull works, under the owner's exception (SRS v1.6). Q-75 superseded. |
 | 0.13 | 2026-11-29 | Revised for REV-019 (ARCH-005):<br/>- ledger records get a plaintext envelope (sequence, type, purge ID, hash of the previous file) around an authenticated-encrypted payload, so staging checks the chain without a key; the receipt claims only what staging can check;<br/>- the ledger key is a symmetric host key, also in the offline recovery kit (ADR-012 corrected);<br/>- a temporary, expiring, write-only restore key for the restore after production loss. |
 | 1.0 | 2026-11-29 | Approved by the owner (D-101). Content unchanged from v0.13 apart from status and references. ADR-001 – ADR-012 accepted. |
+| 1.1 | 2026-11-29 | Amended by owner decision D-103 (Q-77 (c), Phase 5): the MySQL binary log is off, replacing binary-log encryption (§17.3; ADR-012). |
 
 
 ## Appendix A. Sources for the OIDC Finding (accessed 2026-11-29)
