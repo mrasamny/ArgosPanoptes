@@ -148,6 +148,10 @@ Answered by the owner and recorded on 2026-11-27. The numbering continues the D-
 | D-105 | Q-79 | **Option A accepted:** when the small-population purge flags a finding under D-103 (b) or D-104, it also replaces the finding's text with a fixed notice asking the author to rewrite it. The finding's record (author, scope, links, dates) is kept; the original text is kept nowhere. This makes D-103 (b) and D-104 consistent with AC-16.5, which is unchanged. Applied in `DATABASE_DESIGN.md` v0.6. | Approved | BR-R08, AC-16.5; D-103, D-104; REV-021 DB-002-01; Phase 5 |
 | D-106 | — | **Database design approved; Phase 5 complete.** The owner approved the Phase 5 work: `DATABASE_DESIGN.md` v1.0 (the v0.7 content) with ADR-013, after reviews REV-020 – REV-022 and decisions D-103 – D-105. The owner approved without a further follow-up review of v0.7 (the REV-022 correction). Committing the Phase 5 work and Phase 6 (User interface and workflow design) have not been authorized. | Approved | Phase 5; D-102 – D-105; ADR-013 |
 | D-107 | — | **Phase 5 committed and Phase 6 authorized.** The owner authorized committing the Phase 5 work on `phase/database`, merging it into `main` and pushing to `origin`, and beginning Phase 6 (User interface and workflow design). | Approved | Phase 5, Phase 6; D-106 |
+| D-108 | Q-80 | (a) **Accepted:** the interface uses "PLO", with the help text "also called SLO at DSU". (b) The application's short name is **Argos**, shown in the header; the browser title is **Argos Program Assessment**. Applied in `UI_WORKFLOW_DESIGN.md` v0.2. | Approved | Phase 6; glossary |
+| D-109 | Q-81 | **Accepted:** the 12-hour absolute session timeout (D-093) is kept, with a warning 15 minutes before it and drafts saved on the server; it is documented as a WCAG 2.2.1 conformance exception. Applied in `UI_WORKFLOW_DESIGN.md` v0.2. | Approved | D-093; NFR-USA-004; Phase 6 |
+| D-110 | — | **User interface and workflow design approved; Phase 6 complete.** The owner approved the Phase 6 work: `UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) with ADR-014, after reviews REV-023 and REV-024 and decisions D-108 and D-109. The owner approved without a further follow-up review of v0.4 (the REV-024 correction). Committing the Phase 6 work and Phase 7 (Implementation planning) have not been authorized. | Approved | Phase 6; D-107 – D-109; ADR-014 |
+| D-111 | — | **Phase 6 committed and Phase 7 authorized.** The owner authorized committing the Phase 6 work on `phase/ui-workflow`, merging it into `main` and pushing to `origin`, and beginning Phase 7 (Implementation planning). | Approved | Phase 6, Phase 7; D-110 |
 
 ---
 
@@ -265,3 +269,7 @@ These proposals define how to apply the owner's decisions. PD-024 – PD-031 res
 | 2026-12-01 | D-105 | Owner answer to Q-79 recorded (text of flagged findings cleared on purge; database design v0.6) | Owner (decision); Claude Code (recorded) |
 | 2026-12-01 | D-106 | Phase 5 approval recorded (database design v1.0; ADR-013 accepted) | Owner (decision); Claude Code (recorded) |
 | 2026-12-01 | D-107 | Phase 5 commit and merge, and Phase 6 authorization, recorded | Owner (decision); Claude Code (recorded) |
+| 2026-12-01 | D-108 | Owner answer to Q-80 recorded (PLO terminology; name Argos) | Owner (decision); Claude Code (recorded) |
+| 2026-12-01 | D-109 | Owner answer to Q-81 recorded (12-hour absolute timeout kept as a documented exception) | Owner (decision); Claude Code (recorded) |
+| 2026-12-01 | D-110 | Phase 6 approval recorded (UI design v1.0; ADR-014 accepted) | Owner (decision); Claude Code (recorded) |
+| 2026-12-01 | D-111 | Phase 6 commit and merge, and Phase 7 authorization, recorded | Owner (decision); Claude Code (recorded) |

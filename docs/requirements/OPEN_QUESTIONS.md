@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.29 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.25); 2026-12-01 (v0.26 – v0.29) |
+| Version | 0.31 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.25); 2026-12-01 (v0.26 – v0.31) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | Q-01 – Q-79 answered or superseded; no questions open; institutional actions pending |
+| Status | Q-01 – Q-81 answered or superseded; no questions open; institutional actions pending |
 
 ## How to Use This Document
 
@@ -702,3 +702,14 @@ Background: `docs/database/DATABASE_DESIGN.md` v0.5 §7.3; `docs/reviews/REV-021
 | Q-79 | **Retained findings that quote a purged section.** D-103 (b) and D-104 keep some findings when a section's evidence is purged and flag them `needs_review`, but their text can still quote the section's mean or N, which AC-16.5 forbids any table to hold. Should the purge (A) **clear the text**, keeping each flagged finding's record (author, scope, links, dates) with a fixed notice asking the author to rewrite it; (B) keep the text under an **exception to AC-16.5**, visible only to its author and Administrators until reviewed and cleared automatically after a set time; or (C) **automatically redact** the section's own figures from the text? | REV-021 DB-002-01; BR-R08, AC-16.5; D-103 (b), D-104 | High | Phase 5 approval | Owner | **(A).** It satisfies AC-16.5 as written and is testable. (B) changes an approved requirement and keeps the values stored. (C) is unreliable: one figure can be written many ways, and short numbers appear in unrelated text. |
 
 **Owner answer (Q-79, verbatim):** "Q-79: Option A" Status: Answered; D-105. Applied in `DATABASE_DESIGN.md` v0.6 (§7.2, §7.3, §15).
+
+## Phase 6 Questions (v0.30) — User Interface and Workflow Design
+
+Background: `docs/workflows/UI_WORKFLOW_DESIGN.md` v0.1 §15.3, §21.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-80 | **Terminology and name.** (a) Should the interface say "PLO" (the specification's term) or "SLO" (DSU's usual term, per the glossary)? (b) What application name should the header show? The domain is `pemacs.app`. | Phase 6 UI design; glossary | Low | Phase 6 approval | Owner | (a) **"PLO"**, with the help text "also called SLO at DSU", so the interface matches every project document. (b) The owner's choice: a short name for the header and a full name for the browser title. |
+| Q-81 | **Absolute session timeout and WCAG 2.2.1.** The approved 12-hour absolute timeout (D-093) cannot be extended by the user. WCAG 2.2.1 permits that only for limits of 20 hours or more, or where the limit is essential. Keep 12 hours, with a 15-minute warning and drafts saved on the server, as a documented conformance exception; or raise the absolute limit to 20 hours? | Phase 6 UI design §15.3; D-093; NFR-USA-004 | Medium | Phase 6 approval | Owner | **Keep 12 hours** and document the exception. Saved work survives signing in again, so the practical effect is small; a longer session weakens security for every user. |
+
+**Owner answer (Q-80 and Q-81, verbatim):** "Q-80: a) Accept. b) Argos for short and Argos Program Assessment for browser title. Q-81: Accept" Status: Answered; D-108 (Q-80), D-109 (Q-81). Applied in `UI_WORKFLOW_DESIGN.md` v0.2 (§4.1, §15.1, §15.3, §21).
