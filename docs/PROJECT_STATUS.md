@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-01 |
-| Current phase | **Phase 6 — User Interface and Workflow Design** (authorized 2026-12-01, D-107). Phase 5 complete (D-106). |
-| Phase status | **Phase 5 approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
-| Branch | Phase 5 committed on `phase/database`, merged into `main` and pushed (D-107). Phase 6 work on `phase/ui-workflow`. |
-| Next checkpoint | Phase 6 draft → Codex review → owner approval of Phase 6 |
+| Current phase | **Phase 7 — Implementation Planning** (authorized 2026-12-01, D-111). Phase 6 complete (D-110). |
+| Phase status | **Phase 6 approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
+| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 work on `phase/implementation-plan`. |
+| Next checkpoint | Phase 7 implementation plan draft → Codex review → owner approval of Phase 7 |
 
 ## Phase Overview
 
@@ -19,12 +19,45 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P3 | External integration feasibility | **Complete.** Feasibility report v1.0 approved (D-091); SRS v1.4 confirmed (D-090). Merged into `main` (`761e3b5`). Layout verification with test-only files before Phase 7 (D-087). |
 | P4 | System architecture | **Complete.** Architecture v1.0 and ADR-001 – ADR-012 approved (D-101), after REV-015 – REV-019. Merged into `main` (D-102). |
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
-| P6 | User interface and workflow design | **In progress** (authorized, D-107) |
-| P7 | Implementation planning | Not started |
+| P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
+| P7 | Implementation planning | **In progress** (authorized, D-111) |
 | P8 | Incremental implementation | Not started. No production code is authorized. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-01 — Phase 6 approved (D-110)
+
+- The owner approved the user interface and workflow design: `UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content), with ADR-014 now accepted.
+- Approved without a further Codex follow-up review of the REV-024 correction (contribution-analysis visibility).
+- The owner then authorized committing, merging and pushing the Phase 6 work, and Phase 7 (D-111).
+
+### 2026-12-01 — Response to UI follow-up review REV-024 (UI design v0.4)
+
+- The one finding accepted (`docs/reviews/REV-024-RESPONSE.md`); no owner decision needed.
+- **Contribution analysis:** instrument names, modes, item counts and shares are shown only for courses where the viewer has full detail; other courses appear as one course line, in the screens, the API and exports alike.
+
+### 2026-12-01 — Response to UI review REV-023 (UI design v0.3)
+
+- All three findings accepted (`docs/reviews/REV-023-RESPONSE.md`); no owner decision needed.
+- **Report trace:** restricted viewers stop at course × term; section and instrument detail is absent from both the screen and the API response.
+- **Correction messages:** driven by the server's correction state, with separate wording for the staging-pull and local-only backup modes.
+- **Instructor accounts:** Directors create and assign them from Sections, through a reduced form.
+- **Accessibility wording:** a conformance statement names the 12-hour timeout exception (D-109).
+
+### 2026-12-01 — Q-80 and Q-81 answered (D-108, D-109; UI design v0.2)
+
+- The interface says "PLO" (with "also called SLO at DSU" in its help text). The application is named **Argos**; the browser title is **Argos Program Assessment**.
+- The 12-hour absolute session timeout is kept, with a 15-minute warning, as a documented WCAG 2.2.1 exception.
+
+### 2026-12-01 — Phase 6 user interface and workflow design draft (v0.1)
+
+- `docs/workflows/UI_WORKFLOW_DESIGN.md` v0.1: navigation and screen inventory (25 screens); dashboards for every role; wireframes for each area listed in spec §7 Phase 5; workflow state and sequence diagrams.
+- **Instructor path:** one four-step workspace per section (evidence, mapping, review, submit), about 10 interactions for a typical section, one-action mapping copy for further sections, autosave.
+- **Results:** one result card for every outcome result; explicit preliminary/official labels; result states; contribution analysis; traceability; suppression labels; all numbers formatted on the server.
+- **Accessibility:** WCAG 2.2 AA criteria mapped to design decisions; session-timeout warnings; tablet support.
+- **ADR-014 (proposed):** React Aria Components, CSS Modules with tokens, in-house SVG charts with paired data tables, React Router, TanStack Query.
+- **Q-80** (PLO or SLO; application name) and **Q-81** (12-hour absolute timeout versus WCAG 2.2.1).
 
 ### 2026-12-01 — Phase 5 approved (D-106)
 
@@ -513,9 +546,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Claude Code:** draft the Phase 6 user interface and workflow design.
-2. **Codex:** review the Phase 6 draft.
-3. **Owner:** approve Phase 6.
+1. **Claude Code:** draft the Phase 7 implementation plan.
+2. **Codex:** review the plan.
+3. **Owner:** approve Phase 7.
 4. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 5. **Owner:** supply test-only export files before Phase 7 (D-087).
 
@@ -581,3 +614,9 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-01 | Response to REV-022; database design v0.7 |
 | 2026-12-01 | Phase 5 approved (D-106); database design v1.0; ADR-013 accepted |
 | 2026-12-01 | Phase 5 committed and merged; Phase 6 authorized (D-107) |
+| 2026-12-01 | Phase 6 draft v0.1; ADR-014; Q-80, Q-81 |
+| 2026-12-01 | Q-80 and Q-81 answered (D-108, D-109); UI design v0.2; no questions open |
+| 2026-12-01 | Response to REV-023; UI design v0.3 |
+| 2026-12-01 | Response to REV-024; UI design v0.4 |
+| 2026-12-01 | Phase 6 approved (D-110); UI design v1.0; ADR-014 accepted |
+| 2026-12-01 | Phase 6 committed and merged; Phase 7 authorized (D-111) |
