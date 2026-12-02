@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/OPEN_QUESTIONS.md` |
-| Version | 0.31 |
-| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.25); 2026-12-01 (v0.26 – v0.31) |
+| Version | 0.33 |
+| Date | 2026-11-24 (v0.1); 2026-11-27 (v0.2 – v0.8); 2026-11-28 (v0.9 – v0.16); 2026-11-29 (v0.17 – v0.25); 2026-12-01 (v0.26 – v0.33) |
 | Phase | Phase 1 — Requirements Analysis |
-| Status | Q-01 – Q-81 answered or superseded; no questions open; institutional actions pending |
+| Status | Q-01 – Q-83 answered or superseded; no questions open; institutional actions pending |
 
 ## How to Use This Document
 
@@ -713,3 +713,14 @@ Background: `docs/workflows/UI_WORKFLOW_DESIGN.md` v0.1 §15.3, §21.
 | Q-81 | **Absolute session timeout and WCAG 2.2.1.** The approved 12-hour absolute timeout (D-093) cannot be extended by the user. WCAG 2.2.1 permits that only for limits of 20 hours or more, or where the limit is essential. Keep 12 hours, with a 15-minute warning and drafts saved on the server, as a documented conformance exception; or raise the absolute limit to 20 hours? | Phase 6 UI design §15.3; D-093; NFR-USA-004 | Medium | Phase 6 approval | Owner | **Keep 12 hours** and document the exception. Saved work survives signing in again, so the practical effect is small; a longer session weakens security for every user. |
 
 **Owner answer (Q-80 and Q-81, verbatim):** "Q-80: a) Accept. b) Argos for short and Argos Program Assessment for browser title. Q-81: Accept" Status: Answered; D-108 (Q-80), D-109 (Q-81). Applied in `UI_WORKFLOW_DESIGN.md` v0.2 (§4.1, §15.1, §15.3, §21).
+
+## Phase 7 Questions (v0.32) — Implementation Planning
+
+Background: `docs/implementation/IMPLEMENTATION_PLAN.md` v0.1 §2.3, §11.2, §14.
+
+| ID | Question | Arises from | Priority | Needed before | Answered by | Recommendation |
+|---|---|---|---|---|---|---|
+| Q-82 | **Canvas test files are late.** D-087 required test-only Canvas export files before Phase 7, to confirm the file layouts before the MVP is finalized, and none has been supplied. Strictly, D-087 and D-091 would now leave no Canvas format in the MVP. Should the confirmation deadline move (A) to before each Canvas adapter is built in Phase 8 (I-11), with any format still unconfirmed when the MVP is otherwise complete moved to v1.1; (B) to before Phase 7 approval, holding the plan until the files arrive; or (C) should Canvas files be dropped from the MVP? | D-087, D-091; integration feasibility §5.6, §8 | High | Phase 7 approval | Owner | **(A).** The MVP does not depend on Canvas files (the standardized CSV and manual entry satisfy spec MVP item 6), and each adapter is built only against a confirmed layout, which is what D-087 protects. |
+| Q-83 | **Working authorization for Phase 8.** (a) May the development agent commit to, and push, its own increment branches during Phase 8 without asking each time, with merges into `main` still requiring the owner's approval of each increment? (b) May CI run on GitHub Actions, on the existing repository, with code and synthetic data only? | `CLAUDE.md` (commit authorization); plan §6.4, §11.2 | Medium | Phase 8 start | Owner | (a) **Yes**, limited to increment branches: never `main`, never a force-push, never real data or secrets. (b) **Yes.** |
+
+**Owner answer (Q-82 and Q-83, verbatim):** "Q-82: A Q-83: yes to both" Status: Answered; D-112 (Q-82), D-113 (Q-83). Applied in `IMPLEMENTATION_PLAN.md` v0.2.
