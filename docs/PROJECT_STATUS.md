@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-01 |
-| Current phase | **Phase 7 — Implementation Planning** (authorized 2026-12-01, D-111). Phase 6 complete (D-110). |
-| Phase status | **Phase 6 approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
-| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 work on `phase/implementation-plan`. |
-| Next checkpoint | Phase 7 implementation plan draft → Codex review → owner approval of Phase 7 |
+| Last updated | 2026-12-02 |
+| Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
+| Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
+| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `increment/I-n` branches (D-113). |
+| Next checkpoint | I-0 (Foundations) complete → Codex review → owner approval of I-0 and its merge |
 
 ## Phase Overview
 
@@ -20,11 +20,53 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P4 | System architecture | **Complete.** Architecture v1.0 and ADR-001 – ADR-012 approved (D-101), after REV-015 – REV-019. Merged into `main` (D-102). |
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
 | P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
-| P7 | Implementation planning | **In progress** (authorized, D-111) |
-| P8 | Incremental implementation | Not started. No production code is authorized. |
+| P7 | Implementation planning | **Complete.** Implementation plan v1.0 approved (D-114), after REV-025 – REV-027. Merged into `main` (D-115). |
+| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) started. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-02 — Phase 7 committed; Phase 8 authorized (D-115)
+
+- Phase 7 committed, merged into `main` and pushed. Phase 8 begins with I-0; D-113 now applies.
+
+### 2026-12-02 — Phase 7 approved (D-114)
+
+- The owner approved the implementation plan; v1.0 is the v0.5 content. Recorded in the decision log.
+- Committing Phase 7 and beginning Phase 8 await authorization. D-113 (branch commits without asking) takes effect only in Phase 8.
+
+### 2026-12-02 — Response to implementation plan review REV-027 (plan v0.5)
+
+- PLAN-004 accepted (`docs/reviews/REV-027-RESPONSE.md`); no owner decision needed.
+- **MFA (AC-02.12):** I-2 accepts the application's claim check, tested against a test provider. The provider demonstration is completed at I-12 on staging, with the operator guide's settings, and repeated on production at go-live.
+- **Same check on other demonstration criteria:** AC-35.1, the owner's documented restore, is also completed at I-12; I-10 keeps the restore scripts and a timed drill.
+
+### 2026-12-01 — Response to implementation plan review REV-026 (plan v0.4)
+
+- PLAN-003 accepted (`docs/reviews/REV-026-RESPONSE.md`); no owner decision needed. AC-15.4's PLO result and report message are accepted at I-7; I-5 keeps the withheld record and the retention of the other sections.
+- **Sweep of every gate:** 31 further criteria needed work from a later increment. Each is now accepted only where it is completed; earlier gates accept only a stated part (§10.2 rule, new §10.2b).
+- Definition of done gains audit tests per increment; I-5's backup search uses a test-harness dump and is repeated at I-10 against the backup container.
+
+### 2026-12-01 — Response to implementation plan review REV-025 (plan v0.3)
+
+- Both findings accepted (`docs/reviews/REV-025-RESPONSE.md`); no owner decision needed.
+- **Privacy gates:** I-5 accepts the anonymous-input cases and the shared server safeguards; each Canvas adapter must pass its student-row privacy cases at I-11 before it is approved or enabled.
+- **Preview:** I-6 builds the single-section preview on the calculation engine, so the instructor path is complete at its own review.
+
+### 2026-12-01 — Q-82 and Q-83 answered (D-112, D-113; implementation plan v0.2)
+
+- Canvas formats are confirmed with test-only files before each adapter is built in I-11; any still unconfirmed when the rest of the MVP is complete moves to v1.1 (D-087 timing amended).
+- During Phase 8 the development agent may commit to and push its own increment branches; merges into `main` still need the owner's approval of each increment. CI runs on GitHub Actions with synthetic data only.
+
+### 2026-12-01 — Canvas test files checklist
+
+- `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`: how to set up a test course with made-up students, which seven exports to take, how to deliver them unmodified with a README, and where to put them (outside the repository). For the owner and DSU IT (D-087, Q-82).
+
+### 2026-12-01 — Phase 7 implementation plan draft (v0.1)
+
+- `docs/implementation/IMPLEMENTATION_PLAN.md` v0.1: final MVP scope mapped to the spec's 16 items; 13 increments (I-0 – I-12) with dependencies, priorities and sizes; testing requirements covering the spec's Phase 8 list and the ten calculation properties; deployment requirements and go-live checklist; institutional dependencies; technical risks; acceptance criteria per increment (every SRS acceptance criterion assigned) and for the MVP; how increments are reviewed and approved.
+- **Inconsistency reported:** the test-only Canvas files required by D-087 before Phase 7 have not been supplied (**Q-82**).
+- **Q-83:** standing commit authorization for increment branches, and CI on GitHub Actions.
 
 ### 2026-12-01 — Phase 6 approved (D-110)
 
@@ -546,11 +588,10 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Claude Code:** draft the Phase 7 implementation plan.
-2. **Codex:** review the plan.
-3. **Owner:** approve Phase 7.
-4. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
-5. **Owner:** supply test-only export files before Phase 7 (D-087).
+1. **Development agent:** I-0 (Foundations) on `increment/I-0`.
+2. **Codex:** review I-0; **owner:** approve it and its merge into `main`.
+3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
+4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
 ## Change History
 
@@ -620,3 +661,10 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-01 | Response to REV-024; UI design v0.4 |
 | 2026-12-01 | Phase 6 approved (D-110); UI design v1.0; ADR-014 accepted |
 | 2026-12-01 | Phase 6 committed and merged; Phase 7 authorized (D-111) |
+| 2026-12-01 | Phase 7 implementation plan draft v0.1; Q-82, Q-83 |
+| 2026-12-01 | Q-82 and Q-83 answered (D-112, D-113); implementation plan v0.2; no questions open |
+| 2026-12-01 | Response to REV-025; implementation plan v0.3 |
+| 2026-12-01 | Response to REV-026; implementation plan v0.4 |
+| 2026-12-02 | Response to REV-027; implementation plan v0.5 |
+| 2026-12-02 | Phase 7 approved (D-114); implementation plan v1.0 |
+| 2026-12-02 | Phase 7 committed and merged; Phase 8 authorized (D-115) |
