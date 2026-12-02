@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Responds to | `docs/reviews/REV-028-I-O.md` (2026-12-02; the report's own ID is I0-REV-001). This response uses the file name, REV-028. |
+| Responds to | `docs/reviews/REV-028-I-0.md` (2026-12-02; the report's own ID is I0-REV-001). This response uses the file name, REV-028. |
 | Response date | 2026-12-02 |
 | Author | Claude Code (development agent) |
 | Reviewed revision | `impl/i-0-foundations` at `4122bba` |

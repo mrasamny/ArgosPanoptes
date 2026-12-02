@@ -79,21 +79,24 @@ END""",
 # --- Curriculum, outcome and mapping versions; settings; methodology --------------------
 _EFF = ["version_no", "effective_from_term_id", "effective_from_seq", "revision_no"]
 
-# Result-affecting columns of each version table; the other columns are descriptive (§5).
+# Result-affecting columns of each version table, with its primary key, which manifests and
+# other rows reference (REV-029 I0-004). The other columns are descriptive (§5).
 IMMUTABLE_COLUMNS: dict[str, list[str]] = {
-    "program_course_version": ["program_course_id", *_EFF, "active", "requirement"],
-    "clo_version": ["clo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
-    "plo_version": ["plo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
+    "program_course_version": ["id", "program_course_id", *_EFF, "active", "requirement"],
+    "clo_version": ["id", "clo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
+    "plo_version": ["id", "plo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
     "clo_plo_mapping_version": [
+        "id",
         "mapping_id",
         *_EFF,
         "active",
         "confirmation",
         "confirmed_clo_version_id",
     ],
-    "plo_outcome_mapping_version": ["mapping_id", *_EFF, "active"],
-    "component_clo_mapping_version": ["mapping_id", "version_no", "revision_no", "active"],
+    "plo_outcome_mapping_version": ["id", "mapping_id", *_EFF, "active"],
+    "component_clo_mapping_version": ["id", "mapping_id", "version_no", "revision_no", "active"],
     "instrument_version": [
+        "id",
         "instrument_id",
         "version_no",
         "revision_no",
@@ -102,6 +105,7 @@ IMMUTABLE_COLUMNS: dict[str, list[str]] = {
         "group_graded",
     ],
     "methodology_version": [
+        "id",
         "code",
         "approved_by_decision",
         "effective_from_term_id",
@@ -109,6 +113,7 @@ IMMUTABLE_COLUMNS: dict[str, list[str]] = {
         "created_at",
     ],
     "setting_value": [
+        "id",
         "setting_key",
         "scope_type",
         "program_id",
@@ -117,7 +122,7 @@ IMMUTABLE_COLUMNS: dict[str, list[str]] = {
         *_EFF,
         "value",
     ],
-    "category_set": ["program_id", *_EFF],
+    "category_set": ["id", "program_id", *_EFF],
     "performance_category": ["category_set_id", "ordinal", "label", "lower_bound"],
 }
 for tbl, cols in IMMUTABLE_COLUMNS.items():

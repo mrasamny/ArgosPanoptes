@@ -130,7 +130,7 @@ def version_update(conn: Connection, p: seed.Protected, table: str) -> None:
     row = p.rows[table]
     immutable = IMMUTABLE_COLUMNS[table]
     _refuse_each_column(conn, table, row, immutable, IMMUTABLE)
-    descriptive = set(_columns(conn, table)) - set(immutable) - {"id"}
+    descriptive = set(_columns(conn, table)) - set(immutable)
     assert descriptive == set(DESCRIPTIVE.get(table, {})), "descriptive columns differ from §5"
     for column, value in DESCRIPTIVE.get(table, {}).items():
         n = int(
@@ -408,3 +408,84 @@ def test_every_protected_table_has_a_seeded_row(conn: Connection) -> None:
             text(f"SELECT COUNT(*) FROM {table} WHERE {_where(p.rows[table])}"), p.rows[table]
         ).scalar_one()
         assert n == 1, table
+
+
+# --- Primary keys (REV-029 I0-004) ------------------------------------------------------------
+
+
+def _primary_key(conn: Connection, table: str) -> set[str]:
+    return set(
+        conn.execute(
+            text(
+                "SELECT column_name FROM information_schema.key_column_usage"
+                " WHERE table_schema = DATABASE() AND table_name = :t"
+                " AND constraint_name = 'PRIMARY'"
+            ),
+            {"t": table},
+        ).scalars()
+    )
+
+
+def _references_to(conn: Connection, table: str, key: int) -> int:
+    """Rows in other tables whose foreign keys point at this row's id."""
+    refs = conn.execute(
+        text(
+            "SELECT table_name, column_name FROM information_schema.key_column_usage"
+            " WHERE table_schema = DATABASE() AND referenced_table_name = :t"
+            " AND referenced_column_name = 'id'"
+        ),
+        {"t": table},
+    ).all()
+    return sum(
+        int(conn.execute(text(f"SELECT COUNT(*) FROM {t} WHERE {c} = :k"), {"k": key}).scalar_one())
+        for t, c in refs
+    )
+
+
+@pytest.mark.parametrize("table", sorted(IMMUTABLE_COLUMNS))
+def test_version_primary_key_is_protected(conn: Connection, table: str) -> None:
+    """Every column of a version table's primary key is protected by its trigger."""
+    assert _primary_key(conn, table) <= set(IMMUTABLE_COLUMNS[table])
+
+
+@pytest.mark.parametrize(
+    "table", sorted(t for t in IMMUTABLE_COLUMNS if t != "performance_category")
+)
+def test_version_id_change_refused_on_an_unreferenced_row(conn: Connection, table: str) -> None:
+    """A key change is refused by the trigger itself, not only by a referencing foreign key:
+    the row has no references, and the new key is a valid, unused value."""
+    p = seed.protected(conn)
+    c = p.chain
+    eff = {"t": c.term_id, "s": c.term_seq, "r": c.revision_no}
+    # The seeded rows of these tables are referenced by other seeded rows; use fresh ones.
+    fresh = {
+        "clo_version": (
+            "INSERT INTO clo_version (clo_id, version_no, effective_from_term_id,"
+            " effective_from_seq, revision_no, change_class, status, code, description)"
+            " VALUES (:clo, 1, :t, :s, :r, 'initial', 'active', 'CLO 2', 'Unreferenced')"
+        ),
+        "category_set": (
+            "INSERT INTO category_set (program_id, version_no, effective_from_term_id,"
+            " effective_from_seq, revision_no) VALUES (:p, 2, :t, :s, :r)"
+        ),
+        "methodology_version": (
+            "INSERT INTO methodology_version (code, approved_by_decision, effective_from_term_id,"
+            " effective_from_seq, created_at) VALUES (:code, 'D-000', :t, :s, UTC_TIMESTAMP(6))"
+        ),
+    }
+    if table in fresh:
+        clo = seed.insert(
+            conn,
+            "INSERT INTO clo (course_id, created_at) VALUES (:c, UTC_TIMESTAMP(6))",
+            {"c": c.course_id},
+        )
+        params = {**eff, "clo": clo, "p": c.program_id, "code": f"U-{seed.tag()}"}
+        row_id = seed.insert(conn, fresh[table], params)
+    else:
+        row_id = int(p.rows[table]["id"])  # type: ignore[call-overload]
+    assert _references_to(conn, table, row_id) == 0
+    unused = int(conn.execute(text(f"SELECT MAX(id) + 1000 FROM {table}")).scalar_one())
+    msg = refused(
+        conn, f"UPDATE {table} SET id = :new WHERE id = :id", {"new": unused, "id": row_id}
+    )
+    assert IMMUTABLE in msg

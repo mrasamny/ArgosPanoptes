@@ -6,7 +6,7 @@
 | Branch | `impl/i-0-foundations` (commits `aff5089`, `683f62f`, `7dbd473`, and this report's commit) |
 | Date | 2026-12-02 |
 | Author | Claude Code (development agent) |
-| Status | **Revised after REV-028; ready for follow-up review.** Not merged; merging into `main` needs the owner's approval of this increment (D-113). |
+| Status | **Revised after REV-028 and REV-029; ready for follow-up review.** Not merged; merging into `main` needs the owner's approval of this increment (D-113). |
 
 ## 1. Work Completed
 
@@ -134,3 +134,20 @@ All three findings were accepted (`docs/reviews/REV-028-RESPONSE.md`).
 - Lint, type and import checks: clean.
 
 **CI.** Run 46930105720 at `9d8a184`: backend, frontend, and end-to-end on Chromium and Firefox all passed.
+
+## 12. Revision After REV-029
+
+| Finding | Correction |
+|---|---|
+| I0-004 (Medium) Version primary keys remain editable | `id` is protected by the immutability trigger of all ten version tables that have one. Tests check that every primary-key column of each version table is protected, and that a key change on an unreferenced row is refused by the trigger itself (`docs/reviews/REV-029-RESPONSE.md`) |
+
+**Clarifications (plan §11.3).**
+
+- Database design §6.2 allows updates only to descriptive columns, and `id` is not one, so this brings the code into line with the approved design.
+- Baseline migration `0001` is amended rather than followed by a corrective `0003`, because it has not reached `main` and no database has been deployed.
+- A local development database migrated earlier needs `make db-reset`.
+
+**Tests.**
+
+- Backend: 154 passed.
+- Lint, type and import checks: clean.
