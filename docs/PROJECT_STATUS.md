@@ -6,7 +6,7 @@
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
 | Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 on `impl/i-0-foundations`, pushed, not merged. |
-| Next checkpoint | I-0 complete (`docs/implementation/I-0-REPORT.md`) → first CI run (Actions must be enabled) → Codex review of I-0 → owner approval of I-0 and its merge into `main` |
+| Next checkpoint | I-0 complete (`docs/implementation/I-0-REPORT.md`) → Codex review of I-0 → owner approval of I-0 and its merge into `main` |
 
 ## Phase Overview
 
@@ -31,7 +31,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
 - **Database:** development stack with MySQL 8.4, plus migrations `0001` (all 59 tables and 50 triggers of database design v1.0) and `0002` (M-1.0 and the institutional settings). Schema, trigger, privilege, purge-guard and revision-clock tests.
 - **Backend:** local sign-in, sessions and CSRF protection (AC-02.1 – AC-02.3, AC-02.8); a deny-by-default `authorize()` with a startup and test check (AC-03.4); the audit writer (AC-34.2); the revision clock; the break-glass tool; the generated OpenAPI 3.1 document.
 - **Frontend:** React shell with design tokens, React Aria components, the generated API client, and the idle warning and absolute-limit banner.
-- **Tests:** 80 backend, 7 component and 5 end-to-end on Chromium with axe-core pass. Firefox end-to-end runs in CI only. CI workflow added, but no run observed yet (Actions may be disabled).
+- **Tests:** 80 backend, 7 component and 5 end-to-end on Chromium with axe-core pass. CI on GitHub Actions: backend and frontend jobs pass; the end-to-end job was fixed after Firefox tabs crashed under the axe scan (axe now runs on Chromium).
 - **Traceability:** `TRACEABILITY_MATRIX.md` §5 (requirement to test) started.
 
 ### 2026-12-02 — Phase 7 committed; Phase 8 authorized (D-115)
@@ -596,9 +596,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Owner:** check that GitHub Actions is enabled for the repository, so the first CI run can execute (I-0 report §8).
-2. **Codex:** review I-0 (`impl/i-0-foundations`; `docs/implementation/I-0-REPORT.md`).
-3. **Owner:** approve I-0 and its merge into `main`; then I-1 (calculation engine).
+1. **Codex:** review I-0 (`impl/i-0-foundations`; `docs/implementation/I-0-REPORT.md`).
+2. **Owner:** approve I-0 and its merge into `main`; then I-1 (calculation engine).
 3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 

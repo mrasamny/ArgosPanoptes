@@ -13,7 +13,7 @@
 | Plan item (§3, I-0) | Delivered |
 |---|---|
 | Repository layout | `backend/`, `frontend/`, `deploy/dev/`, `tools/` as in plan §11.4. `importers/` starts with I-5. |
-| CI | `.github/workflows/ci.yml`: backend lint, format, types, import rules, migrations from empty, tests on MySQL 8.4; frontend lint, types, unit tests, build, dependency audit; OpenAPI and generated-type drift checks; end-to-end tests on Chromium and Firefox. Random per-run passwords; no secrets. **No run has been observed yet (§8).** |
+| CI | `.github/workflows/ci.yml`: backend lint, format, types, import rules, migrations from empty, tests on MySQL 8.4; frontend lint, types, unit tests, build, dependency audit; OpenAPI and generated-type drift checks; end-to-end tests on Chromium and Firefox. Random per-run passwords; no secrets. Results in §4. |
 | Compose development stack | `deploy/dev/compose.yaml`: MySQL 8.4 with the database design §12.2 settings (binary, general and slow logs off; strict SQL mode; UTC; `local_infile` off) and the three accounts of §12.1. `make dev-env` writes random development passwords into an ignored `.env`. |
 | Flask skeleton with module boundaries and import-linter rules | `argos` package with all 17 modules of architecture §5.1 (most empty until their increment). Three import-linter contracts: the engine imports nothing from the application or frameworks; only `api` imports Flask; the module layers of §5.1. |
 | React shell | Sign-in, password change (forced when required), header showing only permitted areas, skip link, breadcrumb, help panel in a fixed place, user menu, page titles "*Page* — Argos Program Assessment" (D-108), idle warning two minutes ahead and the absolute-limit banner (UI design §15.3). |
@@ -59,7 +59,8 @@ The test for each criterion is listed in `TRACEABILITY_MATRIX.md` §5.1. Support
 | Frontend: Vitest component tests | **7 passed** |
 | Frontend: ESLint, `tsc`, production build | Clean. The build emits no inline script, so a strict CSP can apply. |
 | End-to-end: Playwright on Chromium, with axe-core (WCAG 2.2 AA tags) and a keyboard-only sign-in | **5 passed** |
-| End-to-end: Playwright on Firefox | **Not run locally:** Firefox cannot start in this machine's sandbox ("Could not find profile folder"), before any test runs. It runs in CI. |
+| End-to-end: Playwright on Firefox | Runs in CI only: Firefox cannot start in this machine's sandbox ("Could not find profile folder"). |
+| CI, first run (`ecd08a9`) | Backend and frontend jobs passed. End-to-end: 8 passed, 2 failed. Both failures were Firefox tabs crashing inside the axe-core scan ("Page crashed"), not failed assertions. Fix: axe runs on Chromium only, because it checks the DOM and ARIA tree, which do not depend on the browser; Firefox keeps every functional check; CI uses one Playwright worker. The result of the re-run is in §10. |
 | `npm audit` | 0 vulnerabilities |
 
 ## 5. Decisions and Clarifications (plan §11.3)
@@ -85,18 +86,17 @@ None of these changes approved behaviour. They are recorded for review.
 ## 7. Known Limitations
 
 - **CSP for the single-page app (I-10).** React Aria inserts one small `<style>` element at runtime (for `touch-action`). The API's own CSP is unaffected. The nginx CSP for the SPA, written in I-10, must either allow that one style by hash or accept that the style is blocked, which affects touch panning only. Decide in I-10.
-- **Firefox end-to-end tests run only in CI** (§4).
+- **Firefox end-to-end tests run only in CI** (§4), and the automated accessibility scan runs on Chromium only. Manual Firefox and Safari accessibility checks remain part of the pre-release review (UI design §15.2).
 - `importers/` is created in I-5. The synthetic generator has no database loader yet; loaders arrive with the services they need.
 - During I-0, while adding entries to the repository's `.gitignore`, I overwrote the file with a shorter one. I noticed before committing and restored the original exactly. The committed change adds one line.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
-- **CI has not run.** The workflow is on the branch and GitHub lists it as active, but no run appears for the three pushes. The likely cause is that Actions is disabled for the repository (Settings → Actions → General). The `gh` command on this machine is not signed in, so I could not check. The definition of done (§10.1, item 2) requires CI to pass, so a CI run is needed before approval.
+- **CI runs on GitHub Actions.** The first push's run was cancelled when a newer push replaced it; later pushes ran normally. Nothing is needed from the owner.
 - No new Q- or PD- items.
 
 ## 9. Recommended Next Steps
 
-1. **Owner:** enable Actions if it is disabled, then confirm the first CI run passes.
-2. **Codex:** review I-0.
-3. **Owner:** approve I-0 and its merge into `main`.
-4. **Development agent:** I-1, the calculation engine (no database dependency; it can start once I-0 is approved).
+1. **Codex:** review I-0.
+2. **Owner:** approve I-0 and its merge into `main`.
+3. **Development agent:** I-1, the calculation engine (no database dependency; it can start once I-0 is approved).

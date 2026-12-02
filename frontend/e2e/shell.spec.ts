@@ -1,8 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { E2E_PASSWORD } from "./global-setup";
 
-async function axe(page: Page) {
+/** axe-core checks the rendered DOM and ARIA tree, which do not depend on the browser engine,
+ * so it runs on Chromium only. Under axe, headless Firefox tabs crashed on the CI runner
+ * ("Page crashed"); Firefox still runs every functional check. */
+async function axe(page: Page, info: TestInfo = test.info()) {
+  if (info.project.name !== "chromium") return;
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }
