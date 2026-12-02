@@ -79,7 +79,8 @@ END""",
 # --- Curriculum, outcome and mapping versions; settings; methodology --------------------
 _EFF = ["version_no", "effective_from_term_id", "effective_from_seq", "revision_no"]
 
-for tbl, cols in {
+# Result-affecting columns of each version table; the other columns are descriptive (§5).
+IMMUTABLE_COLUMNS: dict[str, list[str]] = {
     "program_course_version": ["program_course_id", *_EFF, "active", "requirement"],
     "clo_version": ["clo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
     "plo_version": ["plo_id", *_EFF, "change_class", "comparable_to_previous", "status"],
@@ -118,7 +119,8 @@ for tbl, cols in {
     ],
     "category_set": ["program_id", *_EFF],
     "performance_category": ["category_set_id", "ordinal", "label", "lower_bound"],
-}.items():
+}
+for tbl, cols in IMMUTABLE_COLUMNS.items():
     immutable_columns(tbl, cols)
     refuse_delete(tbl)
 
@@ -138,6 +140,17 @@ for tbl in (
     delete_only_in_purge(tbl)
 
 # --- Identity rows (DB-11) ------------------------------------------------------------------
+COMPONENT_FIXED_COLUMNS = [
+    "id",
+    "instrument_id",
+    "reporting_unit_id",
+    "course_id",
+    "component_key",
+    "level",
+    "component_type",
+    "replaces_component_id",
+]
+
 refuse_update("instrument")
 refuse_delete("instrument")
 
@@ -146,20 +159,7 @@ trigger(
     "component",
     "BEFORE UPDATE",
     f"""BEGIN
-  IF NOT ({
-        _unchanged(
-            [
-                "id",
-                "instrument_id",
-                "reporting_unit_id",
-                "course_id",
-                "component_key",
-                "level",
-                "component_type",
-                "replaces_component_id",
-            ]
-        )
-    }) THEN
+  IF NOT ({_unchanged(COMPONENT_FIXED_COLUMNS)}) THEN
     {_signal("component: only title and retired_at may change")};
   END IF;
   IF NOT (OLD.retired_at <=> NEW.retired_at) AND OLD.retired_at IS NOT NULL THEN
@@ -183,7 +183,7 @@ END""",
 
 # --- Workflow: a finalized cycle is immutable apart from the reopen columns (set once)
 # and the purge clearing the two unit-linked reasons (§5.8, §7.3) ---------------------------
-_UA_FIXED = [
+FINALIZED_CYCLE_COLUMNS = [
     "id",
     "reporting_unit_id",
     "cycle_no",
@@ -201,7 +201,7 @@ trigger(
     "BEFORE UPDATE",
     f"""BEGIN
   IF OLD.status = 'finalized' THEN
-    IF NOT ({_unchanged(_UA_FIXED)}) THEN
+    IF NOT ({_unchanged(FINALIZED_CYCLE_COLUMNS)}) THEN
       {_signal("unit_assessment: a finalized cycle is immutable")};
     END IF;
     IF NOT (NEW.status_reason <=> OLD.status_reason)

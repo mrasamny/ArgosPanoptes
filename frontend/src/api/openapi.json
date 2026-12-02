@@ -188,6 +188,11 @@
           "csrf_token": {
             "type": "string"
           },
+          "idle_expires_at": {
+            "description": "When the session ends unless it is used again (server time)",
+            "format": "date-time",
+            "type": "string"
+          },
           "idle_timeout_seconds": {
             "type": "integer"
           },
@@ -221,6 +226,7 @@
           "absolute_expires_at",
           "auth_method",
           "csrf_token",
+          "idle_expires_at",
           "idle_timeout_seconds",
           "is_instructor",
           "mfa_satisfied",

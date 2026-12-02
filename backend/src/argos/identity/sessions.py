@@ -33,6 +33,7 @@ def _digest(token: str) -> bytes:
 class NewSession:
     token: str
     csrf_token: str
+    created_at: datetime
     absolute_expiry_at: datetime
 
 
@@ -88,7 +89,7 @@ def create(
             "exp": expiry,
         },
     )
-    return NewSession(token, csrf, expiry)
+    return NewSession(token, csrf, now, expiry)
 
 
 def load(

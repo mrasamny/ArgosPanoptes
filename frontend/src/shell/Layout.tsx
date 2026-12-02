@@ -2,9 +2,10 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Button as AriaButton, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover } from "react-aria-components";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import type { Session } from "../api/client";
+import { Alert } from "../ui";
 import { DEFAULT_HELP, HELP } from "./help";
 import styles from "./Layout.module.css";
-import { useSignOut } from "./session";
+import { SIGN_OUT_FAILED, useSignOut } from "./session";
 import { SessionTimeout } from "./SessionTimeout";
 
 /** Header areas (UI design §4.1), shown only when the session's navigation includes them
@@ -46,7 +47,7 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function UserMenu({ session }: { session: Session }) {
+function UserMenu({ session, onSignOutFailed }: { session: Session; onSignOutFailed: (failed: boolean) => void }) {
   const navigate = useNavigate();
   const signOut = useSignOut();
   return (
@@ -59,7 +60,10 @@ function UserMenu({ session }: { session: Session }) {
           className={styles.menu}
           onAction={(key) => {
             if (key === "password") navigate("/account/password");
-            if (key === "signout") void signOut();
+            if (key === "signout") {
+              onSignOutFailed(false);
+              void signOut().then((ok) => onSignOutFailed(!ok));
+            }
           }}
         >
           <MenuSection>
@@ -81,6 +85,7 @@ function UserMenu({ session }: { session: Session }) {
 
 export function Layout({ session, banner }: { session: Session; banner?: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(() => window.matchMedia?.("(min-width: 1280px)").matches ?? true);
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const navigate = useNavigate();
   const onExpired = useCallback(() => navigate("/sign-in", { state: { expired: true } }), [navigate]);
   const areas = AREAS.filter((a) => session.navigation.includes(a.key));
@@ -109,11 +114,12 @@ export function Layout({ session, banner }: { session: Session; banner?: ReactNo
             <span aria-hidden="true">?</span>
             <span className="visually-hidden">Help</span>
           </AriaButton>
-          <UserMenu session={session} />
+          <UserMenu session={session} onSignOutFailed={setSignOutFailed} />
         </div>
       </header>
       <div className={styles.body}>
         <main id="main" tabIndex={-1} className={styles.main}>
+          {signOutFailed && <Alert tone="error" title={SIGN_OUT_FAILED} />}
           {banner}
           <SessionTimeout session={session} onExpired={onExpired} />
           <Outlet />

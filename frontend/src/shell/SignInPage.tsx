@@ -24,11 +24,13 @@ export function SignInPage() {
     if (error) heading.current?.focus();
   }, [error]);
 
+  // Arriving after a confirmed sign-out or an ended session: the cached session is stale.
+  const ended = Boolean(state.signedOut || state.expired);
   useEffect(() => {
-    if (state.signedOut) client.setQueryData(SESSION_KEY, null);
-  }, [client, state.signedOut]);
+    if (ended) client.setQueryData(SESSION_KEY, null);
+  }, [client, ended]);
 
-  if (session && !state.signedOut) return <Navigate to={state.from ?? "/"} replace />;
+  if (session && !ended) return <Navigate to={state.from ?? "/"} replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault();

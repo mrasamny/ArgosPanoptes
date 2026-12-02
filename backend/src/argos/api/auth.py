@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from flask import current_app, g, jsonify, make_response, request
@@ -47,6 +48,14 @@ def _navigation(principal: Principal, is_instructor: bool) -> list[str]:
     return items
 
 
+def _idle_expiry(session: sessions.ActiveSession | sessions.NewSession) -> datetime:
+    """When the session ends unless used again, as the server will enforce it. The client
+    shows this deadline rather than predicting one (REV-028 I0-002)."""
+    if isinstance(session, sessions.ActiveSession):
+        return session.idle_expiry_at
+    return min(session.created_at + _settings().idle_timeout, session.absolute_expiry_at)
+
+
 def session_body(
     user_id: int,
     session: sessions.ActiveSession | sessions.NewSession,
@@ -72,7 +81,9 @@ def session_body(
         "navigation": _navigation(principal, is_instructor),
         "csrf_token": csrf_token,
         "idle_timeout_seconds": int(_settings().idle_timeout.total_seconds()),
-        "absolute_expires_at": session.absolute_expiry_at,
+        # Stored as naive UTC; sent with an explicit offset so browsers do not read local time.
+        "absolute_expires_at": session.absolute_expiry_at.replace(tzinfo=UTC),
+        "idle_expires_at": _idle_expiry(session).replace(tzinfo=UTC),
     }
 
 

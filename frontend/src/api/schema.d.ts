@@ -295,6 +295,11 @@ export interface components {
             absolute_expires_at: string;
             auth_method: string;
             csrf_token: string;
+            /**
+             * Format: date-time
+             * @description When the session ends unless it is used again (server time)
+             */
+            idle_expires_at: string;
             idle_timeout_seconds: number;
             is_instructor: boolean;
             mfa_satisfied: boolean;

@@ -6,7 +6,7 @@
 | Branch | `impl/i-0-foundations` (commits `aff5089`, `683f62f`, `7dbd473`, and this report's commit) |
 | Date | 2026-12-02 |
 | Author | Claude Code (development agent) |
-| Status | **Ready for independent review.** Not merged; merging into `main` needs the owner's approval of this increment (D-113). |
+| Status | **Revised after REV-028; ready for follow-up review.** Not merged; merging into `main` needs the owner's approval of this increment (D-113). |
 
 ## 1. Work Completed
 
@@ -108,3 +108,27 @@ None of these changes approved behaviour. They are recorded for review.
 | 46892145869 | `6dc1b5e` | Passed | Passed | Passed |
 
 Every I-0 check passes in CI (definition of done, §10.1, item 2).
+
+## 11. Revision After REV-028
+
+All three findings were accepted (`docs/reviews/REV-028-RESPONSE.md`).
+
+| Finding | Correction |
+|---|---|
+| I0-001 (High) Failed sign-out shown as successful | The browser treats sign-out as complete only on 204 or 401; otherwise the user stays signed in and an error alert says so |
+| I0-002 (Medium) Failed renewal leaves a stale screen | The session response gains `idle_expires_at`, the server's own deadline. The browser shows it and moves it only after a successful renewal; failures are reported in the "Still there?" dialog |
+| I0-003 (Medium) Trigger behaviour not verified everywhere | `tests/db/test_triggers.py`: one case for each of the 50 triggers, driven by the trigger list; every protected column checked separately; every allowed exception exercised |
+
+**Clarification (plan §11.3).** `idle_expires_at` is a new field in the session response. Behaviour in UI design §15.3 is unchanged.
+
+**Related fixes.**
+
+- Session times are now sent in UTC with an explicit offset; browsers had been reading them as local time.
+- The sign-in page now clears a stale cached session after an ended session, as it already did after a sign-out.
+
+**Tests.**
+
+- Backend: 133 passed.
+- Frontend: 16 component tests passed.
+- End-to-end on Chromium: 5 passed.
+- Lint, type and import checks: clean.

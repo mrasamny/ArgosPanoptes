@@ -189,3 +189,182 @@ def chain(conn: Connection) -> Chain:
         version,
         rev,
     )
+
+
+@dataclass
+class Protected:
+    """One row in every table that carries an update or delete trigger (database design §6.2),
+    keyed by table, as the WHERE parameters that select exactly that row."""
+
+    chain: Chain
+    rows: dict[str, dict[str, object]]
+
+
+def protected(conn: Connection) -> Protected:
+    """Builds on `chain()`: adds a version row to each versioned table, an exclusion count,
+    a finalized cycle and a report snapshot. Synthetic values only."""
+    c = chain(conn)
+    t = tag()
+    clo = insert(
+        conn, f"INSERT INTO clo (course_id, created_at) VALUES (:c, {NOW})", {"c": c.course_id}
+    )
+    eff = {"t": c.term_id, "s": c.term_seq, "r": c.revision_no}
+    clo_v = insert(
+        conn,
+        "INSERT INTO clo_version (clo_id, version_no, effective_from_term_id, effective_from_seq,"
+        " revision_no, change_class, status, code, description) VALUES (:x, 1, :t, :s, :r,"
+        " 'initial', 'active', 'CLO 1', 'Synthetic CLO')",
+        {"x": clo, **eff},
+    )
+    plo = insert(conn, "INSERT INTO plo (program_id) VALUES (:p)", {"p": c.program_id})
+    plo_v = insert(
+        conn,
+        "INSERT INTO plo_version (plo_id, version_no, effective_from_term_id, effective_from_seq,"
+        " revision_no, change_class, status, code, title, description) VALUES (:x, 1, :t, :s,"
+        " :r, 'initial', 'active', 'PLO 1', 'Synthetic PLO', 'Synthetic PLO description')",
+        {"x": plo, **eff},
+    )
+    pcv = insert(
+        conn,
+        "INSERT INTO program_course_version (program_course_id, version_no,"
+        " effective_from_term_id, effective_from_seq, revision_no, active, requirement)"
+        " VALUES (:x, 1, :t, :s, :r, TRUE, 'required')",
+        {"x": c.program_course_id, **eff},
+    )
+    cpm = insert(
+        conn,
+        "INSERT INTO clo_plo_mapping (program_id, clo_id, plo_id) VALUES (:p, :c, :l)",
+        {"p": c.program_id, "c": clo, "l": plo},
+    )
+    cpm_v = insert(
+        conn,
+        "INSERT INTO clo_plo_mapping_version (mapping_id, version_no, effective_from_term_id,"
+        " effective_from_seq, revision_no, active, confirmation, confirmed_clo_version_id)"
+        " VALUES (:x, 1, :t, :s, :r, TRUE, 'confirmed', :cv)",
+        {"x": cpm, "cv": clo_v, **eff},
+    )
+    agency = insert(
+        conn, "INSERT INTO accreditation_agency (name) VALUES (:n)", {"n": f"Agency {t}"}
+    )
+    framework = insert(
+        conn, "INSERT INTO framework (agency_id, name) VALUES (:a, 'Synthetic')", {"a": agency}
+    )
+    fv = insert(
+        conn,
+        "INSERT INTO framework_version (framework_id, label, effective_from_term_id)"
+        " VALUES (:f, '2025', :t)",
+        {"f": framework, "t": c.term_id},
+    )
+    outcome = insert(
+        conn,
+        "INSERT INTO accreditation_outcome (framework_version_id, code, text)"
+        " VALUES (:f, 'SO-1', 'Synthetic outcome')",
+        {"f": fv},
+    )
+    pom = insert(
+        conn,
+        "INSERT INTO plo_outcome_mapping (plo_id, outcome_id) VALUES (:p, :o)",
+        {"p": plo, "o": outcome},
+    )
+    pom_v = insert(
+        conn,
+        "INSERT INTO plo_outcome_mapping_version (mapping_id, version_no, effective_from_term_id,"
+        " effective_from_seq, revision_no, active) VALUES (:x, 1, :t, :s, :r, TRUE)",
+        {"x": pom, **eff},
+    )
+    ccm = insert(
+        conn,
+        "INSERT INTO component_clo_mapping (component_id, clo_id, course_id) VALUES (:k, :c, :co)",
+        {"k": c.component_id, "c": clo, "co": c.course_id},
+    )
+    ccm_v = insert(
+        conn,
+        "INSERT INTO component_clo_mapping_version (mapping_id, version_no, revision_no, active)"
+        " VALUES (:x, 1, :r, TRUE)",
+        {"x": ccm, "r": c.revision_no},
+    )
+    iv = insert(
+        conn,
+        "INSERT INTO instrument_version (instrument_id, version_no, revision_no, evidence_type,"
+        " selection_mode, group_graded, name, instrument_type, assessment_date, max_score)"
+        " VALUES (:x, 1, :r, 'direct', 'total', FALSE, 'Exam 1', 'exam', '2025-10-01', 100)",
+        {"x": c.instrument_id, "r": c.revision_no},
+    )
+    mv = insert(
+        conn,
+        f"INSERT INTO methodology_version (code, approved_by_decision, effective_from_term_id,"
+        f" effective_from_seq, created_at) VALUES (:code, 'D-000', :t, :s, {NOW})",
+        {"code": f"T-{t}", "t": c.term_id, "s": c.term_seq},
+    )
+    sv = insert(
+        conn,
+        "INSERT INTO setting_value (setting_key, scope_type, program_id, version_no,"
+        " effective_from_term_id, effective_from_seq, revision_no, value)"
+        " VALUES ('mean_target', 'program', :p, 1, :t, :s, :r, 3.5)",
+        {"p": c.program_id, **eff},
+    )
+    cs = insert(
+        conn,
+        "INSERT INTO category_set (program_id, version_no, effective_from_term_id,"
+        " effective_from_seq, revision_no) VALUES (:p, 1, :t, :s, :r)",
+        {"p": c.program_id, **eff},
+    )
+    conn.execute(
+        text(
+            "INSERT INTO performance_category (category_set_id, ordinal, label, lower_bound)"
+            " VALUES (:cs, 1, 'Meets', 3)"
+        ),
+        {"cs": cs},
+    )
+    conn.execute(text("INSERT INTO exclusion_count VALUES (:v, 'missing', 1)"), {"v": c.version_id})
+    period = insert(
+        conn, "INSERT INTO period (code, name) VALUES (:c, :n)", {"c": f"AY{t}", "n": f"Period {t}"}
+    )
+    snapshot = insert(
+        conn,
+        f"INSERT INTO program_report_snapshot (program_id, period_id, methodology_version_id,"
+        f" finalized_by, finalized_at, report_model, manifest, content_sha256)"
+        f" VALUES (:p, :pe, :m, :u, {NOW}, JSON_OBJECT(), JSON_OBJECT(), UNHEX(SHA2(:t, 256)))",
+        {"p": c.program_id, "pe": period, "m": mv, "u": c.user_id, "t": t},
+    )
+    ua = insert(
+        conn,
+        f"INSERT INTO unit_assessment (reporting_unit_id, cycle_no, status, status_reason,"
+        f" responsible_instructor_id, submitted_by, submitted_at, finalized_by, finalized_at,"
+        f" finalized_revision_no) VALUES (:u, 1, 'finalized', 'Synthetic reason', :by, :by,"
+        f" {NOW}, :by, {NOW}, :r)",
+        {"u": c.unit_id, "by": c.user_id, "r": c.revision_no},
+    )
+    audit = insert(
+        conn,
+        "INSERT INTO audit_event (occurred_at, actor_kind, action, entity_type, entity_id,"
+        f" request_id) VALUES ({NOW}, 'system', 'test', 'x', '1', UUID())",
+    )
+    by_id = {
+        "program_course_version": pcv,
+        "clo_version": clo_v,
+        "plo_version": plo_v,
+        "clo_plo_mapping_version": cpm_v,
+        "plo_outcome_mapping_version": pom_v,
+        "component_clo_mapping_version": ccm_v,
+        "instrument_version": iv,
+        "methodology_version": mv,
+        "setting_value": sv,
+        "category_set": cs,
+        "eligibility_declaration": c.declaration_id,
+        "evidence_version": c.version_id,
+        "evidence_dataset": c.dataset_id,
+        "evidence_submission": c.submission_id,
+        "instrument": c.instrument_id,
+        "component": c.component_id,
+        "unit_assessment": ua,
+        "program_report_snapshot": snapshot,
+        "audit_event": audit,
+        "org_unit": c.department_id,
+        "term": c.term_id,
+    }
+    rows: dict[str, dict[str, object]] = {k: {"id": v} for k, v in by_id.items()}
+    rows["performance_category"] = {"category_set_id": cs, "ordinal": 1}
+    rows["score_frequency"] = {"evidence_version_id": c.version_id, "raw_score": 10}
+    rows["exclusion_count"] = {"evidence_version_id": c.version_id, "reason": "missing"}
+    return Protected(c, rows)

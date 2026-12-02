@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "../api/client";
 import { Alert, Button, Modal } from "../ui";
 import { SESSION_KEY, fetchSession } from "./session";
@@ -14,25 +14,33 @@ function format(ms: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
+export const RENEW_FAILED = "Argos could not be reached, so your session has not been extended. Try again.";
+
 /**
- * Idle warning (SC 2.2.1 met for the idle limit): activity anywhere in the page resets
- * the timer, by reaching the server at most once a minute. The 12-hour absolute limit
- * cannot be extended (documented exception, D-109); a banner warns 15 minutes ahead.
+ * Idle warning (SC 2.2.1 met for the idle limit): activity anywhere in the page renews the
+ * session by reaching the server at most once a minute. The 12-hour absolute limit cannot be
+ * extended (documented exception, D-109); a banner warns 15 minutes ahead.
+ *
+ * The idle deadline shown is the one the server reports (`idle_expires_at`) and changes only
+ * when a renewal succeeds, so a failed request never looks like an extension (REV-028 I0-002).
  */
 export function SessionTimeout({ session, onExpired }: { session: Session; onExpired: () => void }) {
   const client = useQueryClient();
-  const idleMs = session.idle_timeout_seconds * 1000;
-  const lastServerTouch = useRef(0);
+  const idleDeadline = new Date(session.idle_expires_at).getTime();
+  const deadline = useRef(idleDeadline);
+  const lastAttempt = useRef(0);
   const lastActivity = useRef(0);
-  const [touchedAt, setTouchedAt] = useState(() => Date.now());
+  const inFlight = useRef(false);
+  const [renewFailed, setRenewFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    lastServerTouch.current = touchedAt;
-    if (lastActivity.current === 0) lastActivity.current = touchedAt;
-  }, [touchedAt]);
+    deadline.current = idleDeadline;
+  }, [idleDeadline]);
 
   useEffect(() => {
+    // The session was just read from the server; the next renewal waits a minute.
+    lastAttempt.current = Date.now();
     const mark = () => {
       lastActivity.current = Date.now();
     };
@@ -41,41 +49,52 @@ export function SessionTimeout({ session, onExpired }: { session: Session; onExp
     return () => events.forEach((e) => window.removeEventListener(e, mark));
   }, []);
 
-  useEffect(() => {
-    const touch = async () => {
-      lastServerTouch.current = Date.now();
-      setTouchedAt(lastServerTouch.current);
+  /** Asks the server to record activity. True only when the server confirms the session;
+   * the new deadline then arrives with the session. */
+  const renew = useCallback(async (): Promise<boolean> => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    lastAttempt.current = Date.now();
+    try {
       const fresh = await fetchSession();
+      if (!fresh) {
+        onExpired();
+        return false;
+      }
       client.setQueryData(SESSION_KEY, fresh);
-      if (!fresh) onExpired();
-    };
+      setRenewFailed(false);
+      return true;
+    } catch {
+      setRenewFailed(true);
+      return false;
+    } finally {
+      inFlight.current = false;
+    }
+  }, [client, onExpired]);
+
+  useEffect(() => {
     const id = window.setInterval(() => {
       const t = Date.now();
       setNow(t);
-      const idleDeadline = lastServerTouch.current + idleMs;
-      if (t >= idleDeadline) {
+      if (t >= deadline.current) {
         onExpired();
         return;
       }
-      const active = lastActivity.current > lastServerTouch.current;
-      const warning = idleDeadline - t <= WARN_IDLE_MS;
-      if (active && !warning && t - lastServerTouch.current >= PING_INTERVAL_MS) void touch();
+      const active = lastActivity.current > lastAttempt.current;
+      const warning = deadline.current - t <= WARN_IDLE_MS;
+      if (active && !warning && t - lastAttempt.current >= PING_INTERVAL_MS) void renew();
     }, TICK_MS);
     return () => window.clearInterval(id);
-  }, [client, idleMs, onExpired]);
+  }, [onExpired, renew]);
 
-  const idleRemaining = touchedAt + idleMs - now;
+  const idleRemaining = idleDeadline - now;
   const absoluteRemaining = new Date(session.absolute_expires_at).getTime() - now;
   const showIdleWarning = idleRemaining <= WARN_IDLE_MS && idleRemaining < absoluteRemaining;
 
   const stay = async () => {
-    lastServerTouch.current = Date.now();
-    lastActivity.current = lastServerTouch.current;
-    setTouchedAt(lastServerTouch.current);
-    const fresh = await fetchSession();
-    client.setQueryData(SESSION_KEY, fresh);
+    lastActivity.current = Date.now();
+    await renew();
     setNow(Date.now());
-    if (!fresh) onExpired();
   };
 
   return (
@@ -97,6 +116,7 @@ export function SessionTimeout({ session, onExpired }: { session: Session; onExp
           </Button>
         }
       >
+        {renewFailed && <Alert tone="error" title={RENEW_FAILED} />}
         <p>You will be signed out in {format(idleRemaining)} for security.</p>
       </Modal>
     </>

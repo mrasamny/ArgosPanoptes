@@ -49,6 +49,10 @@ class SessionResponse(Schema):
     csrf_token = fields.String(required=True)
     idle_timeout_seconds = fields.Integer(required=True)
     absolute_expires_at = fields.DateTime(required=True)
+    idle_expires_at = fields.DateTime(
+        required=True,
+        metadata={"description": "When the session ends unless it is used again (server time)"},
+    )
 
 
 class HealthResponse(Schema):

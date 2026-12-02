@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -133,6 +134,43 @@ def test_absolute_timeout(app_engine: Engine, client: FlaskClient, make_user: An
     uid, username = make_user()
     login(client, username)
     _age_session(app_engine, uid, absolute=True)
+    assert client.get("/api/v1/auth/session", base_url=HTTPS).status_code == 401
+
+
+def test_session_reports_the_server_idle_deadline(
+    app_engine: Engine, client: FlaskClient, make_user: Any
+) -> None:
+    """REV-028 I0-002: the client shows the deadline the server enforces, in UTC."""
+    uid, username = make_user()
+    body = login(client, username).get_json()
+    for key in ("idle_expires_at", "absolute_expires_at"):
+        assert body[key].endswith("+00:00"), key
+    first = datetime.fromisoformat(body["idle_expires_at"])
+    assert abs(first - (datetime.now(UTC) + timedelta(minutes=30))) < timedelta(seconds=30)
+    assert first <= datetime.fromisoformat(body["absolute_expires_at"])
+    # Within a minute of the last recorded activity the deadline does not move ...
+    again = client.get("/api/v1/auth/session", base_url=HTTPS).get_json()
+    assert again["idle_expires_at"] == body["idle_expires_at"]
+    # ... after it, a request extends it, and the response says so.
+    _age_session(app_engine, uid, idle=10)
+    renewed = datetime.fromisoformat(
+        client.get("/api/v1/auth/session", base_url=HTTPS).get_json()["idle_expires_at"]
+    )
+    assert abs(renewed - (datetime.now(UTC) + timedelta(minutes=30))) < timedelta(seconds=30)
+
+
+def test_rejected_sign_out_leaves_the_session_and_successful_one_ends_it(
+    client: FlaskClient, make_user: Any
+) -> None:
+    """REV-028 I0-001, server side: only a confirmed sign-out ends the session."""
+    _, username = make_user()
+    login(client, username)
+    assert client.post("/api/v1/auth/logout", base_url=HTTPS).status_code == 403
+    assert client.get("/api/v1/auth/session", base_url=HTTPS).status_code == 200
+    token = csrf(client)
+    r = client.post("/api/v1/auth/logout", base_url=HTTPS, headers={"X-CSRF-Token": token})
+    assert r.status_code == 204
+    assert "__Host-argos_session=;" in r.headers.get("Set-Cookie", "")
     assert client.get("/api/v1/auth/session", base_url=HTTPS).status_code == 401
 
 
