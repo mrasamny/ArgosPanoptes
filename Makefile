@@ -1,0 +1,46 @@
+# Argos development tasks. Synthetic data only (CLAUDE.md; D-016).
+SHELL := /bin/bash
+DEV_DIR := deploy/dev
+COMPOSE := docker compose -f $(DEV_DIR)/compose.yaml --env-file $(DEV_DIR)/.env
+PY := backend/.venv/bin/python
+
+.PHONY: dev-env db-up db-down db-reset backend-install migrate test-backend lint-backend openapi frontend-install test-frontend
+
+dev-env:  ## Generate deploy/dev/.env with random development passwords (never committed)
+	@if [ -f $(DEV_DIR)/.env ]; then echo "$(DEV_DIR)/.env exists"; else \
+	  { for v in MYSQL_ROOT_PASSWORD ARGOS_DB_APP_PASSWORD ARGOS_DB_MIGRATE_PASSWORD ARGOS_DB_BACKUP_PASSWORD ARGOS_SECRET_KEY ARGOS_THROTTLE_KEY; do \
+	      echo "$$v=$$(openssl rand -hex 24)"; done; echo "ARGOS_DB_PORT=3307"; } > $(DEV_DIR)/.env; \
+	  chmod 600 $(DEV_DIR)/.env; echo "wrote $(DEV_DIR)/.env"; fi
+
+db-up:
+	$(COMPOSE) up -d --wait mysql
+
+db-down:
+	$(COMPOSE) down
+
+db-reset:  ## Destroys the development database volume (synthetic data only)
+	$(COMPOSE) down -v
+
+backend-install:
+	python3.13 -m venv backend/.venv
+	$(PY) -m pip install -q --upgrade pip
+	$(PY) -m pip install -q -e 'backend[dev]'
+
+migrate:
+	set -a; source $(DEV_DIR)/.env; set +a; cd backend && .venv/bin/alembic upgrade head
+
+lint-backend:
+	cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy src && .venv/bin/lint-imports
+
+test-backend:
+	set -a; source $(DEV_DIR)/.env; set +a; cd backend && .venv/bin/pytest
+
+openapi:  ## Write the OpenAPI document and regenerate the frontend client types
+	cd backend && .venv/bin/python -m argos.api.openapi_export ../frontend/src/api/openapi.json
+	cd frontend && npm run generate:api
+
+frontend-install:
+	cd frontend && npm install
+
+test-frontend:
+	cd frontend && npm run lint && npm run typecheck && npm test -- --run

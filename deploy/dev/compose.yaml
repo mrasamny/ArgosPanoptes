@@ -1,0 +1,30 @@
+# Development stack (architecture §17.2a). Synthetic data only.
+# Production and staging Compose files arrive with I-10; every development
+# relaxation (plain HTTP, no encryption at rest, published port) lives here only.
+name: argos-dev
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run make dev-env first}
+      ARGOS_DB_NAMES: "argos argos_test"
+      ARGOS_DB_APP_PASSWORD: ${ARGOS_DB_APP_PASSWORD:?run make dev-env first}
+      ARGOS_DB_MIGRATE_PASSWORD: ${ARGOS_DB_MIGRATE_PASSWORD:?run make dev-env first}
+      ARGOS_DB_BACKUP_PASSWORD: ${ARGOS_DB_BACKUP_PASSWORD:?run make dev-env first}
+    ports:
+      # Development only: published on the loopback interface for tests.
+      - "127.0.0.1:${ARGOS_DB_PORT:-3307}:3306"
+    volumes:
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

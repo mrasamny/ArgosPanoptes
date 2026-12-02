@@ -5,8 +5,8 @@
 | Last updated | 2026-12-02 |
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
-| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `increment/I-n` branches (D-113). |
-| Next checkpoint | I-0 (Foundations) complete → Codex review → owner approval of I-0 and its merge |
+| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). |
+| Next checkpoint | I-1 (calculation engine) complete → Codex review → owner approval of I-1 and its merge into `main` |
 
 ## Phase Overview
 
@@ -21,10 +21,41 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
 | P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
 | P7 | Implementation planning | **Complete.** Implementation plan v1.0 approved (D-114), after REV-025 – REV-027. Merged into `main` (D-115). |
-| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) started. |
+| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). Next: I-1 (calculation engine). |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-02 — I-0 approved and merged (D-116)
+
+- The owner approved I-0 after REV-028 and REV-029. `impl/i-0-foundations` merged into `main` and pushed.
+
+### 2026-12-02 — Response to REV-029 (I-0 follow-up; `docs/reviews/REV-029-RESPONSE.md`)
+
+- I0-004 accepted:
+  - version primary keys are now protected by their immutability triggers;
+  - tests attempt a key change on unreferenced rows.
+- Backend: 154 tests pass.
+- The owner's local development database needs `make db-reset`.
+
+### 2026-12-02 — Response to REV-028 (I-0 review; `docs/reviews/REV-028-RESPONSE.md`)
+
+- All three findings accepted and corrected; no owner decision needed.
+  - **I0-001 (High):** sign-out is shown only when the server confirms it.
+  - **I0-002 (Medium):** the browser shows the server's idle deadline, which moves only after a confirmed renewal.
+  - **I0-003 (Medium):** behaviour tests for all 50 triggers.
+- Two related defects fixed:
+  - session times were read as local time;
+  - a stale cached session could follow an ended one.
+- Tests: 133 backend, 16 component and 5 end-to-end on Chromium pass.
+
+### 2026-12-02 — I-0 Foundations (`docs/implementation/I-0-REPORT.md`)
+
+- **Database:** development stack with MySQL 8.4, plus migrations `0001` (all 59 tables and 50 triggers of database design v1.0) and `0002` (M-1.0 and the institutional settings). Schema, trigger, privilege, purge-guard and revision-clock tests.
+- **Backend:** local sign-in, sessions and CSRF protection (AC-02.1 – AC-02.3, AC-02.8); a deny-by-default `authorize()` with a startup and test check (AC-03.4); the audit writer (AC-34.2); the revision clock; the break-glass tool; the generated OpenAPI 3.1 document.
+- **Frontend:** React shell with design tokens, React Aria components, the generated API client, and the idle warning and absolute-limit banner.
+- **Tests:** 80 backend, 7 component and 5 end-to-end on Chromium with axe-core pass. CI on GitHub Actions: backend and frontend jobs pass; the end-to-end job was fixed after Firefox tabs crashed under the axe scan (axe now runs on Chromium).
+- **Traceability:** `TRACEABILITY_MATRIX.md` §5 (requirement to test) started.
 
 ### 2026-12-02 — Phase 7 committed; Phase 8 authorized (D-115)
 
@@ -588,8 +619,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Development agent:** I-0 (Foundations) on `increment/I-0`.
-2. **Codex:** review I-0; **owner:** approve it and its merge into `main`.
+1. **Owner:** run `make db-reset` on the local development database (REV-029 response).
+2. **Development agent:** begin I-1, the calculation engine, on `impl/i-1-calculation-engine`, when the owner asks.
 3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
@@ -668,3 +699,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-02 | Response to REV-027; implementation plan v0.5 |
 | 2026-12-02 | Phase 7 approved (D-114); implementation plan v1.0 |
 | 2026-12-02 | Phase 7 committed and merged; Phase 8 authorized (D-115) |
+| 2026-12-02 | I-0 Foundations complete; ready for review |
+| 2026-12-02 | Response to REV-028; I-0 revised |
+| 2026-12-02 | Response to REV-029; I-0 revised |
+| 2026-12-02 | I-0 approved and merged (D-116) |
