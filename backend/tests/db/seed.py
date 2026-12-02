@@ -11,6 +11,8 @@ from dataclasses import dataclass
 
 from sqlalchemy import Connection, text
 
+__all__ = ["text"]
+
 NOW = "UTC_TIMESTAMP(6)"
 
 
