@@ -1,0 +1,78 @@
+"""The audit writer (US-34; AC-34.1 base; AC-34.2; database design §5.11, §7.3)."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import Connection
+
+from argos.audit.service import (
+    ANONYMOUS,
+    FREE_TEXT_CHANGED,
+    Actor,
+    AuditError,
+    events_for,
+    write,
+)
+from tests.db import seed
+
+pytestmark = pytest.mark.db
+
+
+def test_records_user_time_entity_action_and_values(conn: Connection) -> None:
+    uid = seed.user(conn)
+    write(
+        conn,
+        actor=Actor("user", uid, "local"),
+        action="update",
+        entity_type="program",
+        entity_id=42,
+        previous={"name": "Computer Science", "target": Decimal("3.50")},
+        new={"name": "Computing", "target": Decimal("3.75")},
+    )
+    [event] = events_for(conn, "program", 42)
+    assert event.actor_user_id == uid
+    assert event.action == "update"
+    assert event.occurred_at is not None
+    assert event.previous_values == {"name": "Computer Science", "target": "3.50"}
+    assert event.new_values == {"name": "Computing", "target": "3.75"}
+
+
+def test_free_text_is_never_copied(conn: Connection) -> None:
+    write(
+        conn,
+        actor=ANONYMOUS,
+        action="update",
+        entity_type="finding",
+        entity_id=7,
+        previous={"body": FREE_TEXT_CHANGED},
+        new={"body": FREE_TEXT_CHANGED},
+    )
+    [event] = events_for(conn, "finding", 7)
+    assert event.new_values == {"body": {"changed": True}}
+
+
+def test_floats_are_refused(conn: Connection) -> None:
+    with pytest.raises(AuditError):
+        write(conn, actor=ANONYMOUS, action="x", entity_type="y", entity_id=1, new={"value": 3.5})
+
+
+def test_unit_event_cannot_carry_a_reason(conn: Connection) -> None:
+    with pytest.raises(AuditError):
+        write(
+            conn,
+            actor=ANONYMOUS,
+            action="reopen",
+            entity_type="unit_assessment",
+            entity_id=1,
+            reporting_unit_id=1,
+            reason="N=4 mean=3.1234",
+        )
+
+
+def test_actor_consistency() -> None:
+    with pytest.raises(AuditError):
+        Actor("user")
+    with pytest.raises(AuditError):
+        Actor("system", 5)

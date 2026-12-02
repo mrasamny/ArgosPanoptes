@@ -266,3 +266,6 @@ $RECYCLE.BIN/
 # Explicitly retain directory placeholders
 # ------------------------------------------------------------
 !.gitkeep
+
+# Argos development stack (added in I-0)
+/deploy/dev/data/
