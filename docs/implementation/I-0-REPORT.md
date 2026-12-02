@@ -100,3 +100,11 @@ None of these changes approved behaviour. They are recorded for review.
 1. **Codex:** review I-0.
 2. **Owner:** approve I-0 and its merge into `main`.
 3. **Development agent:** I-1, the calculation engine (no database dependency; it can start once I-0 is approved).
+
+## 10. CI Result After the Fix
+
+| Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
+|---|---|---|---|---|
+| 46892145869 | `6dc1b5e` | Passed | Passed | Passed |
+
+Every I-0 check passes in CI (definition of done, §10.1, item 2).
