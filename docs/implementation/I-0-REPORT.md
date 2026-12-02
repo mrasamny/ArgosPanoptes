@@ -132,3 +132,5 @@ All three findings were accepted (`docs/reviews/REV-028-RESPONSE.md`).
 - Frontend: 16 component tests passed.
 - End-to-end on Chromium: 5 passed.
 - Lint, type and import checks: clean.
+
+**CI.** Run 46930105720 at `9d8a184`: backend, frontend, and end-to-end on Chromium and Firefox all passed.

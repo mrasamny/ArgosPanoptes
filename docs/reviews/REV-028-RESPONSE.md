@@ -132,7 +132,7 @@ Six cases failed as expected, and the triggers were then restored.
 | End-to-end, Chromium with axe-core | **5 passed** |
 | OpenAPI and generated types | Regenerated; CI's drift check compares them |
 
-CI runs on push; its result will be added to the increment report.
+CI run 46930105720 at `9d8a184`: backend, frontend, and end-to-end on Chromium and Firefox all passed.
 
 ## 5. Owner Decisions Needed
 
