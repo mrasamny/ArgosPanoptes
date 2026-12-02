@@ -6,7 +6,7 @@
 | Branch | `impl/i-0-foundations` (commits `aff5089`, `683f62f`, `7dbd473`, and this report's commit) |
 | Date | 2026-12-02 |
 | Author | Claude Code (development agent) |
-| Status | **Revised after REV-028 and REV-029; ready for follow-up review.** Not merged; merging into `main` needs the owner's approval of this increment (D-113). |
+| Status | **Approved by the owner and merged into `main` (D-116)**, after REV-028 and REV-029. |
 
 ## 1. Work Completed
 

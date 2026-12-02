@@ -156,6 +156,7 @@ Answered by the owner and recorded on 2026-11-27. The numbering continues the D-
 | D-113 | Q-83 | (a) **Accepted:** during Phase 8, the development agent may commit to, and push, its own increment branches without asking each time. It never commits or pushes to `main`, never force-pushes, and never commits real data, credentials or secrets. Merging an increment into `main` still requires the owner's approval of that increment. (b) **Accepted:** CI runs on GitHub Actions, on the existing repository, with code and synthetic data only. | Approved | `CLAUDE.md`; Phase 8 |
 | D-114 | — | **Implementation plan approved; Phase 7 complete.** The owner approved the Phase 7 work: `IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), after reviews REV-025 – REV-027 and decisions D-112 and D-113. The owner approved without a further follow-up review of v0.5 (the REV-027 correction). Committing the Phase 7 work and Phase 8 (Incremental implementation) have not been authorized; D-113 takes effect only once Phase 8 is authorized. | Approved | Phase 7; D-111 – D-113 |
 | D-115 | — | **Phase 7 committed and Phase 8 authorized.** The owner authorized committing the Phase 7 work on `phase/implementation-plan`, merging it into `main` and pushing to `origin`, and beginning Phase 8 (Incremental implementation) with I-0. D-113 takes effect from this decision. | Approved | Phase 7, Phase 8; D-113, D-114 |
+| D-116 | — | **I-0 Foundations approved and merged.** The owner approved increment I-0 after reviews REV-028 and REV-029 (all findings accepted and corrected) and authorized merging `impl/i-0-foundations` into `main` and pushing. I-1 (calculation engine) may begin under D-113. | Approved | Phase 8, I-0; D-113, D-115 |
 
 ---
 
@@ -281,3 +282,4 @@ These proposals define how to apply the owner's decisions. PD-024 – PD-031 res
 | 2026-12-01 | D-113 | Owner answer to Q-83 recorded (branch commit authorization in Phase 8; CI on GitHub Actions) | Owner (decision); Claude Code (recorded) |
 | 2026-12-02 | D-114 | Phase 7 approval recorded (implementation plan v1.0) | Owner (decision); Claude Code (recorded) |
 | 2026-12-02 | D-115 | Phase 7 commit and merge, and Phase 8 authorization, recorded | Owner (decision); Claude Code (recorded) |
+| 2026-12-02 | D-116 | I-0 approval and merge recorded | Owner (decision); Claude Code (recorded) |
