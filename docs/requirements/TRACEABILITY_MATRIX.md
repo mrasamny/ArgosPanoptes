@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.6 (accompanies SRS v1.6) |
+| Version | 1.6 (accompanies SRS v1.6); §5 Requirement to Test added in Phase 8 (I-0, 2026-12-02) |
 | Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4); 2026-11-29 (v1.5, v1.6) |
 | Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.6 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
@@ -391,3 +391,24 @@
 | US-33 | Export results and findings | EXP-001, EXP-002, EXP-008, EXP-009 | AC-33.1 – AC-33.4 (4) |
 | US-34 | Audit trail | AUD-001, AUD-002, AUD-003, AUD-004 | AC-34.1 – AC-34.3 (3) |
 | US-35 | Operate, back up and restore | NFR-ARC-005, NFR-DOC-001, NFR-OPS-001, NFR-OPS-002 | AC-35.1 – AC-35.4 (4) |
+
+## 5. Requirement to Test (Phase 8)
+
+Added in Phase 8 (implementation plan §10.1, item 5). Each increment appends the tests that verify the criteria it accepts or partly accepts (implementation plan §10.2, §10.2b). Paths are relative to `backend/` unless they start with `frontend/`.
+
+### 5.1 I-0 Foundations
+
+| Criterion | Accepted at I-0 | Tests |
+|---|---|---|
+| AC-02.1 | Complete (local) | `tests/api/test_auth.py`: `test_eleven_characters_rejected_twelve_accepted_no_composition_rule`, `test_password_change_enforces_policy` |
+| AC-02.2 | Complete | `tests/api/test_auth.py`: `test_common_or_breached_password_rejected`, `test_password_change_enforces_policy`; `tests/db/test_break_glass.py`: `test_refuses_a_weak_password` |
+| AC-02.3 | Complete | `tests/api/test_auth.py`: `test_failure_responses_do_not_reveal_whether_account_exists`, `test_lockout_after_threshold`, `test_lockout_expires`, `test_throttle_never_stores_attempted_username` |
+| AC-02.8 | Complete for password change; deactivation and method disablement are tested again when their screens arrive (I-2) | `tests/api/test_auth.py`: `test_password_stored_as_argon2id`, `test_sign_in_sets_secure_httponly_cookie`, `test_session_token_not_stored`, `test_idle_timeout`, `test_absolute_timeout`, `test_password_change_invalidates_every_session`, `test_deactivated_user_session_ends`; `frontend/e2e/shell.spec.ts`: "sign in, use the shell, sign out" (cookie attributes in a real browser) |
+| AC-03.1 | Part (decision function, with fixtures); completed at I-5 | `tests/api/test_authorization.py`: `test_instructor_of_one_section_cannot_reach_another`, `test_director_scope_follows_the_responsible_program` |
+| AC-03.4 | Complete for the I-0 operations; every later operation is covered by the same checks | `tests/api/test_authorization.py`: `test_every_operation_declares_a_known_action`, `test_an_undeclared_operation_fails_the_check`, `test_unauthenticated_requests_are_refused_everywhere_but_public`, `test_unknown_action_is_denied` |
+| AC-34.2 | Complete | `tests/db/test_schema.py`: `test_app_account_cannot_update_or_delete_audit`, `test_audit_triggers_refuse_even_with_privileges`, `test_audit_event_about_a_unit_has_no_reason`; `tests/db/test_audit.py` |
+| AC-34.1 | Part: sign-in, failed and throttled sign-in, sign-out, password change, break-glass creation (implementation plan §10.1, item 8) | `tests/api/test_auth.py`: `test_sign_in_attempts_are_audited`; `tests/db/test_break_glass.py`: `test_creates_one_audited_administrator`; `tests/db/test_audit.py` |
+| AC-03.5 | Assigned to I-2; supporting test written early | `tests/api/test_authorization.py`: `test_program_added_to_department_later_is_covered` |
+| AC-04.3 | Assigned to I-2; supporting test written early | `tests/db/test_schema.py`: `test_no_student_concept_in_schema`, `test_column_catalogue_matches_schema` |
+| Database design §15 (schema, triggers, privileges, revision clock) | Complete for I-0; the purge transaction itself is I-10 | `tests/db/test_schema.py` (33 tests: structure, no floating point, trigger presence, immutability, purge guard and its failure path, same-unit links, eligibility below 5, component replacement, instrument identity, finalized cycles, privileges, column catalogue); `tests/db/test_revision_clock.py` |
+| NFR-USA-004 (accessibility, I-0 screens) | Sign-in, home and password screens | `frontend/e2e/shell.spec.ts` (axe-core, WCAG 2.2 AA tags; keyboard-only sign-in) |
