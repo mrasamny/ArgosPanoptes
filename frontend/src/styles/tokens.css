@@ -1,0 +1,57 @@
+/*
+ * Design tokens (ADR-014; UI design §15.1). Contrast against --color-surface (#ffffff),
+ * computed with the WCAG 2 formula:
+ *   text 16.6:1, text-muted 7.6:1, primary 8.4:1, danger 7.8:1, success 6.6:1,
+ *   border-strong 4.6:1 (UI component boundaries need 3:1, SC 1.4.11),
+ *   focus ring 6.8:1 (SC 2.4.7, 2.4.11).
+ * Other pairs: white on header 14.6:1; warning text on its surface 9.0:1; danger on its
+ * surface 6.8:1; text-muted on surface-muted 7.0:1; primary on info surface 7.3:1.
+ * Status always pairs colour with words or icons (SC 1.4.1).
+ */
+:root {
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f5f8;
+  --color-surface-raised: #ffffff;
+  --color-text: #1b1f24;
+  --color-text-muted: #4a5562;
+  --color-text-inverse: #ffffff;
+  --color-primary: #1d4e89;
+  --color-primary-hover: #163d6c;
+  --color-border: #c9d1db;
+  --color-border-strong: #6b7785;
+  --color-focus: #0b57b8;
+  --color-danger: #a4161a;
+  --color-danger-surface: #fdecec;
+  --color-success: #1e6b34;
+  --color-success-surface: #e8f5ec;
+  --color-warning-text: #5c3d00;
+  --color-warning-surface: #fff4d6;
+  --color-info-surface: #e8f0fb;
+  --color-header: #10294a;
+
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --line-height: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  --radius: 6px;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+  /* SC 2.5.8: interactive targets at least 24 × 24 CSS px; buttons use 40. */
+  --target-min: 24px;
+  --control-height: 40px;
+  --header-height: 56px;
+  --help-panel-width: 22rem;
+}
