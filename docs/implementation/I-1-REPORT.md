@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Increment | I-1 Calculation engine (implementation plan v1.0 §3) |
-| Branch | `impl/i-1-calculation-engine` (from `main` at `d11602d`) |
+| Branch | `impl/i-1-calculation-engine` (from `main` at `d11602d`; commit `1e75bb1` and this report's CI record) |
 | Date | 2026-12-03 |
 | Author | Claude Code (development agent) |
 | Methodology | M-1.0 (`docs/methodology/ASSESSMENT_METHODOLOGY.md` v1.0; D-085) |
@@ -76,6 +76,7 @@ All twelve methodology worked examples are fixtures, together with the MR-25 sec
 | Engine tests (`tests/engine`, no database) | **112 passed** in about 11 s (Hypothesis, 200 examples per property) |
 | Full backend suite against MySQL 8.4 (rebuilt from empty) | **266 passed** (154 from I-0, plus 112) |
 | ruff (lint and format), mypy `--strict` on `src`, import-linter (3 contracts) | Clean. The engine-purity contract holds. |
+| CI run 47159091572 at `1e75bb1` | **Passed**: backend, frontend, and end-to-end on Chromium and Firefox |
 
 **Statistics against reference implementations** (`test_statistics.py`):
 
