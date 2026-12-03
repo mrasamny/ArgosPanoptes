@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.6 (accompanies SRS v1.6); §5 Requirement to Test added in Phase 8 (I-0, 2026-12-02) |
+| Version | 1.6 (accompanies SRS v1.6); §5 Requirement to Test added in Phase 8 (I-0, 2026-12-02; I-1, 2026-12-03) |
 | Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4); 2026-11-29 (v1.5, v1.6) |
 | Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.6 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
@@ -412,3 +412,29 @@ Added in Phase 8 (implementation plan §10.1, item 5). Each increment appends th
 | AC-04.3 | Assigned to I-2; supporting test written early | `tests/db/test_schema.py`: `test_no_student_concept_in_schema`, `test_column_catalogue_matches_schema` |
 | Database design §15 (schema, triggers, privileges, revision clock) | Complete for I-0; the purge transaction itself is I-10 | `tests/db/test_schema.py` (33 tests: structure, no floating point, trigger presence, immutability, purge guard and its failure path, same-unit links, eligibility below 5, component replacement, instrument identity, finalized cycles, privileges, column catalogue); `tests/db/test_triggers.py` (each of the 50 triggers: every protected column refused, every allowed exception exercised, purge-guarded deletes; REV-028 I0-003; version primary keys protected and a key change on an unreferenced row refused, REV-029 I0-004); `tests/db/test_revision_clock.py` |
 | NFR-USA-004 (accessibility, I-0 screens) | Sign-in, home and password screens | `frontend/e2e/shell.spec.ts` (axe-core, WCAG 2.2 AA tags; keyboard-only sign-in) |
+
+### 5.2 I-1 Calculation Engine
+
+Paths are under `tests/engine/`. Expected values are hand-derived fractions recorded in the tests.
+
+| Criterion | Accepted at I-1 | Tests |
+|---|---|---|
+| AC-17.1 | Complete | `test_normalization.py`: `test_ac_17_1_point_score_and_nonzero_minimum_rubric`, `test_example_1_normalization` |
+| AC-17.2 | Complete | `test_normalization.py`: `test_ac_17_2_extra_credit_is_capped_and_a_penalty_floored_both_counted`; `test_properties.py`: `test_capped_and_floored_observations_are_counted` |
+| AC-17.3 | Complete | `test_normalization.py`: `test_ac_17_3_a_component_without_a_positive_maximum_is_rejected` |
+| AC-17.4 | Engine part (N, T, attainment, distribution); classification and exclusion tally proposed for I-5 with the adapters (I-1 report §5, item 1) | `test_examples.py`: `test_ac_17_4_and_ac_26_1_statistics_and_targets`, `test_example_9_empty_component_and_small_section` |
+| AC-21.1 | Complete | `test_normalization.py`: `test_ac_21_1_no_observations_is_not_calculable_never_zero`; `test_properties.py`: property 8 |
+| AC-21.4 | Complete | `test_normalization.py`: `test_ac_21_4_exact_attainment_of_four_meets_a_four_threshold`, `test_floats_are_refused` |
+| AC-22.1 | Complete at engine level | `test_examples.py`: `test_example_5_ac_22_1_a_dataset_on_two_paths_counts_once`; `test_properties.py`: property 3 |
+| AC-24.1, AC-24.3 | Part: computed by the engine; display at I-7 | `test_examples.py`: `test_ac_24_1_items_mode_official_diagnostic_flag_and_coverage`, `test_ac_24_3_the_diagnostic_is_separate_and_labelled` |
+| AC-24.2 | Complete | `test_examples.py`: `test_ac_24_2_low_n_clos_are_marked_and_kept_unassessed_ones_excluded`, `test_ac_24_2_low_n_means_strictly_below_the_threshold` |
+| AC-24.4 | Part: thresholds as inputs, values recorded; audit at I-2, snapshot at I-8 | `test_examples.py`: `test_ac_24_4_thresholds_change_only_the_flag_and_marker_and_are_recorded`; `test_result.py`: `test_mr_40_a_result_records_the_values_it_used` |
+| AC-25.2 | Complete | `test_examples.py`: `test_ac_25_2_instrument_and_course_warnings`, `test_example_8_total_mode` |
+| AC-25.5 | Part: threshold as input; audit at I-2 | `test_examples.py`: `test_ac_25_5_instrument_threshold_95_does_not_flag_and_never_changes_attainment` |
+| AC-25.6 | Complete | `test_examples.py`: `test_ac_25_6_dichotomous_share` |
+| AC-26.1 | Complete | `test_examples.py`: `test_ac_17_4_and_ac_26_1_statistics_and_targets`, `test_example_12_pooled_distribution_reproduces_attainment`; `test_statistics.py` (reference implementations) |
+| AC-26.2 | Complete | `test_properties.py`: property 1 (every level uses `outcome_result`/`pool`) |
+| AC-26.3 – AC-26.5 | Part: observations only, no inferential statistics, means independent of bins; wording at I-7 | `test_result.py`: `test_ac_26_3_counts_are_observations_never_students`, `test_ac_26_5_no_inferential_statistics`; `test_examples.py`: `test_example_12_pooled_distribution_reproduces_attainment` (histogram) |
+| AC-26.6 | Complete | `test_normalization.py`: `test_ac_26_6_half_up_rounding_of_the_exact_value`, `test_ac_26_6_binary_rounding_would_differ` |
+| NFR-TST-001 (ten properties, engine level) | Engine level; completed at I-5, I-7, I-8 | `test_properties.py`: `test_1_…` to `test_10_…` |
+| Methodology §5 Examples 1 – 12; MR-25; MR-26; MR-44 | Complete at engine level | `test_normalization.py`: `test_example_1_normalization`; `test_examples.py`: `test_example_2_…` to `test_example_12_…`, `test_mr_25_…`, category tests; `test_result.py`: `test_mr_26_…`, `test_mr_44_…` |
