@@ -430,6 +430,7 @@ Paths are under `tests/engine/`. Expected values are hand-derived fractions reco
 | AC-24.2 | Complete | `test_examples.py`: `test_ac_24_2_low_n_clos_are_marked_and_kept_unassessed_ones_excluded`, `test_ac_24_2_low_n_means_strictly_below_the_threshold` |
 | AC-24.4 | Part: thresholds as inputs, values recorded; audit at I-2, snapshot at I-8 | `test_examples.py`: `test_ac_24_4_thresholds_change_only_the_flag_and_marker_and_are_recorded`; `test_result.py`: `test_mr_40_a_result_records_the_values_it_used` |
 | AC-25.2 | Complete | `test_examples.py`: `test_ac_25_2_instrument_and_course_warnings`, `test_example_8_total_mode` |
+| AC-25.1 | Part (contributing CLOs exclude CLOs with no valid observations, REV-030 I1-001); full analysis display at I-7 | `test_result.py`: `test_mr_41_an_unassessed_clo_is_not_listed_as_contributing` |
 | AC-25.5 | Part: threshold as input; audit at I-2 | `test_examples.py`: `test_ac_25_5_instrument_threshold_95_does_not_flag_and_never_changes_attainment` |
 | AC-25.6 | Complete | `test_examples.py`: `test_ac_25_6_dichotomous_share` |
 | AC-26.1 | Complete | `test_examples.py`: `test_ac_17_4_and_ac_26_1_statistics_and_targets`, `test_example_12_pooled_distribution_reproduces_attainment`; `test_statistics.py` (reference implementations) |

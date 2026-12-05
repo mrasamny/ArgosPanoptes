@@ -59,6 +59,24 @@ def test_mr_26_expected_designations() -> None:
     assert met.status is Status.CALCULATED
 
 
+def test_mr_41_an_unassessed_clo_is_not_listed_as_contributing() -> None:
+    """REV-030 I1-001: a mapped CLO whose shared evidence has N = 0 stays in coverage
+    and the diagnostic but is not a contributing CLO (MR-41, AC-25.1)."""
+    assessed = [nt("a", 10, 40, src("Exam", "Q1"))]
+    empty = [Dataset.of("e", 10, {}, source=src("Lab", "L1"))]
+    result = outcome_result(assessed + empty, mapped_clos={"1": assessed, "2": empty})
+    assert result.coverage == Coverage(assessed=1, mapped=2)
+    assert result.diagnostic is not None
+    assert [(c.clo, c.assessed) for c in result.diagnostic.clos] == [("1", True), ("2", False)]
+    assert result.contribution is not None
+    assert result.contribution.clos == ("1",)
+    # A CLO with one empty and one valid shared dataset still contributes.
+    mixed = assessed + empty
+    both = outcome_result(mixed, mapped_clos={"1": assessed, "2": mixed})
+    assert both.contribution is not None
+    assert both.contribution.clos == ("1", "2")
+
+
 def test_targets_are_independent_measures() -> None:
     # Mean 3.50 meets the mean target, but only 50% are at or above 3.00.
     d = Dataset.of("split", 5, {2: 10, 5: 10})

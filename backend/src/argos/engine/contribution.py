@@ -51,7 +51,8 @@ class Contribution:
     instruments: tuple[InstrumentShare, ...]
     courses: tuple[CourseShare, ...]
     clos: tuple[str, ...]
-    """Contributing CLOs, listed without percentages (MR-42)."""
+    """Contributing CLOs: those sharing at least one valid observation with the outcome,
+    listed without percentages (MR-41, MR-42)."""
     dichotomous_n: int
     dichotomous_share: Fraction | None
     """Observations from datasets whose valid observations are all 0.00 or 5.00 (D-082)."""
@@ -114,8 +115,10 @@ def contribution(
         courses.append(
             CourseShare(key, n, share, _flag(share, configuration.course_share_threshold))
         )
-    keys = set(pool.keys)
-    clos = tuple(sorted(clo for clo, p in (clo_pools or {}).items() if keys & set(p.keys)))
+    # A CLO contributes only through a shared dataset with valid observations, so a
+    # mapped CLO whose evidence is all N = 0 is listed in coverage, not here (REV-030).
+    valid = {d.key for d in pool.datasets if d.n > 0}
+    clos = tuple(sorted(clo for clo, p in (clo_pools or {}).items() if valid & set(p.keys)))
     dichotomous_n = sum(d.n for d in pool.datasets if d.dichotomous)
     return Contribution(
         datasets=tuple(

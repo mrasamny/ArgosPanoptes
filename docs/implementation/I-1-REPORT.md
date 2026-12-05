@@ -7,7 +7,7 @@
 | Date | 2026-12-03 |
 | Author | Claude Code (development agent) |
 | Methodology | M-1.0 (`docs/methodology/ASSESSMENT_METHODOLOGY.md` v1.0; D-085) |
-| Status | **Complete; ready for Codex review.** |
+| Status | **Revised after REV-030; ready for Codex follow-up review.** |
 
 ## 1. Work Completed
 
@@ -149,6 +149,16 @@ None of these changes approved behaviour. They are recorded for review.
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** review I-1.
+1. **Codex:** follow-up review of I1-001 (§10).
 2. **Owner:** approve I-1 and its merge into `main` (the AC-17.4 split is confirmed, D-117).
 3. **Development agent:** I-2 (administration and structure, including settings and the audit of threshold changes) once I-1 is approved.
+
+## 10. Revision After REV-030
+
+| Finding | Correction |
+|---|---|
+| I1-001 (Medium) Unassessed CLO listed as contributing | `contribution()` lists a CLO only when it shares a dataset with at least one valid observation with the outcome. A mapped CLO with only N = 0 evidence stays in coverage and the diagnostic as not assessed (`docs/reviews/REV-030-RESPONSE.md`) |
+
+**Tests.** `test_result.py::test_mr_41_an_unassessed_clo_is_not_listed_as_contributing` fails on the code reviewed and passes after the correction. Engine tests: **113 passed**. Full backend suite against MySQL 8.4: **267 passed**. `make lint-backend` clean.
+
+**Not changed.** The review's §6 note on snapshot provenance (MR-40 evidence and mapping versions) belongs to I-8, which builds snapshots; the engine records configuration and dataset keys only.
