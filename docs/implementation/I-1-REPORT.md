@@ -7,7 +7,7 @@
 | Date | 2026-12-03 |
 | Author | Claude Code (development agent) |
 | Methodology | M-1.0 (`docs/methodology/ASSESSMENT_METHODOLOGY.md` v1.0; D-085) |
-| Status | **Revised after REV-030; ready for Codex follow-up review.** |
+| Status | **Approved by the owner and merged into `main` (D-118)**, after REV-030 and the AC-17.4 split (D-117). |
 
 ## 1. Work Completed
 

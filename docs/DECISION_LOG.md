@@ -158,6 +158,7 @@ Answered by the owner and recorded on 2026-11-27. The numbering continues the D-
 | D-115 | — | **Phase 7 committed and Phase 8 authorized.** The owner authorized committing the Phase 7 work on `phase/implementation-plan`, merging it into `main` and pushing to `origin`, and beginning Phase 8 (Incremental implementation) with I-0. D-113 takes effect from this decision. | Approved | Phase 7, Phase 8; D-113, D-114 |
 | D-116 | — | **I-0 Foundations approved and merged.** The owner approved increment I-0 after reviews REV-028 and REV-029 (all findings accepted and corrected) and authorized merging `impl/i-0-foundations` into `main` and pushing. I-1 (calculation engine) may begin under D-113. | Approved | Phase 8, I-0; D-113, D-115 |
 | D-117 | — | **AC-17.4 split across I-1 and I-5.** The owner confirmed the proposal in the I-1 report (§5, item 1). AC-17.4's calculation part (N 28, T 101, attainment 101/28, the 0–5 distribution) is accepted with I-1's engine. Its R-02 classification and exclusion-tally part is tested and accepted at I-5 with the browser import adapters, which architecture §8.1 makes the only place that logic exists. No approved design changes. Implementation plan §10.2 and §10.2b gain the I-5 row at the next plan revision; I-5 cannot be approved until that part passes. | Approved | AC-17.4; IMP-010, EVD-004, CAL-004; architecture §8.1; plan §10.2, §10.2b; I-1, I-5 |
+| D-118 | — | **I-1 Calculation engine approved and merged.** The owner approved increment I-1 after review REV-030 (finding I1-001 accepted and corrected) and the AC-17.4 split (D-117), without a further follow-up review of the I1-001 correction, and authorized merging `impl/i-1-calculation-engine` into `main` and pushing. I-2 (administration and structure) may begin under D-113 when the owner asks. | Approved | Phase 8, I-1; D-113, D-117 |
 
 ---
 
@@ -285,3 +286,4 @@ These proposals define how to apply the owner's decisions. PD-024 – PD-031 res
 | 2026-12-02 | D-115 | Phase 7 commit and merge, and Phase 8 authorization, recorded | Owner (decision); Claude Code (recorded) |
 | 2026-12-02 | D-116 | I-0 approval and merge recorded | Owner (decision); Claude Code (recorded) |
 | 2026-12-05 | D-117 | Owner confirmation of the AC-17.4 split recorded (I-1 engine part; I-5 classification and exclusion tally) | Owner (decision); Claude Code (recorded) |
+| 2026-12-05 | D-118 | I-1 approval and merge recorded | Owner (decision); Claude Code (recorded) |
