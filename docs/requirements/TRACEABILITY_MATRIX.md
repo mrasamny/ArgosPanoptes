@@ -422,7 +422,7 @@ Paths are under `tests/engine/`. Expected values are hand-derived fractions reco
 | AC-17.1 | Complete | `test_normalization.py`: `test_ac_17_1_point_score_and_nonzero_minimum_rubric`, `test_example_1_normalization` |
 | AC-17.2 | Complete | `test_normalization.py`: `test_ac_17_2_extra_credit_is_capped_and_a_penalty_floored_both_counted`; `test_properties.py`: `test_capped_and_floored_observations_are_counted` |
 | AC-17.3 | Complete | `test_normalization.py`: `test_ac_17_3_a_component_without_a_positive_maximum_is_rejected` |
-| AC-17.4 | Engine part (N, T, attainment, distribution); classification and exclusion tally proposed for I-5 with the adapters (I-1 report §5, item 1) | `test_examples.py`: `test_ac_17_4_and_ac_26_1_statistics_and_targets`, `test_example_9_empty_component_and_small_section` |
+| AC-17.4 | Engine part (N, T, attainment, distribution); classification and exclusion tally tested and accepted at I-5 with the adapters (D-117) | `test_examples.py`: `test_ac_17_4_and_ac_26_1_statistics_and_targets`, `test_example_9_empty_component_and_small_section` |
 | AC-21.1 | Complete | `test_normalization.py`: `test_ac_21_1_no_observations_is_not_calculable_never_zero`; `test_properties.py`: property 8 |
 | AC-21.4 | Complete | `test_normalization.py`: `test_ac_21_4_exact_attainment_of_four_meets_a_four_threshold`, `test_floats_are_refused` |
 | AC-22.1 | Complete at engine level | `test_examples.py`: `test_example_5_ac_22_1_a_dataset_on_two_paths_counts_once`; `test_properties.py`: property 3 |

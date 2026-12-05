@@ -55,7 +55,7 @@ No migration, API, frontend or dependency changes. Hypothesis was already a deve
 | Criterion | Status at I-1 |
 |---|---|
 | AC-17.1, AC-17.2, AC-17.3 | Complete |
-| AC-17.4 | **Engine part complete**: from the R-02 example's valid scores, N 28, T 101, attainment 101/28 (3.61) and the distribution 5.00 × 8, 4.00 × 10, 3.00 × 7, 0.00 × 3. The classification and the exclusion tally run in the browser import adapters (architecture §8.1), so they cannot be tested here. See §5, item 1, and §8. |
+| AC-17.4 | **Engine part complete** (split confirmed, D-117): from the R-02 example's valid scores, N 28, T 101, attainment 101/28 (3.61) and the distribution 5.00 × 8, 4.00 × 10, 3.00 × 7, 0.00 × 3. The classification and the exclusion tally run in the browser import adapters (architecture §8.1), so they cannot be tested here. See §5, item 1, and §8. |
 | AC-21.1, AC-21.4 | Complete |
 | AC-22.1 | Complete at engine level (3.50, not 3.67) |
 | AC-24.2 | Complete |
@@ -120,7 +120,7 @@ Nine were caught at once. "Low-N inclusive" was not caught, so I added a test wh
 
 None of these changes approved behaviour. They are recorded for review.
 
-1. **AC-17.4's classification is not engine code.** Architecture §8.1 assigns R-02 classification and the exclusion tally to the browser import adapters only ("no logic duplication"), and the anonymous payload carries the exclusion counts. A Python classifier in the engine would duplicate that logic, against the approved architecture, so none was written. I-1 verifies everything the engine does with the R-02 example. **The classification and tally part of AC-17.4 should be tested with the adapter library in I-5.** This moves part of a criterion between increments, so it needs the owner's confirmation (§8).
+1. **AC-17.4's classification is not engine code.** Architecture §8.1 assigns R-02 classification and the exclusion tally to the browser import adapters only ("no logic duplication"), and the anonymous payload carries the exclusion counts. A Python classifier in the engine would duplicate that logic, against the approved architecture, so none was written. I-1 verifies everything the engine does with the R-02 example. **The classification and tally part of AC-17.4 should be tested with the adapter library in I-5.** This moves part of a criterion between increments. **The owner confirmed the split on 2026-12-05 (D-117).**
 2. **A negative minimum is rejected as non-assessable.** M-1.0 defines min–max only for a minimum above 0 (MR-02), and the database default is 0. A minimum below 0 is therefore undefined, and the engine refuses it rather than inventing a rule.
 3. **The SD's square root uses `decimal` at 34 significant digits**, as architecture §10.1 states. MR-05 allows floating point for the SD; this is more precise and agrees with it at display.
 4. **Comparisons use exact values, not displayed ones.** The diagnostic difference, warnings and targets are compared exactly (MR-30). For example, a difference of 0.497 displays as 0.50 but is not flagged against a 0.50 threshold.
@@ -144,11 +144,11 @@ None of these changes approved behaviour. They are recorded for review.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
-- **Confirm the AC-17.4 split (§5, item 1):** the engine part accepted at I-1; the R-02 classification and exclusion tally accepted at I-5 with the adapter library. If confirmed, plan §10.2 and §10.2b gain one row at the next plan revision.
+- **AC-17.4 split confirmed 2026-12-05 (D-117):** the engine part accepted at I-1; the R-02 classification and exclusion tally accepted at I-5 with the adapter library. Plan §10.2 and §10.2b gain one row at the next plan revision.
 - No new Q- or PD- items.
 
 ## 9. Recommended Next Steps
 
 1. **Codex:** review I-1.
-2. **Owner:** confirm the AC-17.4 split, then approve I-1 and its merge into `main`.
+2. **Owner:** approve I-1 and its merge into `main` (the AC-17.4 split is confirmed, D-117).
 3. **Development agent:** I-2 (administration and structure, including settings and the audit of threshold changes) once I-1 is approved.
