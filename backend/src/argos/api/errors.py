@@ -9,6 +9,8 @@ from typing import Any
 from flask import Flask, Response, g, json
 from werkzeug.exceptions import HTTPException
 
+from argos.errors import ServiceError
+
 
 def problem(status: int, detail: str | None = None, **extra: Any) -> Response:
     body: dict[str, Any] = {
@@ -37,6 +39,10 @@ def register(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def _api_error(err: ApiError) -> Response:
         return problem(err.status, err.detail, **err.extra)
+
+    @app.errorhandler(ServiceError)
+    def _service_error(err: ServiceError) -> Response:
+        return problem(err.status, err.detail)
 
     @app.errorhandler(HTTPException)
     def _http_error(err: HTTPException) -> Response:

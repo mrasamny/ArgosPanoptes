@@ -58,6 +58,8 @@ def authorize(principal: Principal | None, action: str, resource: Any = None) ->
         "session.sign_out",
     }:
         return Decision(False, "password change required")
+    if principal.mfa_pending and action not in {"session.read", "session.sign_out", "session.totp"}:
+        return Decision(False, "TOTP required")
     try:
         allowed = bool(fn(principal, resource))
     except Exception:  # a failing rule never grants access
@@ -83,6 +85,12 @@ def _api_describe(principal: Principal, _resource: Any) -> bool:
     return True
 
 
+@rule("session.totp")
+def _session_totp(principal: Principal, _resource: Any) -> bool:
+    """Enrol or verify one's own TOTP: local sessions of Administrators (AC-02.4)."""
+    return principal.auth_method == "local" and principal.has_role("administrator")
+
+
 @rule("session.change_password")
 def _session_change_password(principal: Principal, _resource: Any) -> bool:
     return principal.auth_method == "local"
@@ -104,3 +112,52 @@ def _section_evidence_view(principal: Principal, resource: Any) -> bool:
         return True
     program = resource.responsible_program
     return program is not None and covers(principal, program, "director", "manage")
+
+
+# --- Administration (architecture §7; US-01, US-04, US-05, US-09, US-34) --------------------
+# Administrator rights need an MFA-satisfied session (`Principal.is_administrator`).
+
+
+def _reader(principal: Principal) -> bool:
+    """Directors (manage or read) and stakeholders read reference data: the "r" cells."""
+    return principal.is_administrator or any(
+        g.role in ("director", "stakeholder") for g in principal.grants
+    )
+
+
+def _administrator(principal: Principal, _resource: Any) -> bool:
+    return principal.is_administrator
+
+
+for _action in (
+    "user.read",
+    "user.manage",
+    "org.manage",
+    "term.manage",
+    "framework.manage",
+    "setting.manage",
+    "audit.read",
+):
+    rule(_action)(_administrator)
+
+
+@rule("org.read")
+def _org_read(principal: Principal, _resource: Any) -> bool:
+    return _reader(principal)
+
+
+@rule("framework.read")
+def _framework_read(principal: Principal, _resource: Any) -> bool:
+    return _reader(principal)
+
+
+@rule("setting.read")
+def _setting_read(principal: Principal, _resource: Any) -> bool:
+    return _reader(principal)
+
+
+@rule("term.read")
+def _term_read(principal: Principal, _resource: Any) -> bool:
+    """Terms, sessions and periods are read by every signed-in user, instructors included
+    (architecture §7: r in every column)."""
+    return True

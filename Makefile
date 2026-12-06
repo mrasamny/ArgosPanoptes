@@ -11,6 +11,8 @@ dev-env:  ## Generate deploy/dev/.env with random development passwords (never c
 	  { for v in MYSQL_ROOT_PASSWORD ARGOS_DB_APP_PASSWORD ARGOS_DB_MIGRATE_PASSWORD ARGOS_DB_BACKUP_PASSWORD ARGOS_SECRET_KEY ARGOS_THROTTLE_KEY; do \
 	      echo "$$v=$$(openssl rand -hex 24)"; done; echo "ARGOS_DB_PORT=3307"; } > $(DEV_DIR)/.env; \
 	  chmod 600 $(DEV_DIR)/.env; echo "wrote $(DEV_DIR)/.env"; fi
+	@# Field-encryption key (I-2): added to an existing .env when missing.
+	@grep -q '^ARGOS_FIELD_KEYS=' $(DEV_DIR)/.env || { echo "ARGOS_FIELD_KEYS=dev1:$$(openssl rand -hex 32)" >> $(DEV_DIR)/.env; echo "added ARGOS_FIELD_KEYS"; }
 
 db-up:
 	$(COMPOSE) up -d --wait mysql

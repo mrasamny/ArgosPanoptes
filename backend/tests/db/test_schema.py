@@ -100,7 +100,8 @@ def test_reference_data(conn: Connection) -> None:
         conn.execute(
             text(
                 "SELECT setting_key, CAST(value AS CHAR) FROM setting_value"
-                " WHERE scope_type = 'institution'"
+                # The seeded rows: later tests append versions effective from a term.
+                " WHERE scope_type = 'institution' AND effective_from_term_id IS NULL"
             )
         )
         .tuples()

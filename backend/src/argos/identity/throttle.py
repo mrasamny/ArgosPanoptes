@@ -24,8 +24,12 @@ class ThrottlePolicy:
     lockout: timedelta
 
 
-def _key(policy: ThrottlePolicy, kind: str, value: str) -> bytes:
+def key(policy: ThrottlePolicy, kind: str, value: str) -> bytes:
+    """An HMAC key for one throttled subject: a username, an address, a user's TOTP."""
     return hmac.new(policy.key, f"{kind}:{value}".encode(), hashlib.sha256).digest()
+
+
+_key = key
 
 
 def keys_for(policy: ThrottlePolicy, username: str, address: str) -> list[bytes]:

@@ -14,6 +14,7 @@ from functools import wraps
 from typing import Any, TypeVar
 
 from flask import Flask, Response, current_app, g, request
+from werkzeug.wrappers import Response as BaseResponse
 
 from argos.access.model import Principal
 from argos.access.policy import authorize, known_actions
@@ -50,6 +51,7 @@ def requires(action: str, load: Callable[..., Any] | None = None) -> Callable[[F
             return fn(*args, **kwargs)
 
         wrapper._argos_action = action  # type: ignore[attr-defined]
+        wrapper._argos_load = load  # type: ignore[attr-defined]
         return wrapper  # type: ignore[return-value]
 
     return decorate
@@ -116,6 +118,15 @@ def install(app: Flask) -> None:
                 if g.session is None:
                     raise ApiError(401, "Sign in to continue.")
                 raise ApiError(403, "The request is missing a valid CSRF token. Reload the page.")
+        # Decide before the request body or query is parsed, so a refused caller learns
+        # nothing from validation errors (AC-03.4). Operations whose decision needs the
+        # resource's position decide in `requires` once it is resolved.
+        action = getattr(view, "_argos_action", None)
+        if action is not None and getattr(view, "_argos_load", None) is None:
+            if g.principal is None:
+                raise ApiError(401, "Sign in to continue.")
+            if not authorize(g.principal, action):
+                raise ApiError(403, "You do not have permission for this action.")
 
     @app.after_request
     def _headers(response: Response) -> Response:
@@ -141,7 +152,7 @@ def install(app: Flask) -> None:
         return response
 
 
-def set_session_cookie(response: Response, token: str, expires: Any) -> None:
+def set_session_cookie(response: BaseResponse, token: str, expires: Any) -> None:
     settings = current_app.config["ARGOS_SETTINGS"]
     response.set_cookie(
         settings.session_cookie_name,
@@ -154,7 +165,7 @@ def set_session_cookie(response: Response, token: str, expires: Any) -> None:
     )
 
 
-def clear_session_cookie(response: Response) -> None:
+def clear_session_cookie(response: BaseResponse) -> None:
     settings = current_app.config["ARGOS_SETTINGS"]
     response.delete_cookie(
         settings.session_cookie_name,

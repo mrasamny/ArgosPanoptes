@@ -10,7 +10,10 @@ import { SessionTimeout } from "./SessionTimeout";
 
 /** Header areas (UI design §4.1), shown only when the session's navigation includes them
  * and the area exists. Areas are added as their increments deliver them. */
-const AREAS: { key: string; label: string; to: string }[] = [{ key: "home", label: "Home", to: "/" }];
+const AREAS: { key: string; label: string; to: string; end?: boolean }[] = [
+  { key: "home", label: "Home", to: "/", end: true },
+  { key: "admin", label: "Admin", to: "/admin" },
+];
 
 export interface Crumb {
   label: string;
@@ -102,7 +105,7 @@ export function Layout({ session, banner }: { session: Session; banner?: ReactNo
           <ul>
             {areas.map((a) => (
               <li key={a.key}>
-                <NavLink to={a.to} end className={styles.navLink}>
+                <NavLink to={a.to} end={a.end} className={styles.navLink}>
                   {a.label}
                 </NavLink>
               </li>

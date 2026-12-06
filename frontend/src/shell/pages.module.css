@@ -31,3 +31,19 @@
   border-radius: var(--radius);
   color: var(--color-text-muted);
 }
+
+.oidc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  background: var(--color-primary);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.oidc:hover { background: var(--color-primary-hover); }
+.oidc:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }

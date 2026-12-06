@@ -5,8 +5,8 @@
 | Last updated | 2026-12-05 |
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
-| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). |
-| Next checkpoint | I-2 (administration and structure) complete → Codex review → owner approval of I-2 and its merge into `main` |
+| Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). I-2 approved and merged into `main` (D-119). |
+| Next checkpoint | I-3 (curriculum) complete → Codex review → owner approval of I-3 and its merge into `main` |
 
 ## Phase Overview
 
@@ -21,10 +21,27 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
 | P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
 | P7 | Implementation planning | **Complete.** Implementation plan v1.0 approved (D-114), after REV-025 – REV-027. Merged into `main` (D-115). |
-| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). Next: I-2 (administration and structure). |
+| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). I-2 (administration and structure) **approved and merged** (D-119). Next: I-3 (curriculum). |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-05 — I-2 approved and merged (D-119)
+
+- The owner approved I-2 after REV-031, without a further follow-up review. `impl/i-2-administration` merged into `main` and pushed.
+
+### 2026-12-05 — REV-031 I-2 review addressed (`docs/reviews/REV-031-RESPONSE.md`)
+
+- **I2-001 (High), accepted:** the operation that added an outcome to an existing framework version is removed. A changed outcome set is always a new version (DA-05).
+- **I2-002 (Medium), accepted:** the Terms screen can edit a term. The sequence can change only while the term is planned, with the version check and conflict guidance (AC-05.4).
+- **Tests:** backend 339; frontend 28; end-to-end 6 on Chromium. No owner decision needed.
+
+### 2026-12-05 — I-2 Administration and structure (`docs/implementation/I-2-REPORT.md`)
+
+- **Backend:** user management with role assignments; Administrator TOTP (encrypted secrets, replay refusal, throttling); OIDC sign-in with PKCE, linking and the Administrator MFA claim check; per-user and global sign-in controls; colleges, departments and programs; terms, sessions and periods; frameworks; institution-wide settings as term-effective versions; audit search. No migration.
+- **Frontend:** the Admin area (users, user detail, terms, organization, frameworks, settings, audit log), the TOTP step and single sign-on on the sign-in page.
+- **Tests:** backend 337 (71 new, including OIDC against a test provider and the I-2 permission matrix); frontend 25; end-to-end 6 on Chromium with axe on every I-2 screen.
+- **Clarifications for review** (report §5): `audit` made a shared lower layer; the permission decision moved before request parsing; global sign-in switch and OIDC in the environment; an Administrator TOTP reset; lock-out guards.
 
 ### 2026-12-05 — I-1 approved and merged (D-118)
 
@@ -648,7 +665,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Development agent:** begin I-2 (administration and structure) on `impl/i-2-…`, when the owner asks.
+1. **Development agent:** begin I-3 (curriculum) on `impl/i-3-…`, when the owner asks.
 2. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 3. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
@@ -735,3 +752,6 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-05 | AC-17.4 split confirmed (D-117) |
 | 2026-12-05 | Response to REV-030; I-1 revised |
 | 2026-12-05 | I-1 approved and merged (D-118) |
+| 2026-12-05 | I-2 Administration and structure complete; ready for review |
+| 2026-12-05 | REV-031 addressed (I2-001, I2-002 accepted); I-2 ready for follow-up review |
+| 2026-12-05 | I-2 approved and merged (D-119) |

@@ -1,13 +1,25 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Navigate, Route, Routes, useLocation, useNavigate, useHref } from "react-router";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useHref } from "react-router";
 import { RouterProvider } from "react-aria-components";
+import { lazy, Suspense } from "react";
 import { HomePage } from "./shell/HomePage";
 import { Layout } from "./shell/Layout";
 import { NotFoundPage } from "./shell/NotFoundPage";
 import { PasswordChangePage } from "./shell/PasswordChangePage";
 import { useSession } from "./shell/session";
 import { SignInPage } from "./shell/SignInPage";
+import { TotpPage } from "./shell/TotpPage";
 import { Alert } from "./ui";
+
+// The Admin area is loaded on first use (route-level code splitting, UI design §16).
+const AdminHome = lazy(() => import("./admin/AdminHome").then((m) => ({ default: m.AdminHome })));
+const AuditPage = lazy(() => import("./admin/AuditPage").then((m) => ({ default: m.AuditPage })));
+const FrameworksPage = lazy(() => import("./admin/FrameworksPage").then((m) => ({ default: m.FrameworksPage })));
+const OrganizationPage = lazy(() => import("./admin/OrganizationPage").then((m) => ({ default: m.OrganizationPage })));
+const SettingsPage = lazy(() => import("./admin/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const TermsPage = lazy(() => import("./admin/TermsPage").then((m) => ({ default: m.TermsPage })));
+const UserDetailPage = lazy(() => import("./admin/UserDetailPage").then((m) => ({ default: m.UserDetailPage })));
+const UsersPage = lazy(() => import("./admin/UsersPage").then((m) => ({ default: m.UsersPage })));
 
 export function makeQueryClient() {
   return new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
@@ -22,7 +34,23 @@ function Protected() {
   if (session.must_change_password && location.pathname !== "/account/password") {
     return <Navigate to="/account/password" replace />;
   }
+  // AC-02.4: a local Administrator proves TOTP before anything else.
+  if (!session.must_change_password && session.totp_required && location.pathname !== "/account/totp") {
+    return <Navigate to="/account/totp" replace />;
+  }
   return <Layout session={session} />;
+}
+
+/** The Admin area: only for sessions whose navigation includes it (an Administrator who
+ * satisfied MFA). The server refuses every call otherwise; this avoids an empty page. */
+function AdminOnly() {
+  const { data: session } = useSession();
+  if (!session?.navigation.includes("admin")) return <NotFoundPage />;
+  return (
+    <Suspense fallback={<p role="status">Loading…</p>}>
+      <Outlet />
+    </Suspense>
+  );
 }
 
 export function AppRoutes() {
@@ -34,6 +62,17 @@ export function AppRoutes() {
         <Route element={<Protected />}>
           <Route index element={<HomePage />} />
           <Route path="/account/password" element={<PasswordChangePage />} />
+          <Route path="/account/totp" element={<TotpPage />} />
+          <Route path="/admin" element={<AdminOnly />}>
+            <Route index element={<AdminHome />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/:id" element={<UserDetailPage />} />
+            <Route path="terms" element={<TermsPage />} />
+            <Route path="organization" element={<OrganizationPage />} />
+            <Route path="frameworks" element={<FrameworksPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="audit" element={<AuditPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

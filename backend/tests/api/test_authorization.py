@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from flask import Flask
 from flask.testing import FlaskClient
@@ -50,7 +52,8 @@ def test_unauthenticated_requests_are_refused_everywhere_but_public(
             continue
         view = app.view_functions[rule.endpoint]
         for method in sorted((rule.methods or set()) - {"HEAD", "OPTIONS"}):
-            r = client.open(rule.rule, method=method, base_url=HTTPS, json={})
+            path = re.sub(r"<(?:int:|string:)?\w+>", "1", rule.rule)
+            r = client.open(path, method=method, base_url=HTTPS, json={})
             if getattr(view, "_argos_public", False):
                 assert r.status_code != 403, rule.rule
             else:

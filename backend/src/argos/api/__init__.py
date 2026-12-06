@@ -6,13 +6,13 @@ from flask import Flask
 from flask_smorest import Api
 from sqlalchemy import Engine
 
-from argos.api import auth, errors, health, meta, security
+from argos.api import auth, errors, health, meta, org, reference, security, terms, users
 from argos.api import logging as api_logging
 from argos.config import Settings, load_settings
 from argos.db import make_engine
 from argos.ops import startup
 
-BLUEPRINTS = (health.blp, auth.blp, meta.blp)
+BLUEPRINTS = (health.blp, auth.blp, meta.blp, users.blp, org.blp, terms.blp, reference.blp)
 
 API_DESCRIPTION = (
     "Argos Program Assessment API. JSON over HTTPS, same-origin. Errors are RFC 9457 problem"

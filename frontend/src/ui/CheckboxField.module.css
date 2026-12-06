@@ -1,0 +1,23 @@
+.field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.box {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-primary);
+}
+
+.box:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+.label { font-weight: 600; }
+
+.description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

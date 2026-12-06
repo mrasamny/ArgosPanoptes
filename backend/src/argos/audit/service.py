@@ -154,3 +154,69 @@ def events_for(conn: Connection, entity_type: str, entity_id: str | int) -> list
         )
         for r in rows
     ]
+
+
+@dataclass(frozen=True)
+class AuditFilter:
+    """Search criteria for the audit log (AC-34.3; UI design §10.8). All optional."""
+
+    occurred_from: datetime | None = None
+    occurred_to: datetime | None = None
+    actor_user_id: int | None = None
+    action: str | None = None
+    entity_type: str | None = None
+    entity_id: str | None = None
+
+
+def search(
+    conn: Connection, criteria: AuditFilter, *, limit: int, offset: int
+) -> tuple[list[dict[str, Any]], int]:
+    """Events matching every given criterion, newest first, with the total count."""
+    where: list[str] = ["1 = 1"]
+    params: dict[str, Any] = {"limit": limit, "offset": offset}
+    if criteria.occurred_from is not None:
+        where.append("e.occurred_at >= :from_")
+        params["from_"] = criteria.occurred_from
+    if criteria.occurred_to is not None:
+        where.append("e.occurred_at < :to_")
+        params["to_"] = criteria.occurred_to
+    if criteria.actor_user_id is not None:
+        where.append("e.actor_user_id = :actor")
+        params["actor"] = criteria.actor_user_id
+    if criteria.action:
+        where.append("e.action = :action")
+        params["action"] = criteria.action
+    if criteria.entity_type:
+        where.append("e.entity_type = :etype")
+        params["etype"] = criteria.entity_type
+    if criteria.entity_id:
+        where.append("e.entity_id = :eid")
+        params["eid"] = criteria.entity_id
+    clause = " AND ".join(where)
+    # `clause` joins constant fragments only; every value is a bound parameter.
+    count_sql = f"SELECT COUNT(*) FROM audit_event e WHERE {clause}"  # noqa: S608
+    total = conn.execute(text(count_sql), params).scalar_one()
+    select_sql = (
+        "SELECT e.id, e.occurred_at, e.actor_kind, e.actor_user_id,"  # noqa: S608
+        " u.display_name AS actor_name, e.auth_method, e.action, e.entity_type, e.entity_id,"
+        " e.reporting_unit_id, e.revision_no, e.previous_values, e.new_values, e.reason,"
+        " e.request_id FROM audit_event e LEFT JOIN user_account u ON u.id = e.actor_user_id"
+        f" WHERE {clause} ORDER BY e.occurred_at DESC, e.id DESC"
+        " LIMIT :limit OFFSET :offset"
+    )
+    rows = conn.execute(text(select_sql), params).all()
+    events = []
+    for r in rows:
+        event = dict(r._mapping)
+        for key in ("previous_values", "new_values"):
+            if event[key] is not None:
+                event[key] = json.loads(event[key])
+        events.append(event)
+    return events, int(total)
+
+
+def actions(conn: Connection) -> list[str]:
+    """The distinct actions recorded, for the search form."""
+    return list(
+        conn.execute(text("SELECT DISTINCT action FROM audit_event ORDER BY action")).scalars()
+    )
