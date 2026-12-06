@@ -12,6 +12,7 @@ import { SessionTimeout } from "./SessionTimeout";
  * and the area exists. Areas are added as their increments deliver them. */
 const AREAS: { key: string; label: string; to: string; end?: boolean }[] = [
   { key: "home", label: "Home", to: "/", end: true },
+  { key: "curriculum", label: "Curriculum", to: "/curriculum" },
   { key: "admin", label: "Admin", to: "/admin" },
 ];
 

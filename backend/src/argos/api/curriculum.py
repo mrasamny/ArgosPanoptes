@@ -92,7 +92,7 @@ class CourseItem(Schema):
     subject = fields.String(required=True)
     number = fields.String(required=True)
     title = fields.String(required=True)
-    credits = fields.Decimal(required=True, as_string=True)
+    credits = fields.String(required=True, metadata={"description": "Exact decimal"})
     owning_unit_id = fields.Integer(required=True)
     owning_unit_name = fields.String(required=True)
     status = fields.String(required=True)
@@ -125,7 +125,7 @@ class CourseDetail(Schema):
     subject = fields.String(required=True)
     number = fields.String(required=True)
     title = fields.String(required=True)
-    credits = fields.Decimal(required=True, as_string=True)
+    credits = fields.String(required=True, metadata={"description": "Exact decimal"})
     owning_unit_id = fields.Integer(required=True)
     owning_unit_name = fields.String(required=True)
     first_effective_term_id = fields.Integer(required=True)
@@ -284,7 +284,7 @@ class Adopted(Schema):
 
 
 class TargetValue(Schema):
-    value = fields.Decimal(required=True, as_string=True)
+    value = fields.String(required=True, metadata={"description": "Exact decimal"})
     source = fields.String(
         required=True, metadata={"description": "institution, program, plo or clo"}
     )
@@ -303,7 +303,9 @@ class TargetHistory(Schema):
     effective_from_term_id = fields.Integer(required=True)
     effective_from_code = fields.String(required=True)
     revision_no = fields.Integer(required=True)
-    value = fields.Decimal(allow_none=True, required=True, as_string=True)
+    value = fields.String(
+        allow_none=True, required=True, metadata={"description": "Exact decimal; null clears"}
+    )
 
 
 class PloTargets(Schema):
@@ -336,7 +338,11 @@ class ProgramTargetChange(TargetChange):
 
 class Category(Schema):
     label = fields.String(required=True, validate=validate.Length(min=1, max=40))
-    lower_bound = fields.Decimal(required=True, as_string=True)
+    lower_bound = fields.String(
+        required=True,
+        validate=validate.Length(min=1, max=12),
+        metadata={"description": "Exact decimal"},
+    )
 
 
 class CategorySetSchema(Schema):

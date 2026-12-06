@@ -2978,7 +2978,8 @@ export interface components {
         };
         Category: {
             label: string;
-            lower_bound: number;
+            /** @description Exact decimal */
+            lower_bound: string;
         };
         CategoryChange: {
             categories: components["schemas"]["Category"][];
@@ -3052,7 +3053,8 @@ export interface components {
             can_manage: boolean;
             /** @description Owning-unit Director or Administrator (AC-08.1) */
             can_manage_clos: boolean;
-            credits: number;
+            /** @description Exact decimal */
+            credits: string;
             first_effective_term_id: number;
             first_term_code: string;
             id: number;
@@ -3069,7 +3071,8 @@ export interface components {
             version: number;
         };
         CourseItem: {
-            credits: number;
+            /** @description Exact decimal */
+            credits: string;
             id: number;
             number: string;
             owning_unit_id: number;
@@ -3578,13 +3581,15 @@ export interface components {
             revision_no: number;
             scope_id: number;
             setting_key: string;
-            value: number | null;
+            /** @description Exact decimal; null clears */
+            value: string | null;
             version_no: number;
         };
         TargetValue: {
             /** @description institution, program, plo or clo */
             source: string;
-            value: number;
+            /** @description Exact decimal */
+            value: string;
         };
         Targets: {
             mean_target: components["schemas"]["TargetValue"];

@@ -15,9 +15,12 @@ export default function globalSetup() {
   process.env.E2E_USER = run(E2E_PASSWORD);
   process.env.E2E_USER_MUST_CHANGE = run(E2E_PASSWORD, "--must-change");
   // One Administrator per browser project: a TOTP step can be used only once (replay refusal).
+  // Each journey that signs an Administrator in has its own, so journeys can run in parallel.
   for (const project of ["CHROMIUM", "FIREFOX"]) {
-    const [username, secret] = run(E2E_PASSWORD, "--admin").split(" ");
-    process.env[`E2E_ADMIN_${project}`] = username;
-    process.env[`E2E_ADMIN_SECRET_${project}`] = secret;
+    for (const journey of ["", "CURRICULUM_"]) {
+      const [username, secret] = run(E2E_PASSWORD, "--admin").split(" ");
+      process.env[`E2E_ADMIN_${journey}${project}`] = username;
+      process.env[`E2E_ADMIN_SECRET_${journey}${project}`] = secret;
+    }
   }
 }

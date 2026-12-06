@@ -411,9 +411,11 @@ def change(
                     "description": audit.FREE_TEXT_CHANGED,
                     "effective_from_term": term.code,
                     "comparable_to_previous": comparable,
-                    **({"justification": audit.FREE_TEXT_CHANGED} if justification else {}),
                     "flagged_mapping_ids": result["flagged_mapping_ids"],
                 },
+                # The comparability justification (D-032, MR-36). The schema has no column
+                # for it; the event is not about a reporting unit, so a reason is allowed.
+                reason=justification or None,
             )
         else:
             if term.sequence < current.effective_from_seq:

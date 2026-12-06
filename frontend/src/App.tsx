@@ -20,6 +20,13 @@ const SettingsPage = lazy(() => import("./admin/SettingsPage").then((m) => ({ de
 const TermsPage = lazy(() => import("./admin/TermsPage").then((m) => ({ default: m.TermsPage })));
 const UserDetailPage = lazy(() => import("./admin/UserDetailPage").then((m) => ({ default: m.UserDetailPage })));
 const UsersPage = lazy(() => import("./admin/UsersPage").then((m) => ({ default: m.UsersPage })));
+// The Curriculum area, likewise (I-3).
+const CurriculumHome = lazy(() => import("./curriculum/CurriculumHome").then((m) => ({ default: m.CurriculumHome })));
+const ProgramPage = lazy(() => import("./curriculum/ProgramPage").then((m) => ({ default: m.ProgramPage })));
+const MapPage = lazy(() => import("./curriculum/MapPage").then((m) => ({ default: m.MapPage })));
+const CoursesPage = lazy(() => import("./curriculum/CoursesPage").then((m) => ({ default: m.CoursesPage })));
+const CourseDetailPage = lazy(() => import("./curriculum/CourseDetailPage").then((m) => ({ default: m.CourseDetailPage })));
+const ConfirmationsPage = lazy(() => import("./curriculum/ConfirmationsPage").then((m) => ({ default: m.ConfirmationsPage })));
 
 export function makeQueryClient() {
   return new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
@@ -53,6 +60,17 @@ function AdminOnly() {
   );
 }
 
+/** The Curriculum area: Directors and Administrators (UI design §4.3, S-14 – S-17). */
+function CurriculumOnly() {
+  const { data: session } = useSession();
+  if (!session?.navigation.includes("curriculum")) return <NotFoundPage />;
+  return (
+    <Suspense fallback={<p role="status">Loading…</p>}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
 export function AppRoutes() {
   const navigate = useNavigate();
   return (
@@ -72,6 +90,14 @@ export function AppRoutes() {
             <Route path="frameworks" element={<FrameworksPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="audit" element={<AuditPage />} />
+          </Route>
+          <Route path="/curriculum" element={<CurriculumOnly />}>
+            <Route index element={<CurriculumHome />} />
+            <Route path="programs/:program" element={<ProgramPage />} />
+            <Route path="programs/:program/map" element={<MapPage />} />
+            <Route path="courses" element={<CoursesPage />} />
+            <Route path="courses/:course" element={<CourseDetailPage />} />
+            <Route path="confirmations" element={<ConfirmationsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

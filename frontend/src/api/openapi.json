@@ -214,7 +214,10 @@
             "type": "string"
           },
           "lower_bound": {
-            "type": "number"
+            "description": "Exact decimal",
+            "maxLength": 12,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -529,7 +532,8 @@
             "type": "boolean"
           },
           "credits": {
-            "type": "number"
+            "description": "Exact decimal",
+            "type": "string"
           },
           "first_effective_term_id": {
             "type": "integer"
@@ -606,7 +610,8 @@
         "additionalProperties": false,
         "properties": {
           "credits": {
-            "type": "number"
+            "description": "Exact decimal",
+            "type": "string"
           },
           "id": {
             "type": "integer"
@@ -2701,8 +2706,9 @@
             "type": "string"
           },
           "value": {
+            "description": "Exact decimal; null clears",
             "type": [
-              "number",
+              "string",
               "null"
             ]
           },
@@ -2729,7 +2735,8 @@
             "type": "string"
           },
           "value": {
-            "type": "number"
+            "description": "Exact decimal",
+            "type": "string"
           }
         },
         "required": [

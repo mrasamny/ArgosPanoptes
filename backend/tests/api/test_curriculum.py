@@ -588,6 +588,25 @@ def test_ac_07_4_and_07_2_plos_and_the_change_dialog(
     )
     actions = [e.action for e in _events(app_engine, "plo", plo)]
     assert actions == ["plo_created", "plo_corrected", "plo_revised", "plo_discontinued"]
+    # A comparable revision keeps its justification (D-032).
+    plo3 = _plo(w, director, h, w.cs, "PLO 3")
+    _ok(
+        _post(
+            director,
+            f"/api/v1/plos/{plo3}/changes",
+            {
+                **rev,
+                "code": "PLO 3",
+                "effective_from_term_id": w.spring["id"],
+                "comparable_to_previous": True,
+                "justification": "Same construct, clearer wording.",
+            },
+            h,
+        )
+    )
+    revised = _events(app_engine, "plo", plo3)[-1]
+    assert revised.new_values["comparable_to_previous"] is True
+    assert revised.reason == "Same construct, clearer wording."
 
 
 # --- Targets (AC-07.3, AC-07.5) and performance categories (MR-44) -------------------------

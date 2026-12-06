@@ -23,10 +23,10 @@ async function axe(page: Page) {
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }
 
-function admin() {
+function admin(journey = "") {
   const project = test.info().project.name.toUpperCase();
-  const username = process.env[`E2E_ADMIN_${project}`];
-  const secret = process.env[`E2E_ADMIN_SECRET_${project}`];
+  const username = process.env[`E2E_ADMIN_${journey}${project}`];
+  const secret = process.env[`E2E_ADMIN_SECRET_${journey}${project}`];
   if (!username || !secret) throw new Error("the global setup did not create the Administrator");
   return { username, secret };
 }
@@ -106,4 +106,108 @@ test("an Administrator proves TOTP, then uses every Admin screen accessibly", as
     await axe(page);
   }
   await expect(page.getByRole("cell", { name: "user_created" }).first()).toBeVisible();
+});
+
+test("an Administrator maintains the curriculum accessibly (I-3)", async ({ page }) => {
+  const { username, secret } = admin("CURRICULUM_");
+  await page.goto("/sign-in");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Six-digit code").fill(totp(secret));
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByRole("heading", { name: /Welcome/, level: 1 })).toBeVisible();
+
+  // Structure through the API (created through the screens in the Admin journey).
+  const tag = `${test.info().project.name.slice(0, 2)}${Date.now() % 1_000_000}`;
+  const csrf = (await (await page.request.get("/api/v1/auth/session")).json()).csrf_token as string;
+  const post = async (path: string, data: unknown) => {
+    const r = await page.request.post(path, { data, headers: { "X-CSRF-Token": csrf } });
+    expect(r.status(), await r.text()).toBe(201);
+    return (await r.json()) as { id: number };
+  };
+  const college = await post("/api/v1/org-units", { unit_type: "college", code: `K${tag}`, name: `College ${tag}` });
+  const dept = await post("/api/v1/org-units", { unit_type: "department", code: `D${tag}`, name: `Computing ${tag}`, parent_id: college.id });
+  const program = await post("/api/v1/programs", { code: `P${tag}`, name: `Program ${tag}`, level: "undergraduate", owning_unit_id: dept.id });
+  await post("/api/v1/terms", {
+    code: `F${tag}`,
+    name: `Fall ${tag}`,
+    term_type: "fall",
+    academic_year: "2025-2026",
+    start_date: "2025-08-25",
+    end_date: "2025-12-12",
+    sequence: 300_000_000 + (Date.now() % 1_000_000),
+    submission_deadline: null,
+  });
+  const termLabel = `Fall ${tag} (F${tag})`;
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Curriculum" }).click();
+  await expect(page.getByRole("heading", { name: "Curriculum", level: 1 })).toBeVisible();
+  await axe(page);
+
+  // A course included in the program's curriculum, pending assignment (AC-06.1, AC-06.5).
+  await page.getByRole("link", { name: /Courses and CLOs/ }).click();
+  await page.getByRole("button", { name: "Add course" }).click();
+  const courseForm = page.getByRole("form", { name: "Add course" });
+  await courseForm.getByLabel("Subject").fill(`S${tag}`.slice(0, 10));
+  await courseForm.getByLabel("Number").fill("201");
+  await courseForm.getByLabel("Title").fill("Synthetic Structures");
+  await courseForm.getByLabel("Owning unit").selectOption({ label: `Computing ${tag}` });
+  await courseForm.getByLabel("First effective term").selectOption({ label: termLabel });
+  await courseForm.getByLabel("Include in curriculum of").selectOption({ label: `Program ${tag} (P${tag})` });
+  await axe(page);
+  await courseForm.getByRole("button", { name: "Add course" }).click();
+  await expect(page.getByRole("status")).toContainText("pending assignment");
+  await axe(page);
+
+  // CLOs on the course page (AC-08.3).
+  await page.getByRole("link", { name: `S${tag}`.slice(0, 10).toUpperCase() + " 201" }).click();
+  await page.getByLabel("In effect for").selectOption({ label: termLabel });
+  await page.getByRole("button", { name: "Add CLO" }).click();
+  const cloForm = page.getByRole("form", { name: "Add CLO" });
+  await cloForm.getByLabel("Code").fill("CLO 1");
+  await cloForm.getByLabel("Description").fill("Synthetic course outcome.");
+  await cloForm.getByLabel("Effective from").selectOption({ label: termLabel });
+  await cloForm.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("rowheader", { name: "CLO 1" })).toBeVisible();
+  await axe(page);
+  await page.getByRole("button", { name: "Change CLO 1" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await axe(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+
+  // A PLO on the program page (AC-07.4), then the map (AC-10.1) and gap analysis (AC-10.2).
+  await page.goto(`/curriculum/programs/${program.id}`);
+  await page.getByLabel("In effect for").selectOption({ label: termLabel });
+  await page.getByRole("button", { name: "Add PLO" }).click();
+  const ploForm = page.getByRole("form", { name: "Add PLO" });
+  await ploForm.getByLabel("Code").fill("PLO 1");
+  await ploForm.getByLabel("Title").fill("Synthetic program outcome");
+  await ploForm.getByLabel("Description").fill("Synthetic description.");
+  await ploForm.getByLabel("Effective from").selectOption({ label: termLabel });
+  await ploForm.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("rowheader", { name: "Synthetic program outcome" })).toBeVisible();
+  await axe(page);
+  for (const tab of ["Targets", "Performance categories", "Expected evidence"]) {
+    await page.getByRole("link", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { name: tab, level: 2 })).toBeVisible();
+    await axe(page);
+  }
+
+  await page.getByRole("link", { name: "CLO→PLO map and gap analysis" }).click();
+  await page.getByLabel("Map for").selectOption({ label: termLabel });
+  const cell = page.getByRole("checkbox", { name: /CLO 1 mapped to PLO 1/ });
+  await expect(page.getByRole("region", { name: "Gap analysis" })).toContainText("PLO 1");
+  await axe(page);
+  await cell.click();
+  await page.getByRole("dialog").getByLabel("Effective from").selectOption({ label: termLabel });
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("status")).toContainText("is now mapped to PLO 1");
+  await expect(cell).toBeChecked();
+  await expect(page.getByRole("region", { name: "Gap analysis" })).toContainText("Every PLO is mapped.");
+  await axe(page);
+
+  await page.goto("/curriculum/confirmations");
+  await expect(page.getByRole("heading", { name: "Mappings needing confirmation", level: 1 })).toBeVisible();
+  await axe(page);
 });
