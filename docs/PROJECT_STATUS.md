@@ -6,7 +6,7 @@
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
 | Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). I-2 approved and merged into `main` (D-119). I-3 approved and merged into `main` (D-122). I-4 approved and merged into `main` (D-123). I-5 approved and merged into `main` (D-125). I-6 approved and merged into `main` (D-127). |
-| Next checkpoint | I-7 (resolution and reports), when the owner asks → Codex review → owner approval |
+| Next checkpoint | I-7 (resolution and reports) complete on `impl/i-7-reports` → Codex review → owner decision on report §8 and approval of I-7 and its merge into `main` |
 
 ## Phase Overview
 
@@ -21,10 +21,16 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
 | P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
 | P7 | Implementation planning | **Complete.** Implementation plan v1.0 approved (D-114), after REV-025 – REV-027. Merged into `main` (D-115). |
-| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). I-2 (administration and structure) **approved and merged** (D-119). I-3 (curriculum) **approved and merged** (D-122). I-4 (sections) **approved and merged** (D-123). I-5 (anonymous evidence) **approved and merged** (D-125). I-6 (mapping and the section workspace) **approved and merged** (D-127). Next: I-7 (resolution and reports). |
+| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). I-2 (administration and structure) **approved and merged** (D-119). I-3 (curriculum) **approved and merged** (D-122). I-4 (sections) **approved and merged** (D-123). I-5 (anonymous evidence) **approved and merged** (D-125). I-6 (mapping and the section workspace) **approved and merged** (D-127). I-7 (resolution and reports) **complete, awaiting review**. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-06 — I-7 Resolution and reports (`docs/implementation/I-7-REPORT.md`)
+
+- **Delivered:** distinct-evidence resolution across sections, courses and programs (official and preliminary); section, course and program report models from the engine; the visibility filter (BR-R09: full detail, restricted, suppression and complementary suppression, instructor comparisons); the reports area with the filter bar, result cards, four charts with tables, trace, contributions, coverage, shared-course evidence and the limitations statement.
+- **Tests:** backend 398 (9 new); frontend 63 (3 new); end-to-end 13 on Chromium (1 new). No migration.
+- **For the owner:** a decision on one privacy edge case (report §8, clarification 3).
 
 ### 2026-12-06 — I-6 approved and merged (D-127)
 
@@ -769,9 +775,10 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Development agent:** begin I-7 (resolution and reports) on `impl/i-7-…`, when the owner asks.
-2. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
-3. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
+1. **Codex:** independent review of I-7 (`docs/implementation/I-7-REPORT.md`).
+2. **Owner:** decide I-7 report §8 (clarification 3); approve I-7 and its merge into `main`.
+3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
+4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
 ## Change History
 
@@ -872,3 +879,4 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-06 | I-6 Mapping and the section workspace complete; ready for review |
 | 2026-12-06 | REV-036 addressed (I6-001, I6-002 accepted; D-126); I-6 ready for follow-up review |
 | 2026-12-06 | I-6 approved and merged (D-127) |
+| 2026-12-06 | I-7 Resolution and reports complete; ready for review |
