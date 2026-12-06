@@ -14,7 +14,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from argos.access.model import CourseResource, Principal, ProgramPosition, SectionResource
+from argos.access.model import (
+    CourseReportResource,
+    CourseResource,
+    Principal,
+    ProgramPosition,
+    SectionResource,
+)
 from argos.access.scope import covers, covers_owning_unit
 
 Rule = Callable[[Principal, Any], bool]
@@ -321,3 +327,40 @@ for _action in ("section.import", "section.group.create", "instructor.create", "
     rule(_action)(
         lambda principal, _resource: principal.is_administrator or _any_manage_director(principal)
     )
+
+
+# --- Reports (architecture §7: section, course and program reports; BR-R09; I-7) ----------
+
+
+@rule("report.program.view")
+def _report_program_view(principal: Principal, resource: Any) -> bool:
+    """Program reports: Administrators (I), Directors with manage scope (P) and read-only
+    Directors and stakeholders (r, restricted viewers) of the program. Instructors: none."""
+    return isinstance(resource, ProgramPosition) and _program_reader(principal, resource)
+
+
+@rule("report.course.view")
+def _report_course_view(principal: Principal, resource: Any) -> bool:
+    """Course reports: Administrators; Directors and stakeholders of any program whose
+    curriculum includes the course (P or r); the instructors of the course's units in the
+    term (S's course: aggregates and anonymized comparisons, AC-29.4)."""
+    if not isinstance(resource, CourseReportResource):
+        return False
+    if principal.is_administrator or principal.user_id in resource.instructor_ids:
+        return True
+    programs = list(resource.course.curriculum_programs)
+    if resource.course.responsible_program is not None:
+        programs.append(resource.course.responsible_program)
+    return any(_program_reader(principal, p) for p in programs)
+
+
+@rule("report.course.full")
+def _report_course_full(principal: Principal, resource: Any) -> bool:
+    """Full detail of a course's results (BR-R09): Administrators, and Directors with manage
+    scope over the course's responsible program. None while it is pending assignment."""
+    if not isinstance(resource, CourseResource):
+        return False
+    if principal.is_administrator:
+        return True
+    program = resource.responsible_program
+    return program is not None and covers(principal, program, "director", "manage")

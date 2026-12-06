@@ -16,6 +16,7 @@ from argos.api import (
     meta,
     org,
     reference,
+    reports,
     sections,
     security,
     terms,
@@ -38,6 +39,7 @@ BLUEPRINTS = (
     sections.blp,
     evidence.blp,
     mapping.blp,
+    reports.blp,
 )
 
 API_DESCRIPTION = (

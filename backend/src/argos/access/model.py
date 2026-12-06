@@ -85,3 +85,12 @@ class CourseResource:
     unit_program_ids: frozenset[int]
     curriculum_programs: tuple[ProgramPosition, ...]
     responsible_program: ProgramPosition | None
+
+
+@dataclass(frozen=True)
+class CourseReportResource:
+    """A course's report for a term (architecture §7, "Course reports" row): the course's
+    position, and the instructors of its units in the term (S: their course's aggregates)."""
+
+    course: CourseResource
+    instructor_ids: frozenset[int]

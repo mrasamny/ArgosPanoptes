@@ -1312,6 +1312,87 @@
         ],
         "type": "object"
       },
+      "CourseReport": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/_CourseClo"
+            },
+            "type": "array"
+          },
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "like_for_like": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "type": "boolean"
+          },
+          "term": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/_CourseUnit"
+            },
+            "type": "array"
+          },
+          "viewer": {
+            "description": "full, instructor or restricted",
+            "type": "string"
+          },
+          "withheld": {
+            "items": {
+              "$ref": "#/components/schemas/_Withheld"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "basis",
+          "clos",
+          "course",
+          "course_id",
+          "like_for_like",
+          "limitations",
+          "methodology_version",
+          "note",
+          "sessions",
+          "term",
+          "term_id",
+          "title",
+          "units",
+          "viewer",
+          "withheld"
+        ],
+        "type": "object"
+      },
       "CourseUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -3776,6 +3857,89 @@
         ],
         "type": "object"
       },
+      "ProgramReport": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "caution": {
+            "type": "string"
+          },
+          "contributing_courses": {
+            "items": {
+              "$ref": "#/components/schemas/_ContributingCourse"
+            },
+            "type": "array"
+          },
+          "coverage_map": {
+            "items": {
+              "$ref": "#/components/schemas/_MapCell"
+            },
+            "type": "array"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "plos": {
+            "items": {
+              "$ref": "#/components/schemas/_Plo"
+            },
+            "type": "array"
+          },
+          "program": {
+            "type": "string"
+          },
+          "program_id": {
+            "type": "integer"
+          },
+          "program_name": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "boolean"
+          },
+          "term": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          },
+          "unit_counts": {
+            "items": {
+              "$ref": "#/components/schemas/_UnitCount"
+            },
+            "type": "array"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/_UnitState"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "basis",
+          "caution",
+          "contributing_courses",
+          "coverage_map",
+          "limitations",
+          "methodology_version",
+          "plos",
+          "program",
+          "program_id",
+          "program_name",
+          "sessions",
+          "term",
+          "term_id",
+          "unit_counts",
+          "units"
+        ],
+        "type": "object"
+      },
       "ProgramSummary": {
         "additionalProperties": false,
         "properties": {
@@ -3966,6 +4130,35 @@
         ],
         "type": "object"
       },
+      "ReportScope": {
+        "additionalProperties": false,
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/_Option"
+            },
+            "type": "array"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/_Option"
+            },
+            "type": "array"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/_Option"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses",
+          "programs",
+          "units"
+        ],
+        "type": "object"
+      },
       "RequiredInput": {
         "additionalProperties": false,
         "properties": {
@@ -3999,6 +4192,149 @@
         },
         "required": [
           "program_id"
+        ],
+        "type": "object"
+      },
+      "ResultCard": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/_Share"
+            },
+            "type": "array"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/_Configuration"
+          },
+          "contribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Contribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "datasets": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "diagnostic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Diagnostic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/_Value"
+            },
+            "type": "array"
+          },
+          "evidence_version_ids": {
+            "description": "The evidence versions pooled; full-detail viewers only",
+            "items": {
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "low_n": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n": {
+            "description": "Observations",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "small_population": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "statistics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Stats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "calculated, incomplete_coverage, insufficient_evidence, not_assessed or suppressed",
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "string"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Targets"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attainment",
+          "attainment_display",
+          "categories",
+          "configuration",
+          "contribution",
+          "coverage",
+          "datasets",
+          "diagnostic",
+          "distribution",
+          "evidence_version_ids",
+          "low_n",
+          "n",
+          "small_population",
+          "statistics",
+          "status",
+          "targets"
         ],
         "type": "object"
       },
@@ -4472,6 +4808,58 @@
           "label",
           "preliminary",
           "unit_id"
+        ],
+        "type": "object"
+      },
+      "SectionReport": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/_SectionClo"
+            },
+            "type": "array"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "included": {
+            "description": "False when the basis excludes the unit",
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          },
+          "withheld": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "basis",
+          "clos",
+          "course_id",
+          "included",
+          "label",
+          "limitations",
+          "methodology_version",
+          "status",
+          "unit_id",
+          "withheld"
         ],
         "type": "object"
       },
@@ -5698,6 +6086,998 @@
         },
         "required": [
           "instrument_names"
+        ],
+        "type": "object"
+      },
+      "_Breakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "small_population": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attainment",
+          "attainment_display",
+          "label",
+          "n",
+          "small_population",
+          "status",
+          "unit_id"
+        ],
+        "type": "object"
+      },
+      "_Category": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "lower_bound": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "lower_bound"
+        ],
+        "type": "object"
+      },
+      "_Configuration": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/_Category"
+            },
+            "type": "array"
+          },
+          "course_share_threshold": {
+            "type": "string"
+          },
+          "diagnostic_difference_threshold": {
+            "type": "string"
+          },
+          "instrument_share_threshold": {
+            "type": "string"
+          },
+          "low_n_threshold": {
+            "type": "integer"
+          },
+          "mean_target": {
+            "type": "string"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "observation_threshold": {
+            "type": "string"
+          },
+          "percentage_target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "categories",
+          "course_share_threshold",
+          "diagnostic_difference_threshold",
+          "instrument_share_threshold",
+          "low_n_threshold",
+          "mean_target",
+          "methodology_version",
+          "observation_threshold",
+          "percentage_target"
+        ],
+        "type": "object"
+      },
+      "_ContributingCourse": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "shared_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "course",
+          "course_id",
+          "shared_with"
+        ],
+        "type": "object"
+      },
+      "_Contribution": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "course_lines": {
+            "items": {
+              "$ref": "#/components/schemas/_CourseLine"
+            },
+            "type": "array"
+          },
+          "course_threshold": {
+            "type": "string"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/_CourseShare"
+            },
+            "type": "array"
+          },
+          "dichotomous_share": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instrument_threshold": {
+            "type": "string"
+          },
+          "instrument_warning_unattributed": {
+            "type": "boolean"
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/_InstrumentShare"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clos",
+          "course_threshold",
+          "courses",
+          "dichotomous_share",
+          "instrument_threshold",
+          "instruments"
+        ],
+        "type": "object"
+      },
+      "_CourseClo": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/ResultCard"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/_Breakdown"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "clo_id",
+          "code",
+          "description",
+          "units"
+        ],
+        "type": "object"
+      },
+      "_CourseLine": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "group_graded": {
+            "type": "boolean"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "share": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "course",
+          "course_id",
+          "group_graded",
+          "n",
+          "share",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "_CourseShare": {
+        "additionalProperties": false,
+        "properties": {
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "share": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suppressed": {
+            "type": "string"
+          },
+          "warning": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "course",
+          "course_id",
+          "n",
+          "share",
+          "warning"
+        ],
+        "type": "object"
+      },
+      "_CourseUnit": {
+        "additionalProperties": false,
+        "properties": {
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/_UnitInstrument"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "instruments",
+          "label",
+          "n",
+          "status",
+          "unit_id"
+        ],
+        "type": "object"
+      },
+      "_Coverage": {
+        "additionalProperties": false,
+        "properties": {
+          "assessed": {
+            "type": "integer"
+          },
+          "expected": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "expected_assessed": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "mapped": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessed",
+          "expected",
+          "expected_assessed",
+          "mapped"
+        ],
+        "type": "object"
+      },
+      "_Dataset": {
+        "additionalProperties": false,
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "mean_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "component",
+          "mean_display",
+          "n"
+        ],
+        "type": "object"
+      },
+      "_Diagnostic": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/_DiagnosticClo"
+            },
+            "type": "array"
+          },
+          "difference_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "difference_threshold": {
+            "type": "string"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "low_n_threshold": {
+            "type": "integer"
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "clos",
+          "difference_display",
+          "difference_threshold",
+          "flagged",
+          "low_n_threshold",
+          "value",
+          "value_display"
+        ],
+        "type": "object"
+      },
+      "_DiagnosticClo": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clo": {
+            "type": "string"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "low_n": {
+            "type": "boolean"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "suppressed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attainment_display",
+          "clo",
+          "clo_id",
+          "low_n",
+          "n"
+        ],
+        "type": "object"
+      },
+      "_InstrumentShare": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "type": "integer"
+          },
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "group_graded": {
+            "type": "boolean"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "selection_mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "share": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          },
+          "warning": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "components",
+          "course",
+          "course_id",
+          "group_graded",
+          "n",
+          "name",
+          "selection_mode",
+          "share",
+          "unit",
+          "unit_id",
+          "warning"
+        ],
+        "type": "object"
+      },
+      "_MapCell": {
+        "additionalProperties": false,
+        "properties": {
+          "addressed": {
+            "type": "boolean"
+          },
+          "clo": {
+            "type": "string"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "evidence_collected": {
+            "type": "boolean"
+          },
+          "expected": {
+            "type": "boolean"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "addressed",
+          "clo",
+          "clo_id",
+          "course_id",
+          "evidence_collected",
+          "expected",
+          "plo_id"
+        ],
+        "type": "object"
+      },
+      "_Option": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "_Plo": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/ResultCard"
+          },
+          "code": {
+            "type": "string"
+          },
+          "outcome_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "plo_id": {
+            "type": "integer"
+          },
+          "sections": {
+            "description": "Units contributing",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/_TraceClo"
+            },
+            "type": "array"
+          },
+          "withheld_sections": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "card",
+          "code",
+          "outcome_codes",
+          "plo_id",
+          "sections",
+          "title",
+          "trace",
+          "withheld_sections"
+        ],
+        "type": "object"
+      },
+      "_SectionClo": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/ResultCard"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "exclusions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "card",
+          "clo_id",
+          "code",
+          "description",
+          "exclusions"
+        ],
+        "type": "object"
+      },
+      "_Share": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "share": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "label",
+          "share"
+        ],
+        "type": "object"
+      },
+      "_Stats": {
+        "additionalProperties": false,
+        "properties": {
+          "maximum": {
+            "type": "string"
+          },
+          "median": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          },
+          "q1": {
+            "type": "string"
+          },
+          "q3": {
+            "type": "string"
+          },
+          "sd": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "maximum",
+          "median",
+          "minimum",
+          "q1",
+          "q3",
+          "sd"
+        ],
+        "type": "object"
+      },
+      "_Targets": {
+        "additionalProperties": false,
+        "properties": {
+          "at_or_above_share": {
+            "type": "string"
+          },
+          "mean_met": {
+            "type": "boolean"
+          },
+          "mean_target": {
+            "type": "string"
+          },
+          "observation_threshold": {
+            "type": "string"
+          },
+          "percentage_met": {
+            "type": "boolean"
+          },
+          "percentage_target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at_or_above_share",
+          "mean_met",
+          "mean_target",
+          "observation_threshold",
+          "percentage_met",
+          "percentage_target"
+        ],
+        "type": "object"
+      },
+      "_TraceClo": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "course": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "restricted": {
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/_TraceSection"
+            },
+            "type": "array"
+          },
+          "shared_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "small_population": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attainment",
+          "attainment_display",
+          "clo_id",
+          "code",
+          "course",
+          "course_id",
+          "n",
+          "sections",
+          "shared_with",
+          "small_population",
+          "status"
+        ],
+        "type": "object"
+      },
+      "_TraceInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/_Dataset"
+            },
+            "type": "array"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "selection_mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasets",
+          "n",
+          "name",
+          "selection_mode"
+        ],
+        "type": "object"
+      },
+      "_TraceSection": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/_TraceInstrument"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "small_population": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attainment",
+          "attainment_display",
+          "instruments",
+          "label",
+          "n",
+          "small_population",
+          "status",
+          "unit_id"
+        ],
+        "type": "object"
+      },
+      "_UnitCount": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "integer"
+          },
+          "never_imported": {
+            "type": "integer"
+          },
+          "withheld": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "course_id",
+          "evidence",
+          "never_imported",
+          "withheld"
+        ],
+        "type": "object"
+      },
+      "_UnitInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "name"
+        ],
+        "type": "object"
+      },
+      "_UnitState": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "description": "evidence, withheld or never_imported",
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "course_id",
+          "label",
+          "state",
+          "unit_id"
+        ],
+        "type": "object"
+      },
+      "_Value": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "value"
+        ],
+        "type": "object"
+      },
+      "_Withheld": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "unit_id"
         ],
         "type": "object"
       }
@@ -7977,6 +9357,238 @@
         ]
       }
     },
+    "/api/v1/reports/courses/{course_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "A term (not a session)",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include its sessions",
+            "in": "query",
+            "name": "sessions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "official (finalized only) or preliminary",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "official",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseReport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The course report (AC-21.3, AC-29.5, AC-29.6), filtered for the caller (BR-R09):\nfull detail, an instructor's view (aggregates, their sections and anonymized others,\nAC-29.4), or course-level aggregates only (AC-03.2).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/reports/programs/{program_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "A term (not a session)",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include its sessions",
+            "in": "query",
+            "name": "sessions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "official (finalized only) or preliminary",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "official",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramReport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The program report (AC-30.1 \u2013 AC-30.4), filtered course by course for the caller\n(BR-R09; UI design \u00a711.4, \u00a711.5).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/reports/scope": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportScope"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The programs, courses and sections the caller may report on for the term (the\nreport filter bar, UI design \u00a711.1).",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/units/{unit_id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "preliminary",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionReport"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The section report (AC-29.5): full-detail viewers of the section only (BR-R09).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
     "/api/v1/section-groups": {
       "get": {
         "parameters": [
@@ -9896,6 +11508,10 @@
     {
       "description": "Component\u2192CLO mappings, the validation checklist and the section preview",
       "name": "mapping"
+    },
+    {
+      "description": "Section, course and program reports",
+      "name": "reports"
     }
   ]
 }
