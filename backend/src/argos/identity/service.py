@@ -66,7 +66,11 @@ def sign_in_local(
     now: datetime,
     request_id: str,
     secret: bytes,
+    local_login_globally_enabled: bool = True,
 ) -> SignInResult:
+    """Local sign-in. Refused, with the one generic message, when the account is
+    deactivated, its local sign-in is disabled (AC-02.9), or local sign-in is disabled
+    globally and the account is not the break-glass Administrator (AC-02.7)."""
     keys = throttle.keys_for(policy, username, address)
     row = conn.execute(
         text(
@@ -99,6 +103,7 @@ def sign_in_local(
         and row is not None
         and row.status == "active"
         and bool(row.local_login_enabled)
+        and (local_login_globally_enabled or bool(row.is_break_glass))
     )
     if not allowed:
         throttle.record_failure(conn, policy, keys, now)
@@ -136,7 +141,8 @@ def sign_in_local(
             {"h": passwords.hash_password(password), "u": row.id},
         )
     sessions.delete_expired(conn, now, idle_timeout)
-    # Local sign-in never satisfies MFA in I-0; Administrator TOTP arrives in I-2 (AC-02.4).
+    # Local sign-in never satisfies MFA by itself: an Administrator proves TOTP next, and
+    # the session is replaced when they do (AC-02.4; identity.totp).
     new = sessions.create(conn, row.id, "local", False, now, absolute_timeout, secret)
     audit.write(
         conn,
@@ -233,8 +239,8 @@ def create_local_user(
     is_break_glass: bool = False,
     must_change: bool = False,
 ) -> int:
-    """Creates a staff account with a local password. Used by the break-glass tool and by
-    tests in I-0; Administrator user management arrives in I-2. No student is ever a user."""
+    """Creates a staff account with a local password (the break-glass tool, Administrator
+    user management and tests). No student is ever a user (AC-04.3)."""
     passwords.check_policy(password)
     result = conn.execute(
         text(

@@ -29,14 +29,23 @@ class Principal:
     must_change_password: bool
     grants: tuple[RoleGrant, ...] = ()
 
+    @property
+    def mfa_pending(self) -> bool:
+        """A local session of an Administrator that has not yet proved TOTP: it may only
+        enrol or verify TOTP, read itself and sign out (AC-02.4)."""
+        return (
+            self.auth_method == "local"
+            and not self.mfa_satisfied
+            and self.has_role("administrator")
+        )
+
     def has_role(self, role: Role) -> bool:
         return any(g.role == role for g in self.grants)
 
     @property
     def is_administrator(self) -> bool:
-        """Administrator rights apply only to a session that satisfied MFA (AC-02.4,
-        AC-02.12). Until TOTP and the OIDC claim check arrive (I-2), no session does, so
-        Administrator actions fail closed."""
+        """Administrator rights apply only to a session that satisfied MFA: TOTP for a local
+        sign-in (AC-02.4), the amr/acr claim for OIDC (AC-02.12)."""
         return self.mfa_satisfied and self.has_role("administrator")
 
 
