@@ -244,7 +244,7 @@ function Versions({ sectionId }: { sectionId: number }) {
   return (
     <section className={adminStyles.section} aria-labelledby="ver-heading">
       <h2 id="ver-heading">CLOs and mappings for this term</h2>
-      <p className={styles.help}>The versions in effect at the section's term. When the section is finalized, it keeps these versions.</p>
+      <p className={styles.help}>The versions in effect at the section's term, and the mappings that apply to it then: each program listed includes the course in its curriculum for this term. When the section is finalized, it keeps these versions.</p>
       {v && v.clos.length === 0 && <p>The course has no CLO in effect for this term.</p>}
       {v && v.clos.length > 0 && (
         <div className={tableStyles.wrap}>
@@ -269,7 +269,7 @@ function Versions({ sectionId }: { sectionId: number }) {
                   <td>
                     {v.mappings
                       .filter((m) => m.clo_id === c.clo_id)
-                      .map((m) => `${m.program_code} ${m.plo_code}${m.confirmation === "needs_confirmation" ? " (needs confirmation)" : ""}`)
+                      .map((m) => `${m.program_code} ${m.plo_code}${m.confirmation === "needs_confirmation" ? " (needs confirmation; does not count until confirmed)" : ""}`)
                       .join(", ") || "—"}
                   </td>
                 </tr>

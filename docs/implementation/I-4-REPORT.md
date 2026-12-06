@@ -6,7 +6,7 @@
 | Branch | `impl/i-4-sections` (from `main` at `1035fb4`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | **Complete; ready for Codex review.** |
+| Status | **Revised for REV-034 (§11); ready for Codex follow-up review.** |
 
 ## 1. Work Completed
 
@@ -97,7 +97,7 @@ None of these changes approved behaviour.
    - A course, term and section number repeated in the file reject every row that carries them.
    - A Director's row for a course outside their scope is rejected.
    - An import takes at most 1,000 rows.
-9. **Bound versions (AC-11.6)** are read at the current revision. A finalized section will read them at its finalization revision (I-8, ADR-013).
+9. **Bound versions (AC-11.6)** list a mapping only on a path that applies at the section's term: the mapping, CLO and PLO are in effect and active, and the program's curriculum includes the course then. A mapping awaiting confirmation is listed with that state (REV-034 I4-001). They are read at the current revision. A finalized section will read them at its finalization revision (I-8, ADR-013).
 10. **Removing an instructor is allowed at any time in I-4.** Workflow constraints, such as the responsible instructor and reassignment (AC-27.6), come in I-8.
 
 ## 6. Assumptions
@@ -116,7 +116,7 @@ None of these changes approved behaviour.
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** review I-4.
+1. **Codex:** follow-up review of REV-034 (`docs/reviews/REV-034-RESPONSE.md`).
 2. **Owner:** approve I-4 and its merge into `main`.
 3. **Development agent:** I-5 (evidence) once I-4 is approved.
 
@@ -134,3 +134,16 @@ To look for it:
 - Three further runs after the throttle window passed 8 of 8 each.
 
 The cause is not established. I recorded it so it can be watched for; nothing in I-4 changes sign-in.
+
+## 11. Revision for REV-034
+
+Codex's review (`docs/reviews/REV-034-I-4.md`) raised one finding, accepted; see `docs/reviews/REV-034-RESPONSE.md`.
+
+| Finding | Correction |
+|---|---|
+| I4-001 (Medium): the section page could list a mapping whose CLO was discontinued, or whose program no longer included the course, at the section's term | Only applicable paths are listed (mapping, CLO and PLO in effect and active; course in that program's curriculum). A mapping awaiting confirmation is shown as such, and the page says it does not count until confirmed |
+
+After the revision:
+- backend: 363 passed (1 new);
+- frontend: 39 passed;
+- lint and types clean.

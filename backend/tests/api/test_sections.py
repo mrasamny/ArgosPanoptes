@@ -424,3 +424,79 @@ def test_ac_11_2_and_11_9_bulk_section_import(
     assert (
         _post(stakeholder, "/api/v1/sections/import", {"rows": [row("09")]}, sh).status_code == 403
     )
+
+
+def test_i4_001_bound_mappings_are_only_applicable_paths(
+    world: World, app: Flask, sign_in_as: Any
+) -> None:
+    """REV-034 I4-001: for a section's term, a mapping is listed only if its CLO and PLO are
+    in effect and active and the program's curriculum includes the course then. A mapping
+    awaiting confirmation is listed with that state."""
+    w = world
+    cs_dir, h = w.director(app, sign_in_as, w.cs)
+    math_dir, mh = w.director(app, sign_in_as, w.math)
+    kept, dropped = _clo(w, cs_dir, h, "CLO 1"), _clo(w, cs_dir, h, "CLO 2")
+    cs_plo, math_plo = _plo(w, cs_dir, h, w.cs, "PLO 1"), _plo(w, math_dir, mh, w.math, "MATH 1")
+    for clo in (kept, dropped):
+        _ok(_map(w, cs_dir, h, w.cs, clo, cs_plo))
+        _ok(_map(w, math_dir, mh, w.math, clo, math_plo))
+    # From spring: CLO 2 is discontinued, and MATH's curriculum no longer includes the course.
+    _ok(
+        _post(
+            cs_dir,
+            f"/api/v1/clos/{dropped}/changes",
+            {"change_class": "discontinuation", "effective_from_term_id": w.spring["id"]},
+            h,
+        )
+    )
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/curriculum/{w.math}",
+            {"active": False, "requirement": "elective", "effective_from_term_id": w.spring["id"]},
+            w.h,
+        )
+    )
+    fall = _ok(_section(w, cs_dir, h, "01"))
+    spring = _ok(_section(w, cs_dir, h, "01", term=w.spring["id"]))
+
+    def paths(s: dict[str, Any]) -> set[tuple[int, str, str]]:
+        v = _ok(_get(cs_dir, f"/api/v1/sections/{s['id']}/versions"), 200)
+        return {(m["clo_id"], m["program_code"], m["confirmation"]) for m in v["mappings"]}
+
+    cs_code, math_code = f"CS{w.tag}", f"MA{w.tag}"
+    assert paths(fall) == {
+        (kept, cs_code, "confirmed"),
+        (kept, math_code, "confirmed"),
+        (dropped, cs_code, "confirmed"),
+        (dropped, math_code, "confirmed"),
+    }
+    assert paths(spring) == {(kept, cs_code, "confirmed")}
+    v = _ok(_get(cs_dir, f"/api/v1/sections/{spring['id']}/versions"), 200)
+    assert [c["clo_id"] for c in v["clos"]] == [kept]
+
+    # A mapping needing confirmation stays listed, with its state (it does not yet count).
+    summer = _ok(_section(w, cs_dir, h, "01", term=w.summer["id"]))
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/curriculum/{w.math}",
+            {"active": True, "requirement": "elective", "effective_from_term_id": w.summer["id"]},
+            w.h,
+        )
+    )
+    _ok(
+        _post(
+            cs_dir,
+            f"/api/v1/clos/{kept}/changes",
+            {
+                "change_class": "revision",
+                "code": "CLO 1",
+                "description": "Revised.",
+                "effective_from_term_id": w.summer["id"],
+                "comparable_to_previous": False,
+            },
+            h,
+        )
+    )
+    assert (kept, math_code, "needs_confirmation") in paths(summer)

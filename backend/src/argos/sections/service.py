@@ -568,8 +568,12 @@ def bound_versions(
     conn: Connection, section_id: int, revision: int | None = None
 ) -> dict[str, Any]:
     """The course's CLO versions, and each curriculum program's CLO→PLO mapping versions,
-    in effect at the section's term sequence (a session reads its term's). Preliminary
-    reads use the current revision; a finalized section will use its own (I-8)."""
+    in effect at the section's term sequence (a session reads its term's). A mapping is
+    listed only on an applicable path for that term: the mapping, its CLO and its PLO are
+    in effect and active, and the program's curriculum includes the course then
+    (architecture §8.1; REV-034 I4-001). A mapping awaiting confirmation is listed with that
+    state; it does not count until confirmed (BR-R14). Preliminary reads use the current
+    revision; a finalized section will use its own (I-8)."""
     section = conn.execute(
         text("SELECT course_id, term_id FROM section WHERE id = :s"), {"s": section_id}
     ).one_or_none()
@@ -604,7 +608,14 @@ def bound_versions(
                 + in_effect_sql("clo_plo_mapping_version", "x", "m.id")
                 + " JOIN plo_version pv ON pv.id = "
                 + in_effect_sql("plo_version", "y", "m.plo_id")
-                + " WHERE c.course_id = :course AND v.active = 1 ORDER BY p.code, pv.code"
+                + " JOIN clo_version cv ON cv.id = "
+                + in_effect_sql("clo_version", "z", "m.clo_id")
+                + " JOIN program_course pc ON pc.program_id = m.program_id"
+                " AND pc.course_id = c.course_id"
+                " JOIN program_course_version iv ON iv.id = "
+                + in_effect_sql("program_course_version", "w", "pc.id")
+                + " WHERE c.course_id = :course AND v.active = 1 AND cv.status = 'active'"
+                " AND pv.status = 'active' AND iv.active = 1 ORDER BY p.code, pv.code"
             ),
             params,
         ).all()
