@@ -14,4 +14,10 @@ export default function globalSetup() {
     ).trim();
   process.env.E2E_USER = run(E2E_PASSWORD);
   process.env.E2E_USER_MUST_CHANGE = run(E2E_PASSWORD, "--must-change");
+  // One Administrator per browser project: a TOTP step can be used only once (replay refusal).
+  for (const project of ["CHROMIUM", "FIREFOX"]) {
+    const [username, secret] = run(E2E_PASSWORD, "--admin").split(" ");
+    process.env[`E2E_ADMIN_${project}`] = username;
+    process.env[`E2E_ADMIN_SECRET_${project}`] = secret;
+  }
 }

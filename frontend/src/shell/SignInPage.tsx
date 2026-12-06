@@ -1,11 +1,23 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Form } from "react-aria-components";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { api, setCsrfToken, toProblem } from "../api/client";
 import { Alert, Button, TextField, usePageTitle } from "../ui";
 import styles from "./pages.module.css";
 import { SESSION_KEY, useSession } from "./session";
+
+export const OIDC_FAILED =
+  "Single sign-on did not complete. Your account may not be linked or allowed to use it. Try again, or contact an Administrator.";
+
+/** Which sign-in methods to offer (public). If the server cannot say, offer local sign-in. */
+function useMethods() {
+  return useQuery({
+    queryKey: ["auth-methods"],
+    queryFn: async () => (await api.GET("/api/v1/auth/methods")).data ?? { local: true, oidc: false },
+    staleTime: Infinity,
+  });
+}
 
 export function SignInPage() {
   usePageTitle("Sign in");
@@ -19,6 +31,9 @@ export function SignInPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [params] = useSearchParams();
+  const oidcFailed = params.get("oidc") === "failed";
+  const methods = useMethods().data ?? { local: true, oidc: false };
 
   useEffect(() => {
     if (error) heading.current?.focus();
@@ -45,7 +60,8 @@ export function SignInPage() {
     }
     setCsrfToken(data.csrf_token);
     client.setQueryData(SESSION_KEY, data);
-    navigate(data.must_change_password ? "/account/password" : (state.from ?? "/"), { replace: true });
+    const next = data.must_change_password ? "/account/password" : data.totp_required ? "/account/totp" : (state.from ?? "/");
+    navigate(next, { replace: true });
   }
 
   return (
@@ -62,6 +78,27 @@ export function SignInPage() {
         )}
         {state.signedOut && !error && <Alert tone="success" title="You have signed out." />}
         {error && <Alert tone="error" title={error} />}
+        {oidcFailed && !error && <Alert tone="error" title={OIDC_FAILED} />}
+        {methods.oidc && (
+          <p>
+            {/* A full page navigation: the server redirects to the identity provider. */}
+            <a className={styles.oidc} href="/api/v1/auth/oidc/start">
+              Sign in with DSU single sign-on
+            </a>
+          </p>
+        )}
+        {methods.local ? localForm() : (
+          <details>
+            <summary>Break-glass sign-in (Administrators only)</summary>
+            {localForm()}
+          </details>
+        )}
+      </main>
+    </div>
+  );
+
+  function localForm() {
+    return (
         <Form onSubmit={(e) => void submit(e)}>
           <TextField label="Username" name="username" autoComplete="username" value={username} onChange={setUsername} isRequired />
           <TextField
@@ -77,7 +114,6 @@ export function SignInPage() {
             {pending ? "Signing in…" : "Sign in"}
           </Button>
         </Form>
-      </main>
-    </div>
-  );
+    );
+  }
 }

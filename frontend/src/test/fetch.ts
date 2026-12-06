@@ -40,6 +40,7 @@ export function session(overrides: Record<string, unknown> = {}) {
     auth_method: "local",
     mfa_satisfied: false,
     must_change_password: false,
+    totp_required: null,
     roles: [],
     is_instructor: false,
     navigation: ["home"],
