@@ -231,6 +231,7 @@ class UnitSchema(Schema):
 
 class UnitDetail(UnitSchema):
     can_import = fields.Boolean(required=True)
+    can_map = fields.Boolean(required=True)
 
 
 class MyUnit(UnitSchema):
@@ -405,7 +406,11 @@ def get_unit(unit_id: int) -> dict[str, Any]:
     with engine().connect() as conn:
         unit = evidence.get_unit(conn, unit_id)
         position = sections.unit_position(conn, unit_id)
-    return {**unit, "can_import": bool(authorize(g.principal, "unit.evidence.import", position))}
+    return {
+        **unit,
+        "can_import": bool(authorize(g.principal, "unit.evidence.import", position)),
+        "can_map": bool(authorize(g.principal, "unit.mapping.edit", position)),
+    }
 
 
 @blp.route("/units/<int:unit_id>/evidence", methods=["GET"])

@@ -51,12 +51,15 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
     ],
   },
   "/assessments/:id": {
-    title: "Adding evidence",
+    title: "Your section's assessment",
     body: [
+      "Four steps, in any order: 1 add evidence, 2 map it to CLOs, 3 review the preliminary results, 4 check and submit.",
       "Files are read on this computer. Only anonymous counts of scores are sent; names, IDs and the file itself never leave your browser.",
       "Use the standardized template, or enter scores by hand. Then enter the number of eligible students: enrolled at grading, excluding withdrawn students and the Test Student.",
       "With fewer than 5 eligible students, or no count, no scores are kept: the instruments are recorded as withheld.",
       "Saving the same evidence again changes nothing. Changed scores replace the saved ones, or are added as a separate administration if the assessment was given twice.",
+      "Mapping: tick the CLOs each instrument measures. Map either its total score or its individual questions, never both. Mapping questions counts more observations, so it gives the instrument more weight. Changes are saved as you make them.",
+      "Other sections of the same course this term: \"Copy mappings\" shows what will be copied, and what has no match, before anything changes.",
     ],
   },
   "/sections": {

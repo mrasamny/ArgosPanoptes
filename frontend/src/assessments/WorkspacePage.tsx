@@ -1,23 +1,30 @@
 import { type ChangeEvent, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
+import { Link, useParams, useSearchParams } from "react-router";
 import adminStyles from "../admin/admin.module.css";
 import { problemText, useInvalidate } from "../admin/data";
 import { STATUS } from "../sections/data";
 import { Breadcrumb } from "../shell/Layout";
 import { Alert, Button, tableStyles, usePageTitle } from "../ui";
 import styles from "./assessments.module.css";
-import { AKEYS, EDITABLE, FORMAT, useUnit, useUnitEvidence, type Unit, type UnitEvidence } from "./data";
+import { AKEYS, EDITABLE, FORMAT, useChecklist, useMappings, useUnit, useUnitEvidence, type Unit, type UnitEvidence } from "./data";
 import type { DraftInstrument } from "./evidence";
 import { REASON_LABEL } from "./evidence";
 import { ManualEntry } from "./ManualEntry";
+import { MappingStep } from "./MappingStep";
+import { Checklist, ReviewStep, SubmitStep } from "./ReviewStep";
 import { Distribution, ReviewImport } from "./ReviewImport";
 import { INSTRUCTIONS, parseStandardCsv, readFile, templateCsv } from "./standardCsv";
 
 type Message = { tone: "success" | "error"; text: string } | null;
 type Stage = { kind: "idle" } | { kind: "manual" } | { kind: "review"; instruments: DraftInstrument[]; format: "standard_csv" | "manual" };
 
-/** The section workspace, Step 1 — Evidence (UI design §6.2 – §6.4; S-04). One page per
- * reporting unit: a section or a section group (DB-04). */
+const STEPS = ["evidence", "mapping", "review", "submit"] as const;
+type Step = (typeof STEPS)[number];
+
+/** The section workspace (UI design §6.2 – §6.8; S-04): four steps, each a tab that can be
+ * revisited in any order, with its completeness shown. One page per reporting unit: a
+ * section or a section group (DB-04). The selected step is kept in the address. */
 export function WorkspacePage() {
   const id = Number(useParams().unit);
   const unit = useUnit(id);
@@ -36,11 +43,28 @@ export function WorkspacePage() {
 }
 
 function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) => void }) {
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("step");
+  const step: Step = STEPS.includes(requested as Step) ? (requested as Step) : "evidence";
+  const go = (next: string) => setParams(next === "evidence" ? {} : { step: next }, { replace: true });
   const evidence = useUnitEvidence(unit.id);
+  const mappings = useMappings(unit.id);
+  const checklist = useChecklist(unit.id);
+  const instruments = evidence.data?.instruments.length ?? 0;
+  const mapped = mappings.data?.instruments.filter((i) => i.components.some((c) => c.clo_ids.length > 0)).length ?? 0;
+  const warnings = checklist.data?.filter((i) => i.severity !== "information").length ?? 0;
+  const status: Record<Step, string> = {
+    evidence: instruments === 0 ? "nothing yet" : `${instruments} ${instruments === 1 ? "instrument" : "instruments"}`,
+    mapping: mappings.data ? `${mapped} of ${mappings.data.instruments.length} mapped` : "",
+    review: "preliminary",
+    submit: warnings === 0 ? "no warnings" : `${warnings} to check`,
+  };
+  const label: Record<Step, string> = { evidence: "1 Evidence", mapping: "2 Mapping", review: "3 Review", submit: "4 Submit" };
   const invalidate = useInvalidate();
   const [stage, setStage] = useState<Stage>({ kind: "idle" });
   const [fileError, setFileError] = useState<string[] | null>(null);
   const editable = unit.can_import && EDITABLE.has(unit.status);
+  const canMap = unit.can_map && EDITABLE.has(unit.status);
   // The template is built in the browser; it holds only synthetic examples.
   const template = useMemo(() => URL.createObjectURL(new Blob([templateCsv()], { type: "text/csv" })), []);
   useEffect(() => () => URL.revokeObjectURL(template), [template]);
@@ -71,28 +95,7 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
     await invalidate(AKEYS.all);
   }
 
-  return (
-    <>
-      <section className={adminStyles.section} aria-labelledby="unit-heading">
-        <h2 id="unit-heading" className="visually-hidden">
-          About this section
-        </h2>
-        <dl className={adminStyles.dl}>
-          <dt>Status</dt>
-          <dd>{STATUS[unit.status] ?? unit.status}</dd>
-          <dt>Instructors</dt>
-          <dd>{unit.instructors.map((i) => i.display_name).join(", ") || "—"}</dd>
-          <dt>Term</dt>
-          <dd>{unit.term_name}</dd>
-        </dl>
-        {unit.pending_assignment && (
-          <Alert tone="info" title="This section can be submitted, but it cannot be finalized until an Administrator assigns a responsible program." />
-        )}
-        {!EDITABLE.has(unit.status) && (
-          <Alert tone="info" title={unit.status === "not_required" ? "This section's assessment is marked not required. A Director can make it required again." : "This assessment has been submitted, so its evidence cannot change."} />
-        )}
-      </section>
-
+  const step1 = (
       <section className={adminStyles.section} aria-labelledby="evidence-heading">
         <h2 id="evidence-heading">1 Evidence</h2>
         {editable && (
@@ -152,6 +155,64 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
         {evidence.isError && <Alert tone="error" title={problemText(evidence.error)} />}
         {evidence.data && <Saved evidence={evidence.data} />}
       </section>
+  );
+
+  return (
+    <>
+      <section className={adminStyles.section} aria-labelledby="unit-heading">
+        <h2 id="unit-heading" className="visually-hidden">
+          About this section
+        </h2>
+        <dl className={adminStyles.dl}>
+          <dt>Status</dt>
+          <dd>{STATUS[unit.status] ?? unit.status}</dd>
+          <dt>Instructors</dt>
+          <dd>{unit.instructors.map((i) => i.display_name).join(", ") || "—"}</dd>
+          <dt>Term</dt>
+          <dd>{unit.term_name}</dd>
+        </dl>
+        {unit.pending_assignment && (
+          <Alert tone="info" title="This section can be submitted, but it cannot be finalized until an Administrator assigns a responsible program." />
+        )}
+        {!EDITABLE.has(unit.status) && (
+          <Alert tone="info" title={unit.status === "not_required" ? "This section's assessment is marked not required. A Director can make it required again." : "This assessment has been submitted, so its evidence cannot change."} />
+        )}
+      </section>
+
+      <Tabs selectedKey={step} onSelectionChange={(k) => go(String(k))} className={styles.tabs}>
+        <TabList aria-label="Assessment steps" className={styles.tabList}>
+          {STEPS.map((k) => (
+            <Tab key={k} id={k} className={styles.tab}>
+              <span className={styles.tabName}>{label[k]}</span>
+              <span className={styles.tabStatus}>{status[k]}</span>
+            </Tab>
+          ))}
+        </TabList>
+        <TabPanel id="evidence">
+          {step1}
+          <Checklist unitId={unit.id} step="evidence" />
+        </TabPanel>
+        <TabPanel id="mapping">
+          <section className={adminStyles.section} aria-labelledby="mapping-heading">
+            <h2 id="mapping-heading">2 Mapping</h2>
+            <p>Map each instrument to the CLOs it measures. Changes are saved as you make them.</p>
+            <Checklist unitId={unit.id} step="mapping" />
+            <MappingStep unitId={unit.id} editable={canMap} />
+          </section>
+        </TabPanel>
+        <TabPanel id="review">
+          <section className={adminStyles.section} aria-labelledby="review-step-heading">
+            <h2 id="review-step-heading">3 Review (preliminary)</h2>
+            <ReviewStep unitId={unit.id} active={step === "review"} />
+          </section>
+        </TabPanel>
+        <TabPanel id="submit">
+          <section className={adminStyles.section} aria-labelledby="submit-heading">
+            <h2 id="submit-heading">4 Submit</h2>
+            <SubmitStep unitId={unit.id} onGo={go} />
+          </section>
+        </TabPanel>
+      </Tabs>
       <p>
         <Link to="/assessments">Back to your assessments</Link>
       </p>

@@ -44,3 +44,69 @@
 .exclusions { margin: var(--space-3) 0; }
 
 .preview, .instrument { margin: var(--space-4) 0; }
+
+/* The four workspace steps (UI design §6.2): real tabs, keyboard operable (React Aria). */
+.tabs { margin-top: var(--space-4); }
+
+.tabList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-1);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.tab {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.tab[data-selected] {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 3px 0 var(--color-primary);
+}
+
+.tab[data-focus-visible] { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.tabName { font-weight: 600; }
+
+.tabStatus { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+.explain { margin: var(--space-3) 0; }
+
+.checklist { list-style: none; padding: 0; margin: var(--space-3) 0; display: grid; gap: var(--space-2); }
+
+.checklist li {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+}
+
+.checklist .blocking { border-left-color: var(--color-danger); background: var(--color-danger-surface); }
+
+.checklist .warning { border-left-color: var(--color-warning-text); background: var(--color-warning-surface); }
+
+.checklist .information { background: var(--color-info-surface); }
+
+.link {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.review { display: grid; gap: var(--space-1); justify-items: start; margin-top: var(--space-1); font-weight: normal; }

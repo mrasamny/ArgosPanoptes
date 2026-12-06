@@ -124,6 +124,17 @@ def _unit_evidence_import(principal: Principal, resource: Any) -> bool:
     return principal.is_administrator or principal.user_id in resource.instructor_ids
 
 
+@rule("unit.mapping.edit")
+def _unit_mapping_edit(principal: Principal, resource: Any) -> bool:
+    """Component→CLO mappings and the selection mode of a reporting unit's instruments: its
+    instructors (S), and an Administrator correcting assessment records (architecture §7,
+    "component→CLO mapping" row and note 1). Every write is audited. Directors do not map
+    (they may return the assessment for revision)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    return principal.is_administrator or principal.user_id in resource.instructor_ids
+
+
 @rule("assessment.list")
 def _assessment_list(principal: Principal, _resource: Any) -> bool:
     """Every signed-in user may list the units they teach; the list holds only those."""

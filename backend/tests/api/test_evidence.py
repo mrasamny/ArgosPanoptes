@@ -10,7 +10,6 @@ import json
 import os
 import tempfile
 import time
-from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -22,8 +21,8 @@ from sqlalchemy import Engine, text
 
 from argos.api.evidence import EvidencePayload
 from argos.evidence import payload as pl
-from tests.api.conftest import csrf, login
-from tests.api.curriculum_world import HTTPS, World, _events, _get, _ok, _post
+from tests.api.curriculum_world import HTTPS, _events, _get, _ok, _post
+from tests.api.evidence_world import Units, _teacher
 
 # --- Payload builders -------------------------------------------------------------------------
 
@@ -77,49 +76,6 @@ def payload(count: int | None, *instruments: dict[str, Any], fmt: str = "manual"
         "eligibility": {"basis": "declared", "count": count},
         "instruments": list(instruments),
     }
-
-
-@dataclass
-class Units:
-    w: World
-    one: int
-    two: int
-    section_one: int
-    section_two: int
-    teacher: FlaskClient
-    h: dict[str, str]
-    teacher_id: int
-    other: FlaskClient
-    other_h: dict[str, str]
-
-
-def _teacher(app: Flask, make_user: Any) -> tuple[FlaskClient, dict[str, str], int]:
-    uid, username = make_user()
-    c = app.test_client()
-    assert login(c, username).status_code == 200
-    return c, csrf(c), uid
-
-
-@pytest.fixture
-def units(world: World, app: Flask, make_user: Any) -> Units:
-    """CSC 201-01 and -02 in fall, each with its own instructor (AC-03.1)."""
-    w = world
-    teacher, h, teacher_id = _teacher(app, make_user)
-    other, other_h, other_id = _teacher(app, make_user)
-    ids = []
-    for number, uid in (("01", teacher_id), ("02", other_id)):
-        s = _ok(
-            _post(
-                w.admin,
-                f"/api/v1/courses/{w.course}/sections",
-                {"term_id": w.fall["id"], "section_number": number, "instructor_ids": [uid]},
-                w.h,
-            )
-        )
-        ids.append((s["reporting_unit_id"], s["id"]))
-    return Units(
-        w, ids[0][0], ids[1][0], ids[0][1], ids[1][1], teacher, h, teacher_id, other, other_h
-    )
 
 
 def _commit(c: FlaskClient, unit: int, body: Any, h: dict[str, str]) -> Any:
@@ -268,7 +224,10 @@ def test_ac_12_14_17_manual_entry_is_stored_exactly(units: Units, app_engine: En
     for e in events:
         assert e.reason is None
         values = json.loads(e.new_values)
-        assert "eligible_count" not in values and "20" not in json.dumps(values)
+        assert "eligible_count" not in values
+        # No count is written as a value; identifiers may be any number, so only the keys
+        # that hold identifiers or codes may carry one.
+        assert all(v != 20 for k, v in values.items() if not k.endswith(("_id", "_no"))), values
 
 
 # --- AC-14.3, AC-14.4, AC-14.5, AC-14.7, AC-15.2: declarations ---------------------------------

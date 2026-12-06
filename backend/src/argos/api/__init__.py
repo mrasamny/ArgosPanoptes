@@ -12,6 +12,7 @@ from argos.api import (
     errors,
     evidence,
     health,
+    mapping,
     meta,
     org,
     reference,
@@ -36,6 +37,7 @@ BLUEPRINTS = (
     curriculum.blp,
     sections.blp,
     evidence.blp,
+    mapping.blp,
 )
 
 API_DESCRIPTION = (

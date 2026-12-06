@@ -571,3 +571,25 @@ Backend paths are under `tests/api/` unless stated; `test_evidence.py` is abbrev
 | AC-03.4 | Re-run for every I-5 operation | `test_authorization.py`; E (refusals decided before the body is parsed) |
 | AC-34.1 | Part: every I-5 action (evidence saved, declaration, withheld record, assessment started) | Audit assertions in E (identifiers only; no count or score) |
 | NFR-USA-004 (I-5 screens) | axe-core: no violations | e2e: instructor journey (assessments list, workspace, manual entry, review, preview, saved evidence, revision choice) |
+
+### 5.7 I-6 Mapping and the Section Workspace
+
+Backend paths are under `tests/api/`; `test_mapping.py` is abbreviated **M**. "Unit" is `frontend/src/assessments/mapping.test.tsx`; "e2e" is `frontend/e2e/mapping.spec.ts`.
+
+| Criterion | Accepted at I-6 | Tests |
+|---|---|---|
+| AC-18.1 | Complete | M: `test_ac_18_1_and_18_3_the_mode_decides_what_can_be_mapped` (an item refused in Total mode with the mode named; one total only), `test_ac_18_2_…` (the total refused in Items mode); Unit: "shows a refusal with the mode named" |
+| AC-18.2 | Part: confirmation, removal of the mappings and audit while a draft or returned | M: `test_ac_18_2_mode_change_confirms_removes_and_is_audited` (refused without confirmation; new instrument version; mappings inactive; audit; refused when submitted, allowed when returned); Unit: "asks before a mode change removes mappings"; e2e: journey |
+| AC-18.3 | Complete | M: `test_ac_18_1_and_18_3_…` (one total to two CLOs; coverage), `test_ac_20_1_…` (two components to one CLO) |
+| AC-19.1 | Complete | M: `test_ac_19_1_and_19_2_copy_mappings` (proposal writes nothing; matched by identity; unmatched instrument and component reported; mode conflict reported; target's own mapping kept; caller must view the source; audited; idempotent); Unit: "previews a copy …"; e2e: journey |
+| AC-19.2 | Complete | M: `test_ac_19_1_and_19_2_…` (a spring section cannot copy from fall) |
+| AC-20.1 | Complete | M: `test_ac_20_1_preliminary_section_preview` (147/40 shown 3.68; N 20; distribution; CLO targets; contribution by instrument with mode and share; indirect excluded; insufficient and not assessed, never 0); Unit: "shows preliminary CLO results …"; e2e: journey (3.75 and 5.00) |
+| BR-R03 consistency query | Run after each scenario | M: `_consistency()` in every mapping test |
+| DB-11 / database design §5.6 step 3 | Complete | M: `test_the_first_mapping_starts_the_assessment_and_retiring_removes_mappings` |
+| Architecture §9: affected mappings flagged for review | Complete (REV-036 I6-001) | M: `test_i6_001_definition_changes_flag_each_mapping_until_reviewed`; Unit: "shows a mapping to a CLO no longer active … keeps each flagged mapping on its own" |
+| UI design §6.5: an operable grid for mappings to CLOs no longer active | Complete (REV-036 I6-002) | M: `test_i6_002_a_mapping_to_a_discontinued_clo_can_be_removed`; Unit: as above |
+| D-126: CLOs are the course's; a section cannot change them | Complete | M: `test_access_to_mapping_and_preview` (the section's instructor is refused creating or discontinuing a CLO) |
+| Validation checklist (UI design §6.6) | Complete | M: `test_validation_checklist`; Unit: "collects the checklist on the submit step …" |
+| AC-03.1, AC-03.4 | Re-run for every I-6 operation | M: `test_access_to_mapping_and_preview` (403 matching a unit that does not exist; Director R reads the preview, does not map; Administrator corrects) |
+| AC-34.1 | Part: every I-6 action (mapping changed, mode changed, mappings copied, mappings removed by a retirement) | Audit assertions in M |
+| NFR-USA-004 (I-6 screens) | axe-core: no violations | e2e: mapping grid, mode dialog, review, submit, copy dialog |

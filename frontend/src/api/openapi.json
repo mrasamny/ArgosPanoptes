@@ -333,6 +333,26 @@
         ],
         "type": "object"
       },
+      "CategoryCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "share": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "label",
+          "share"
+        ],
+        "type": "object"
+      },
       "CategorySet": {
         "additionalProperties": false,
         "properties": {
@@ -384,6 +404,68 @@
         ],
         "type": "object"
       },
+      "ChecklistItem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "description": "'blocking', 'warning' or 'information'",
+            "type": "string"
+          },
+          "step": {
+            "description": "The step that fixes it",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "severity",
+          "step"
+        ],
+        "type": "object"
+      },
+      "Clo": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clo_id",
+          "code",
+          "description"
+        ],
+        "type": "object"
+      },
+      "CloCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "mapped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clo_id",
+          "mapped"
+        ],
+        "type": "object"
+      },
       "CloCreate": {
         "additionalProperties": false,
         "properties": {
@@ -432,6 +514,137 @@
         ],
         "type": "object"
       },
+      "CloResult": {
+        "additionalProperties": false,
+        "properties": {
+          "attainment": {
+            "description": "Exact rational, e.g. 177/45",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attainment_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "type": "array"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "contribution": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentContribution"
+            },
+            "type": "array"
+          },
+          "datasets": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/NormalizedCount"
+            },
+            "type": "array"
+          },
+          "low_n": {
+            "type": "boolean"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "n": {
+            "description": "Observations, not students",
+            "type": "integer"
+          },
+          "statistics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloStatistics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloTargets1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attainment",
+          "attainment_display",
+          "categories",
+          "clo_id",
+          "code",
+          "contribution",
+          "datasets",
+          "description",
+          "distribution",
+          "low_n",
+          "methodology_version",
+          "n",
+          "statistics",
+          "status",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "CloStatistics": {
+        "additionalProperties": false,
+        "properties": {
+          "maximum": {
+            "type": "string"
+          },
+          "median": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          },
+          "q1": {
+            "type": "string"
+          },
+          "q3": {
+            "type": "string"
+          },
+          "sd": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "maximum",
+          "median",
+          "minimum",
+          "q1",
+          "q3",
+          "sd"
+        ],
+        "type": "object"
+      },
       "CloTargets": {
         "additionalProperties": false,
         "properties": {
@@ -448,6 +661,38 @@
         "required": [
           "history",
           "targets"
+        ],
+        "type": "object"
+      },
+      "CloTargets1": {
+        "additionalProperties": false,
+        "properties": {
+          "at_or_above_share": {
+            "type": "string"
+          },
+          "mean_met": {
+            "type": "boolean"
+          },
+          "mean_target": {
+            "type": "string"
+          },
+          "observation_threshold": {
+            "type": "string"
+          },
+          "percentage_met": {
+            "type": "boolean"
+          },
+          "percentage_target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at_or_above_share",
+          "mean_met",
+          "mean_target",
+          "observation_threshold",
+          "percentage_met",
+          "percentage_target"
         ],
         "type": "object"
       },
@@ -719,6 +964,135 @@
         },
         "required": [
           "confirm"
+        ],
+        "type": "object"
+      },
+      "CopyAdd": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_code": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clo_code",
+          "component"
+        ],
+        "type": "object"
+      },
+      "CopyInput": {
+        "additionalProperties": false,
+        "properties": {
+          "apply": {
+            "description": "False: report what would happen; true: apply it",
+            "type": "boolean"
+          },
+          "source_unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "apply",
+          "source_unit_id"
+        ],
+        "type": "object"
+      },
+      "CopyInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "items": {
+              "$ref": "#/components/schemas/CopyAdd"
+            },
+            "type": "array"
+          },
+          "already": {
+            "type": "integer"
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "mode_change": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "selection_mode": {
+            "type": "string"
+          },
+          "unmatched": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "add",
+          "already",
+          "conflicts",
+          "matched",
+          "mode_change",
+          "name",
+          "selection_mode",
+          "unmatched"
+        ],
+        "type": "object"
+      },
+      "CopyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "type": "integer"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/CopyInstrument"
+            },
+            "type": "array"
+          },
+          "source_mappings": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "applied",
+          "instruments",
+          "source_mappings"
+        ],
+        "type": "object"
+      },
+      "CopySource": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "mappings": {
+            "type": "integer"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "mappings",
+          "unit_id"
         ],
         "type": "object"
       },
@@ -2077,6 +2451,48 @@
         ],
         "type": "object"
       },
+      "InstrumentContribution": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "type": "integer"
+          },
+          "group_graded": {
+            "type": "boolean"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "selection_mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "share": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "components",
+          "group_graded",
+          "instrument",
+          "n",
+          "selection_mode",
+          "share",
+          "warning"
+        ],
+        "type": "object"
+      },
       "InstrumentInput": {
         "additionalProperties": false,
         "properties": {
@@ -2323,6 +2739,179 @@
         ],
         "type": "object"
       },
+      "MappedComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "component_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "level": {
+            "description": "'total' or 'item'",
+            "type": "string"
+          },
+          "max_score": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_clo_ids": {
+            "description": "CLOs whose mapping predates a change of the component's maximum or minimum and has not been reviewed since (architecture \u00a79)",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clo_ids",
+          "component_type",
+          "id",
+          "key",
+          "level",
+          "max_score",
+          "review_clo_ids",
+          "title"
+        ],
+        "type": "object"
+      },
+      "MappedInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/MappedComponent"
+            },
+            "type": "array"
+          },
+          "evidence_type": {
+            "type": "string"
+          },
+          "group_graded": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "selection_mode": {
+            "description": "'total' or 'items'",
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "components",
+          "evidence_type",
+          "group_graded",
+          "id",
+          "key",
+          "name",
+          "selection_mode",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "MappingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "component_id": {
+            "type": "integer"
+          },
+          "mapped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clo_id",
+          "component_id",
+          "mapped"
+        ],
+        "type": "object"
+      },
+      "MappingResult": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "mapped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changed",
+          "mapped"
+        ],
+        "type": "object"
+      },
+      "ModeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "Must be true: the instrument's mappings are removed",
+            "type": "boolean"
+          },
+          "selection_mode": {
+            "enum": [
+              "total",
+              "items"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm",
+          "selection_mode"
+        ],
+        "type": "object"
+      },
+      "ModeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "removed": {
+            "description": "Mappings removed",
+            "type": "integer"
+          },
+          "selection_mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "changed",
+          "removed",
+          "selection_mode"
+        ],
+        "type": "object"
+      },
       "MyUnit": {
         "additionalProperties": false,
         "properties": {
@@ -2401,6 +2990,22 @@
           "term_id",
           "term_name",
           "unit_kind"
+        ],
+        "type": "object"
+      },
+      "NormalizedCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "value"
         ],
         "type": "object"
       },
@@ -3397,6 +4002,22 @@
         ],
         "type": "object"
       },
+      "ReviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "component_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_id",
+          "component_id"
+        ],
+        "type": "object"
+      },
       "Revision": {
         "additionalProperties": false,
         "properties": {
@@ -3824,6 +4445,33 @@
           "reason",
           "row",
           "section_id"
+        ],
+        "type": "object"
+      },
+      "SectionPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/CloResult"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "preliminary": {
+            "type": "boolean"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clos",
+          "label",
+          "preliminary",
+          "unit_id"
         ],
         "type": "object"
       },
@@ -4464,6 +5112,9 @@
           "can_import": {
             "type": "boolean"
           },
+          "can_map": {
+            "type": "boolean"
+          },
           "course_id": {
             "type": "integer"
           },
@@ -4521,6 +5172,7 @@
         },
         "required": [
           "can_import",
+          "can_map",
           "course_id",
           "course_number",
           "course_title",
@@ -4569,6 +5221,43 @@
           "declaration",
           "instruments",
           "withheld"
+        ],
+        "type": "object"
+      },
+      "UnitMappings": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/Clo"
+            },
+            "type": "array"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CloCoverage"
+            },
+            "type": "array"
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/MappedInstrument"
+            },
+            "type": "array"
+          },
+          "other_clos": {
+            "description": "CLOs not active at the unit's term that still have an active mapping here: shown so it can be removed; they count in no result",
+            "items": {
+              "$ref": "#/components/schemas/Clo"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clos",
+          "coverage",
+          "instruments",
+          "other_clos"
         ],
         "type": "object"
       },
@@ -8050,6 +8739,43 @@
         }
       ]
     },
+    "/api/v1/units/{unit_id}/checklist": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The validation checklist (UI design \u00a76.6). Only \"no evidence\" blocks submission.",
+        "tags": [
+          "mapping"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
     "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
       "get": {
         "responses": {
@@ -8210,6 +8936,295 @@
           "evidence"
         ]
       }
+    },
+    "/api/v1/units/{unit_id}/instruments/{instrument_id}/mode": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        {
+          "in": "path",
+          "name": "instrument_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Change the instrument's selection mode (AC-18.2): `confirm` must be true, because the\ninstrument's mappings are removed. A new instrument version; audited.",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/mappings": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitMappings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Step 2: the course's CLOs in effect at the unit's term, and each instrument's mode,\ncomponents and current mappings (UI design \u00a76.5).",
+        "tags": [
+          "mapping"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Map or unmap one component to one CLO. Refused when the instrument's selection mode\ndoes not allow the component, with the mode named (AC-18.1; BR-R03). Audited.",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/mappings/copy": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Copy another section's mappings (AC-19.1): with `apply` false, report what would be\nadded, what is unmatched and what conflicts with BR-R03; with `apply` true, apply it.\nExisting mappings are kept. Audited.",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/mappings/review": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Keep one mapping after its component's maximum or minimum changed: recorded as a new\nversion, which clears that mapping's review flag only (architecture \u00a79). Audited.",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/mappings/sources": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CopySource"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The course's other sections and groups in the same term that the caller may view,\nwith their number of mappings (US-19; AC-19.2: no cross-term reuse).",
+        "tags": [
+          "mapping"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/units/{unit_id}/preview": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Preliminary section CLO results from the I-1 engine: attainment, N, distribution and\ncontribution by instrument, labelled preliminary (AC-20.1).",
+        "tags": [
+          "mapping"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
     },
     "/api/v1/units/{unit_id}/withheld": {
       "parameters": [
@@ -8877,6 +9892,10 @@
     {
       "description": "Instruments and anonymous evidence",
       "name": "evidence"
+    },
+    {
+      "description": "Component\u2192CLO mappings, the validation checklist and the section preview",
+      "name": "mapping"
     }
   ]
 }
