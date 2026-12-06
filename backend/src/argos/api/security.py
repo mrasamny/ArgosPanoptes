@@ -37,17 +37,16 @@ def public[G: Callable[..., Any]](fn: G) -> G:
 def requires(action: str, load: Callable[..., Any] | None = None) -> Callable[[F], F]:
     """Declare the operation's action; the decision is made before the view runs.
     `load(**view_args)` resolves the resource's position; a missing resource is refused
-    exactly like a forbidden one (403), so existence is never disclosed."""
+    exactly like a forbidden one (403), so existence is never disclosed. The decision is
+    made in the request hook, before the body or query is parsed."""
 
     def decorate(fn: F) -> F:
         @wraps(fn)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            principal: Principal | None = g.get("principal")
-            if principal is None:
-                raise ApiError(401, "Sign in to continue.")
-            resource = load(**kwargs) if load is not None else None
-            if not authorize(principal, action, resource):
-                raise ApiError(403, "You do not have permission for this action.")
+            # The request hook decided before the body was parsed (`install`); this is a
+            # second line of defence should the hook ever be bypassed.
+            if g.get("authorized_action") != action:
+                _decide(action, load, kwargs)
             return fn(*args, **kwargs)
 
         wrapper._argos_action = action  # type: ignore[attr-defined]
@@ -55,6 +54,16 @@ def requires(action: str, load: Callable[..., Any] | None = None) -> Callable[[F
         return wrapper  # type: ignore[return-value]
 
     return decorate
+
+
+def _decide(action: str, load: Callable[..., Any] | None, view_args: dict[str, Any]) -> None:
+    principal: Principal | None = g.get("principal")
+    if principal is None:
+        raise ApiError(401, "Sign in to continue.")
+    resource = load(**view_args) if load is not None else None
+    if not authorize(principal, action, resource):
+        raise ApiError(403, "You do not have permission for this action.")
+    g.authorized_action = action
 
 
 def check_declarations(app: Flask) -> None:
@@ -119,14 +128,11 @@ def install(app: Flask) -> None:
                     raise ApiError(401, "Sign in to continue.")
                 raise ApiError(403, "The request is missing a valid CSRF token. Reload the page.")
         # Decide before the request body or query is parsed, so a refused caller learns
-        # nothing from validation errors (AC-03.4). Operations whose decision needs the
-        # resource's position decide in `requires` once it is resolved.
+        # nothing from validation errors (AC-03.4). A resource's position is resolved from
+        # the path; a missing resource is refused like a forbidden one.
         action = getattr(view, "_argos_action", None)
-        if action is not None and getattr(view, "_argos_load", None) is None:
-            if g.principal is None:
-                raise ApiError(401, "Sign in to continue.")
-            if not authorize(g.principal, action):
-                raise ApiError(403, "You do not have permission for this action.")
+        if action is not None:
+            _decide(action, getattr(view, "_argos_load", None), dict(request.view_args or {}))
 
     @app.after_request
     def _headers(response: Response) -> Response:

@@ -66,3 +66,21 @@ class SectionResource:
     instructor_ids: frozenset[int]
     responsible_program: ProgramPosition | None  # None: course pending assignment (AC-06.5)
     curriculum_programs: tuple[ProgramPosition, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class CourseResource:
+    """A course's position, resolved at access time (architecture §7 "P", "U" and "R").
+
+    - `owning_units`: the course's owning unit and the college above it;
+    - `unit_program_ids`: programs owned by the course's owning unit, whose Directors are
+      Directors of that unit (US-08, AC-08.1; I-3 report §5);
+    - `curriculum_programs`: programs whose curriculum currently includes the course;
+    - `responsible_program`: None while the course is pending assignment (AC-06.5).
+    """
+
+    course_id: int
+    owning_units: frozenset[int]
+    unit_program_ids: frozenset[int]
+    curriculum_programs: tuple[ProgramPosition, ...]
+    responsible_program: ProgramPosition | None

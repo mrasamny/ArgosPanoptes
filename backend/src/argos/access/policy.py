@@ -14,8 +14,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from argos.access.model import Principal, SectionResource
-from argos.access.scope import covers
+from argos.access.model import CourseResource, Principal, ProgramPosition, SectionResource
+from argos.access.scope import covers, covers_owning_unit
 
 Rule = Callable[[Principal, Any], bool]
 
@@ -161,3 +161,73 @@ def _term_read(principal: Principal, _resource: Any) -> bool:
     """Terms, sessions and periods are read by every signed-in user, instructors included
     (architecture §7: r in every column)."""
     return True
+
+
+# --- Curriculum (architecture §7: courses, CLOs, PLOs, targets, mappings; US-06 – US-10) ---
+
+
+def _program_reader(principal: Principal, program: ProgramPosition) -> bool:
+    """The "r" cells are read-only grants of the same scopes (D-034)."""
+    return (
+        principal.is_administrator
+        or covers(principal, program, "director", "read")
+        or covers(principal, program, "stakeholder", "read")
+    )
+
+
+@rule("curriculum.read")
+def _curriculum_read(principal: Principal, _resource: Any) -> bool:
+    """The course list and course pages: Administrators, Directors and stakeholders. Shared
+    courses are owned by other units, so a Director reads courses outside their scope
+    (UI design §9.3: "owned by Mathematics"). Instructors read their courses from I-4."""
+    return _reader(principal)
+
+
+@rule("program.curriculum.read")
+def _program_curriculum_read(principal: Principal, resource: Any) -> bool:
+    return isinstance(resource, ProgramPosition) and _program_reader(principal, resource)
+
+
+@rule("program.curriculum.manage")
+def _program_curriculum_manage(principal: Principal, resource: Any) -> bool:
+    """PLOs, targets, performance categories, CLO→PLO and PLO→outcome mappings, expected
+    evidence, framework adoption and the program's curriculum inclusions: Administrator
+    (I) or a Director with manage scope over the program (P)."""
+    if not isinstance(resource, ProgramPosition):
+        return False
+    return principal.is_administrator or covers(principal, resource, "director", "manage")
+
+
+@rule("course.create")
+def _course_create(principal: Principal, _resource: Any) -> bool:
+    """Administrators, and Directors with manage scope somewhere: a Director's course must
+    be included in a curriculum they manage, checked per program (AC-11.8)."""
+    return principal.is_administrator or any(
+        g.role == "director" and g.access == "manage" for g in principal.grants
+    )
+
+
+@rule("course.manage")
+def _course_manage(principal: Principal, resource: Any) -> bool:
+    """A course's attributes: Administrator, or a Director with manage scope over a
+    program whose curriculum includes it (P)."""
+    if not isinstance(resource, CourseResource):
+        return False
+    return principal.is_administrator or any(
+        covers(principal, p, "director", "manage") for p in resource.curriculum_programs
+    )
+
+
+@rule("course.assign_responsible")
+def _course_assign_responsible(principal: Principal, resource: Any) -> bool:
+    """Only an Administrator sets or clears the responsible program (AC-06.1)."""
+    return principal.is_administrator
+
+
+@rule("clo.manage")
+def _clo_manage(principal: Principal, resource: Any) -> bool:
+    """CLOs and CLO targets: Administrator, or a Director with manage scope over the
+    course's owning unit (U; AC-08.1)."""
+    if not isinstance(resource, CourseResource):
+        return False
+    return principal.is_administrator or covers_owning_unit(principal, resource, "director")

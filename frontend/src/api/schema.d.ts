@@ -430,6 +430,519 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clos/{clo_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clo_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The change dialog (AC-07.2): correction, revision, replacement or discontinuation.
+         *     A revision flags other programs' mappings "needs confirmation" (AC-08.2).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clo_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OutcomeChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clos/{clo_id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clo_id: number;
+            };
+            cookie?: never;
+        };
+        /** A CLO's targets in effect: its own, else the institution's (AC-08.3). */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    clo_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CloTargets"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clo_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TargetChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Revision"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every course, its current curriculum programs and responsible program (UI §9.4). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseItem"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /**
+         * A course with its curriculum inclusions and, for an Administrator, a responsible
+         *     program, created together (AC-06.1). A Director includes it only in programs they
+         *     manage and cannot assign a responsible program (AC-11.8).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CourseCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created1"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk course import (AC-11.8, AC-11.9). The file is parsed in the browser
+         *     (architecture §8.2); each row is applied atomically and reported with its reason.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ImportInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseDetail"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** CRS-001 attributes, edited in place and audited (AC-06.4). */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The record's `version` as last read; a stale value returns 412. */
+                    "If-Match": string;
+                };
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CourseUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseDetail"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/clos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        /** The course's CLOs with the version in effect at the term and their history. */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OutcomeItem"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CloCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created1"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/curriculum/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Include, change (required or elective) or end the course's inclusion in the
+         *     program's curriculum from a term (AC-06.1, AC-06.2, AC-06.6).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    course_id: number;
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InclusionChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Revision"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/responsible-program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or clear (null) the responsible program; Administrators only (AC-06.1). */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The record's `version` as last read; a stale value returns 412. */
+                    "If-Match": string;
+                };
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResponsibleInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseDetail"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The programs whose curriculum the user may read, and whether they may manage it. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProgramSummary"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/frameworks": {
         parameters: {
             query?: never;
@@ -909,6 +1422,52 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/plos/{plo_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plo_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The change dialog (AC-07.2): correction, revision, replacement or discontinuation. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    plo_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OutcomeChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/programs": {
         parameters: {
             query?: never;
@@ -1021,6 +1580,571 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /** The program's performance categories in effect at the term, lowest first (MR-44). */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategorySet"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /** A Director records the program's categories from a term (MR-44, D-081). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Revision"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/clo-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Map a CLO to a PLO from a term, or end the mapping (AC-10.1). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CloMappingChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created1"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /** Mappings flagged after another unit revised a shared CLO (AC-08.2). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Confirmation"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/confirmations/{mapping_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+                mapping_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                    mapping_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmationDecision"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/expected-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    term?: number | null;
+                    period?: number | null;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Expected"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        /** Designate the CLOs expected to produce evidence for a term or period (AC-10.4). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExpectedInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpectedChange"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /** The curriculum map and gap analysis for a term (AC-10.2, AC-10.5). */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurriculumMap"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/outcome-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Map a PLO to a framework outcome from a term, or end it (AC-09.4). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OutcomeMappingChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created1"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/plos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OutcomeItem"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /** AC-07.4: a PLO with a code, title, description and effective term. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PloCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created1"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/plos/adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * AC-09.2: one PLO per framework outcome, from the framework text, with a 1:1
+         *     mapping.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdoptInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Adopted"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/programs/{program_id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The three measures in effect for the program and each PLO, with where each value
+         *     comes from (BR-R11; AC-07.3, AC-07.5), and the recorded versions.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProgramTargets"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /** Set or clear a program target, or a PLO's own target, from a term. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProgramTargetChange"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Revision"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/settings": {
@@ -1812,6 +2936,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdoptInput: {
+            effective_from_term_id: number;
+            outcome_ids: number[];
+        };
+        Adopted: {
+            plo_ids: number[];
+        };
         Agency: {
             frameworks: components["schemas"]["Framework"][];
             id: number;
@@ -1845,8 +2976,133 @@ export interface components {
             offset: number;
             total: number;
         };
+        Category: {
+            label: string;
+            lower_bound: number;
+        };
+        CategoryChange: {
+            categories: components["schemas"]["Category"][];
+            effective_from_term_id: number;
+        };
+        CategorySet: {
+            categories: components["schemas"]["Category"][];
+            effective_from_code: string | null;
+            /** @description Null: the initial MR-44 set */
+            version_no: number | null;
+        };
+        ChangeResult: {
+            flagged_mapping_ids: number[];
+            replacement_id?: number;
+            version_no?: number;
+        };
+        CloCreate: {
+            code: string;
+            description: string;
+            effective_from_term_id: number;
+        };
+        CloMappingChange: {
+            active: boolean;
+            clo_id: number;
+            effective_from_term_id: number;
+            plo_id: number;
+        };
+        CloTargets: {
+            history: components["schemas"]["TargetHistory"][];
+            targets: components["schemas"]["Targets"];
+        };
+        CloText: {
+            code: string;
+            description: string;
+        };
+        Confirmation: {
+            clo_id: number;
+            course: string;
+            effective_from_code: string;
+            effective_from_term_id: number;
+            mapping_id: number;
+            owning_unit_name: string;
+            plo_code: string;
+            plo_id: number;
+            previous: components["schemas"]["CloText"] | null;
+            revised: components["schemas"]["CloText"] | null;
+        };
+        ConfirmationDecision: {
+            /** @description True confirms; false ends the mapping */
+            confirm: boolean;
+        };
+        CourseCreate: {
+            credits: string;
+            first_effective_term_id: number;
+            inclusions?: components["schemas"]["InclusionInput"][];
+            number: string;
+            owning_unit_id: number;
+            /** @default null */
+            responsible_program_id: number | null;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            subject: string;
+            title: string;
+        };
+        CourseDetail: {
+            can_assign_responsible: boolean;
+            /** @description May edit attributes */
+            can_manage: boolean;
+            /** @description Owning-unit Director or Administrator (AC-08.1) */
+            can_manage_clos: boolean;
+            credits: number;
+            first_effective_term_id: number;
+            first_term_code: string;
+            id: number;
+            inclusions: components["schemas"]["Inclusion"][];
+            /** @description Programs whose inclusion the user may change */
+            manageable_program_ids: number[];
+            number: string;
+            owning_unit_id: number;
+            owning_unit_name: string;
+            responsible_program_id: number | null;
+            status: string;
+            subject: string;
+            title: string;
+            version: number;
+        };
+        CourseItem: {
+            credits: number;
+            id: number;
+            number: string;
+            owning_unit_id: number;
+            owning_unit_name: string;
+            programs: components["schemas"]["ProgramRef"][];
+            responsible_program_code: string | null;
+            responsible_program_id: number | null;
+            status: string;
+            subject: string;
+            title: string;
+            version: number;
+        };
+        CourseUpdate: {
+            credits?: string;
+            number?: string;
+            /** @enum {string} */
+            status?: "active" | "inactive";
+            subject?: string;
+            title?: string;
+        };
         Created: {
             id: number;
+        };
+        Created1: {
+            id: number;
+        };
+        CurriculumMap: {
+            clos: components["schemas"]["MapClo"][];
+            courses: components["schemas"]["MapCourse"][];
+            gaps: components["schemas"]["Gaps"];
+            mappings: components["schemas"]["MapMapping"][];
+            outcome_mappings: components["schemas"]["MapOutcomeLink"][];
+            plos: components["schemas"]["MapPlo"][];
         };
         Error: {
             /** @description Error code */
@@ -1859,6 +3115,20 @@ export interface components {
             message?: string;
             /** @description Error name */
             status?: string;
+        };
+        Expected: {
+            clo_ids: number[];
+        };
+        ExpectedChange: {
+            added: number[];
+            removed: number[];
+        };
+        ExpectedInput: {
+            clo_ids: number[];
+            /** @default null */
+            period_id: number | null;
+            /** @default null */
+            term_id: number | null;
         };
         Framework: {
             id: number;
@@ -1885,6 +3155,12 @@ export interface components {
             label: string;
             outcomes?: components["schemas"]["OutcomeCreate"][];
         };
+        Gaps: {
+            plos_with_several_paths: components["schemas"]["SeveralPaths"][];
+            plos_without_contributing_courses: number[];
+            unmapped_clos: number[];
+            unmapped_plos: number[];
+        };
         HealthResponse: {
             database: string;
             purge_guard: string;
@@ -1902,9 +3178,111 @@ export interface components {
             issuer: string;
             subject: string;
         };
+        ImportCurriculum: {
+            program: string;
+            requirement: string;
+            term: string;
+        };
+        ImportInput: {
+            rows: components["schemas"]["ImportRow"][];
+        };
+        ImportResult: {
+            created: number;
+            rejected: number;
+            results: components["schemas"]["ImportRowResult"][];
+        };
+        ImportRow: {
+            /** @default  */
+            credits: string;
+            curricula?: components["schemas"]["ImportCurriculum"][];
+            /** @default  */
+            first_term: string;
+            /** @default  */
+            number: string;
+            /** @default  */
+            owning_unit: string;
+            /** @default  */
+            responsible_program: string;
+            /** @default active */
+            status: string;
+            /** @default  */
+            subject: string;
+            /** @default  */
+            title: string;
+        };
+        ImportRowResult: {
+            course_id: number | null;
+            created: boolean;
+            reason: string | null;
+            row: number;
+        };
+        Inclusion: {
+            active: boolean;
+            program_code: string;
+            program_id: number;
+            program_name: string;
+            requirement: string | null;
+            versions: components["schemas"]["InclusionVersion"][];
+        };
+        InclusionChange: {
+            active: boolean;
+            effective_from_term_id: number;
+            /** @enum {string} */
+            requirement: "required" | "elective";
+        };
+        InclusionInput: {
+            effective_from_term_id: number;
+            program_id: number;
+            /** @enum {string} */
+            requirement: "required" | "elective";
+        };
+        InclusionVersion: {
+            active: boolean;
+            effective_from_code: string;
+            effective_from_term_id: number;
+            requirement: string;
+            revision_no: number;
+            version_no: number;
+        };
         LoginRequest: {
             password: string;
             username: string;
+        };
+        MapClo: {
+            code: string;
+            course_id: number;
+            description: string;
+            id: number;
+            version_id: number;
+        };
+        MapCourse: {
+            id: number;
+            number: string;
+            owning_unit_id: number;
+            owning_unit_name: string;
+            requirement: string;
+            shared: boolean;
+            subject: string;
+            title: string;
+        };
+        MapMapping: {
+            clo_id: number;
+            confirmation: string;
+            id: number;
+            plo_id: number;
+        };
+        MapOutcomeLink: {
+            framework_name: string;
+            framework_version: string;
+            outcome_code: string;
+            outcome_id: number;
+            plo_id: number;
+        };
+        MapPlo: {
+            code: string;
+            id: number;
+            title: string;
+            version_id: number;
         };
         OneTimePassword: {
             one_time_password: string;
@@ -1939,12 +3317,52 @@ export interface components {
             id: number;
             text: string;
         };
+        OutcomeChange: {
+            /** @enum {string} */
+            change_class: "correction" | "revision" | "replacement" | "discontinuation";
+            code?: string;
+            /** @description Revision (D-032) */
+            comparable_to_previous?: boolean;
+            description?: string;
+            /** @description Revision, replacement, discontinuation */
+            effective_from_term_id?: number;
+            justification?: string;
+            title?: string;
+            /** @description Correction: the version to correct */
+            version_id?: number;
+        };
         OutcomeCreate: {
             code: string;
             text: string;
         };
+        OutcomeItem: {
+            adopted_outcome_id?: number | null;
+            id: number;
+            in_effect: components["schemas"]["OutcomeVersion"] | null;
+            replaces_id: number | null;
+            versions: components["schemas"]["OutcomeVersion"][];
+        };
+        OutcomeMappingChange: {
+            active: boolean;
+            effective_from_term_id: number;
+            outcome_id: number;
+            plo_id: number;
+        };
         OutcomeUpdate: {
             text: string;
+        };
+        OutcomeVersion: {
+            change_class: string;
+            code: string;
+            comparable_to_previous: boolean | null;
+            description: string;
+            effective_from_code: string;
+            effective_from_term_id: number;
+            id: number;
+            revision_no: number;
+            status: string;
+            title?: string;
+            version_no: number;
         };
         PaginationMetadata: {
             /** @description First available page number. */
@@ -1983,6 +3401,16 @@ export interface components {
             name?: string;
             term_ids?: number[];
         };
+        PloCreate: {
+            code: string;
+            description: string;
+            effective_from_term_id: number;
+            title: string;
+        };
+        PloTargets: {
+            plo_id: number;
+            targets: components["schemas"]["Targets"];
+        };
         Program: {
             code: string;
             id: number;
@@ -2000,6 +3428,31 @@ export interface components {
             name: string;
             owning_unit_id: number;
         };
+        ProgramRef: {
+            code: string;
+            id: number;
+        };
+        ProgramSummary: {
+            can_manage: boolean;
+            code: string;
+            id: number;
+            name: string;
+            owning_unit_name: string;
+        };
+        ProgramTargetChange: {
+            effective_from_term_id: number;
+            /** @enum {string} */
+            key: "mean_target" | "observation_threshold" | "percentage_target";
+            /** @default null */
+            plo_id: number | null;
+            /** @description Empty or null clears it */
+            value: string | null;
+        };
+        ProgramTargets: {
+            history: components["schemas"]["TargetHistory"][];
+            plos: components["schemas"]["PloTargets"][];
+            program: components["schemas"]["Targets"];
+        };
         ProgramUpdate: {
             code?: string;
             /** @enum {string} */
@@ -2007,6 +3460,12 @@ export interface components {
             name?: string;
             /** @enum {string} */
             status?: "active" | "discontinued";
+        };
+        ResponsibleInput: {
+            program_id: number | null;
+        };
+        Revision: {
+            revision_no: number;
         };
         RoleAssignment: {
             access: string;
@@ -2091,6 +3550,11 @@ export interface components {
             /** @description Fixed at 5 (AC-15.5); not configurable */
             small_population_k: number;
         };
+        SeveralPaths: {
+            clo_ids: number[];
+            course_count: number;
+            plo_id: number;
+        };
         SignInMethodUpdate: {
             enabled: boolean;
             /** @enum {string} */
@@ -2100,6 +3564,32 @@ export interface components {
             /** @description False: only the break-glass Administrator signs in locally */
             local: boolean;
             oidc: boolean;
+        };
+        TargetChange: {
+            effective_from_term_id: number;
+            /** @enum {string} */
+            key: "mean_target" | "observation_threshold" | "percentage_target";
+            /** @description Empty or null clears it */
+            value: string | null;
+        };
+        TargetHistory: {
+            effective_from_code: string;
+            effective_from_term_id: number;
+            revision_no: number;
+            scope_id: number;
+            setting_key: string;
+            value: number | null;
+            version_no: number;
+        };
+        TargetValue: {
+            /** @description institution, program, plo or clo */
+            source: string;
+            value: number;
+        };
+        Targets: {
+            mean_target: components["schemas"]["TargetValue"];
+            observation_threshold: components["schemas"]["TargetValue"];
+            percentage_target: components["schemas"]["TargetValue"];
         };
         Term: {
             academic_year: string;
