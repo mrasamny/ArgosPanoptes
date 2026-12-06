@@ -31,6 +31,8 @@ test("an instructor reads the preliminary course report accessibly (I-7)", async
 
   // Evidence (6 × 4.00, 4 × 3.00) mapped by its total to CLO 1.
   await page.goto(`/assessments/${unit}`);
+  // The heading names the term once the section has loaded: "label · course · term".
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(" · ");
   const heading = (await page.getByRole("heading", { level: 1 }).textContent()) ?? "";
   const termName = heading.split(" · ").pop() ?? "";
   await page.getByLabel("Choose a CSV file").setInputFiles({ name: "exam.csv", mimeType: "text/csv", buffer: CSV });
