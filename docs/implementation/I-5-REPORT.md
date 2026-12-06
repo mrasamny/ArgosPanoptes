@@ -148,5 +148,6 @@ None of these changes approved behaviour. Items 1 – 3 interpret the architectu
 |---|---|---|---|---|
 | 47687695701 | `4df87cd`* | Passed | Passed | Passed |
 | 47688287642 | `9e819d4` | Passed | Passed | Passed |
+| 47702418192 | `28c7eb6` (REV-035 corrections) | Passed | Passed | Passed |
 
 \* The commit before the AC-17.4 classifier and the documentation. Every job of the final commit passed, including the three evidence end-to-end tests with axe on Chromium and Firefox.

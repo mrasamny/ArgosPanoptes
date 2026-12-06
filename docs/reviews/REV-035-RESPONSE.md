@@ -86,7 +86,7 @@ Both fail against the previous check.
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium | **11 passed** |
 | OpenAPI document | Regenerated; unchanged |
-| CI | Recorded in `I-5-REPORT.md` §10 once the push has run |
+| CI | **Passed:** run 47702418192 at `28c7eb6` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 
