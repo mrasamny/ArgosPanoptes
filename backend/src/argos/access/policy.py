@@ -232,3 +232,65 @@ def _clo_manage(principal: Principal, resource: Any) -> bool:
     if not isinstance(resource, CourseResource):
         return False
     return principal.is_administrator or covers_owning_unit(principal, resource, "director")
+
+
+# --- Sections and instructors (architecture §7: sections, groups, instructor assignment,
+# "not required"; US-11; AC-01.2) --------------------------------------------------------
+
+
+def _any_manage_director(principal: Principal) -> bool:
+    return any(g.role == "director" and g.access == "manage" for g in principal.grants)
+
+
+@rule("section.list")
+def _section_list(principal: Principal, _resource: Any) -> bool:
+    """Every signed-in user may ask for a term's sections; the list holds only the
+    sections each may read (`section.read`), as a query predicate (architecture §13)."""
+    return True
+
+
+@rule("section.read")
+def _section_read(principal: Principal, resource: Any) -> bool:
+    """Administrator (I); a Director or stakeholder with any access over a program whose
+    curriculum includes the course (P, r); the section's instructors (S)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    if principal.is_administrator or principal.user_id in resource.instructor_ids:
+        return True
+    programs = resource.curriculum_programs + (
+        (resource.responsible_program,) if resource.responsible_program else ()
+    )
+    return any(
+        covers(principal, p, "director", "read") or covers(principal, p, "stakeholder", "read")
+        for p in programs
+    )
+
+
+@rule("section.manage")
+def _section_manage(principal: Principal, resource: Any) -> bool:
+    """Edit a section, its instructors, its group and "not required": Administrator, or a
+    Director with manage scope over a program whose curriculum includes the course (P)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    return principal.is_administrator or any(
+        covers(principal, p, "director", "manage") for p in resource.curriculum_programs
+    )
+
+
+@rule("section.create")
+def _section_create(principal: Principal, resource: Any) -> bool:
+    """A section of a course: Administrator, or a Director with manage scope over a program
+    whose curriculum includes the course (P)."""
+    if not isinstance(resource, CourseResource):
+        return False
+    return principal.is_administrator or any(
+        covers(principal, p, "director", "manage") for p in resource.curriculum_programs
+    )
+
+
+for _action in ("section.import", "section.group.create", "instructor.create", "instructor.search"):
+    # Administrators and Directors with manage scope somewhere; each section or course the
+    # request names is checked against `section.manage` or `section.create` (AC-01.2, AC-11.2).
+    rule(_action)(
+        lambda principal, _resource: principal.is_administrator or _any_manage_director(principal)
+    )

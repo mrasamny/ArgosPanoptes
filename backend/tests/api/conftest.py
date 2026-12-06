@@ -158,4 +158,6 @@ def login(client: FlaskClient, username: str, password: str = PASSWORD) -> Any:
     )
 
 
+from tests.api.curriculum_world import world  # noqa: E402, F401  (shared fixture)
+
 __all__ = ["ADMIN", "PASSWORD", "STAKEHOLDER", "TEST_DB", "csrf", "grant", "login"]

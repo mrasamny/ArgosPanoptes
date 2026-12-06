@@ -18,7 +18,7 @@ from sqlalchemy import text
 
 from argos.access import positions
 from argos.access.policy import authorize
-from argos.api.common import IF_MATCH_PARAM, actor, engine, if_match, request_id
+from argos.api.common import IF_MATCH_PARAM, Created, actor, engine, if_match, request_id
 from argos.api.security import requires
 from argos.curriculum import courses, mappings, outcomes
 from argos.curriculum.common import Context
@@ -64,10 +64,6 @@ def _may(action: str, resource: Any) -> bool:
 
 class TermArgs(Schema):
     term = fields.Integer(required=True, metadata={"description": "Term or session id"})
-
-
-class Created(Schema):
-    id = fields.Integer(required=True)
 
 
 class Revision(Schema):

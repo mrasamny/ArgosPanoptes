@@ -10,7 +10,7 @@ from flask.typing import ResponseReturnValue
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields, validate
 
-from argos.api.common import PageArgs, actor, engine, page, request_id
+from argos.api.common import Created, PageArgs, actor, engine, page, request_id
 from argos.api.security import requires
 from argos.audit import service as audit
 from argos.curriculum import frameworks
@@ -76,10 +76,6 @@ class FrameworkVersionCreate(Schema):
     effective_from_term_id = fields.Integer(required=True)
     effective_to_term_id = fields.Integer(load_default=None, allow_none=True)
     outcomes = fields.List(fields.Nested(OutcomeCreate), load_default=list)
-
-
-class Created(Schema):
-    id = fields.Integer(required=True)
 
 
 def _fctx() -> frameworks.Context:

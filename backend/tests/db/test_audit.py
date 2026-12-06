@@ -27,11 +27,11 @@ def test_records_user_time_entity_action_and_values(conn: Connection) -> None:
         actor=Actor("user", uid, "local"),
         action="update",
         entity_type="program",
-        entity_id=42,
+        entity_id=4_200_000_042,  # no real program has this id; other tests audit programs
         previous={"name": "Computer Science", "target": Decimal("3.50")},
         new={"name": "Computing", "target": Decimal("3.75")},
     )
-    [event] = events_for(conn, "program", 42)
+    [event] = events_for(conn, "program", 4_200_000_042)
     assert event.actor_user_id == uid
     assert event.action == "update"
     assert event.occurred_at is not None

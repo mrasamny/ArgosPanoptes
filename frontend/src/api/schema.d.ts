@@ -606,7 +606,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Created1"];
+                        "application/json": components["schemas"]["Created"];
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
@@ -794,7 +794,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Created1"];
+                        "application/json": components["schemas"]["Created"];
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
@@ -901,6 +901,52 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses/{course_id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AC-11.1, AC-11.7: a section of the course with its instructors. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SectionCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1168,6 +1214,79 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/instructors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active accounts whose name or username contains the text, for assigning to a
+         *     section: name and username only, at most 20.
+         */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Person"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /**
+         * AC-01.2: the reduced form. An instructor account is created with a one-time password
+         *     (shown once; changed at first sign-in) and assigned to sections the caller manages. It
+         *     has no role: its only access is to those sections. Both actions are audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstructorCreated"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1689,7 +1808,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Created1"];
+                        "application/json": components["schemas"]["Created"];
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
@@ -1938,7 +2057,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Created1"];
+                        "application/json": components["schemas"]["Created"];
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
@@ -2010,7 +2129,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Created1"];
+                        "application/json": components["schemas"]["Created"];
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
@@ -2142,6 +2261,500 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/section-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Group"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /** AC-11.3: group sections of one course and term from a combined Canvas shell. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GroupCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/section-groups/{group_id}/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    group_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RequiredInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Status"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The term's sections the caller may read (AC-03.1): all for Administrators, those of
+         *     courses in the curricula of programs in scope for Directors and stakeholders, and an
+         *     instructor's own.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk section import (AC-11.2, AC-11.9): each valid row is created with its instructor
+         *     assignments; each invalid row is reported with its reason. No account is created.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SectionImportInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SectionImportResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every section and group of the term the caller may read, with its assessment status
+         *     and whether its course is pending assignment (AC-11.5, AC-06.5).
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Term or session id */
+                    term: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProgressItem"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    section_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Section number, CRN or Canvas ID (AC-11.7), audited. */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The record's `version` as last read; a stale value returns 412. */
+                    "If-Match": string;
+                };
+                path: {
+                    section_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SectionUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}/instructors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign an existing account; it gains access to this section only (AC-11.7). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    section_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}/instructors/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    section_id: number;
+                    user_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Section"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the section's assessment not required (with a reason), or required again
+         *     (AC-11.4).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    section_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RequiredInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Status"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        /** The CLO and CLO→PLO mapping versions in effect at the section's term (AC-11.6). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    section_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BoundVersions"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2977,6 +3590,26 @@ export interface components {
             offset: number;
             total: number;
         };
+        BoundClo: {
+            clo_id: number;
+            code: string;
+            description: string;
+            effective_from_code: string;
+            version_id: number;
+            version_no: number;
+        };
+        BoundMapping: {
+            clo_id: number;
+            confirmation: string;
+            plo_code: string;
+            plo_id: number;
+            program_code: string;
+            version_no: number;
+        };
+        BoundVersions: {
+            clos: components["schemas"]["BoundClo"][];
+            mappings: components["schemas"]["BoundMapping"][];
+        };
         Category: {
             label: string;
             /** @description Exact decimal */
@@ -3097,9 +3730,6 @@ export interface components {
         Created: {
             id: number;
         };
-        Created1: {
-            id: number;
-        };
         CurriculumMap: {
             clos: components["schemas"]["MapClo"][];
             courses: components["schemas"]["MapCourse"][];
@@ -3164,6 +3794,30 @@ export interface components {
             plos_without_contributing_courses: number[];
             unmapped_clos: number[];
             unmapped_plos: number[];
+        };
+        Group: {
+            can_manage: boolean;
+            canvas_course_id: string | null;
+            course_id: number;
+            course_number: string;
+            id: number;
+            label: string;
+            reporting_unit_id: number;
+            sections: components["schemas"]["GroupMember"][];
+            status: string;
+            status_reason: string | null;
+            subject: string;
+            term_id: number;
+        };
+        GroupCreate: {
+            /** @default null */
+            canvas_course_id: string | null;
+            label: string;
+            section_ids: number[];
+        };
+        GroupMember: {
+            id: number;
+            section_number: string;
         };
         HealthResponse: {
             database: string;
@@ -3247,6 +3901,22 @@ export interface components {
             requirement: string;
             revision_no: number;
             version_no: number;
+        };
+        InstructorCreate: {
+            display_name: string;
+            /** @default null */
+            email: string | null;
+            section_ids: number[];
+            username: string;
+        };
+        InstructorCreated: {
+            id: number;
+            /** @description Shown once */
+            one_time_password: string;
+            username: string;
+        };
+        InstructorInput: {
+            user_id: number;
         };
         LoginRequest: {
             password: string;
@@ -3405,6 +4075,11 @@ export interface components {
             name?: string;
             term_ids?: number[];
         };
+        Person: {
+            display_name: string;
+            id: number;
+            username: string;
+        };
         PloCreate: {
             code: string;
             description: string;
@@ -3465,6 +4140,26 @@ export interface components {
             /** @enum {string} */
             status?: "active" | "discontinued";
         };
+        ProgressItem: {
+            course_id: number;
+            course_number: string;
+            label: string;
+            pending_assignment: boolean;
+            reporting_unit_id: number;
+            section_group_id: number | null;
+            section_id: number | null;
+            status: string;
+            subject: string;
+            unit_kind: string;
+        };
+        RequiredInput: {
+            /**
+             * @description Required when marking not required; do not include student information
+             * @default null
+             */
+            reason: string | null;
+            required: boolean;
+        };
         ResponsibleInput: {
             program_id: number | null;
         };
@@ -3501,6 +4196,71 @@ export interface components {
             program_id?: number | null;
             role: string;
             scope_type: string;
+        };
+        Section: {
+            can_manage: boolean;
+            canvas_section_id: string | null;
+            course_id: number;
+            course_number: string;
+            course_title: string;
+            crn: string | null;
+            group_label: string | null;
+            id: number;
+            instructors: components["schemas"]["Person"][];
+            pending_assignment: boolean;
+            reporting_unit_id: number;
+            section_group_id: number | null;
+            /** @description Text: "01" stays "01" */
+            section_number: string;
+            status: string;
+            status_reason: string | null;
+            subject: string;
+            term_code: string;
+            term_id: number;
+            version: number;
+        };
+        SectionCreate: {
+            /** @default null */
+            canvas_section_id: string | null;
+            /** @default null */
+            crn: string | null;
+            instructor_ids?: number[];
+            section_number: string;
+            term_id: number;
+        };
+        SectionImportInput: {
+            rows: components["schemas"]["SectionImportRow"][];
+        };
+        SectionImportResult: {
+            created: number;
+            rejected: number;
+            results: components["schemas"]["SectionImportRowResult"][];
+        };
+        SectionImportRow: {
+            /** @default null */
+            canvas_section_id: string | null;
+            /** @default null */
+            crn: string | null;
+            instructors?: string[];
+            /** @default  */
+            number: string;
+            /** @default  */
+            section_number: string;
+            /** @default  */
+            subject: string;
+            /** @default  */
+            term: string;
+        };
+        SectionImportRowResult: {
+            created: boolean;
+            reason: string | null;
+            row: number;
+            section_id: number | null;
+        };
+        SectionUpdate: {
+            canvas_section_id?: string | null;
+            crn?: string | null;
+            section_number?: string;
         };
         SessionResponse: {
             /** Format: date-time */
@@ -3568,6 +4328,9 @@ export interface components {
             /** @description False: only the break-glass Administrator signs in locally */
             local: boolean;
             oidc: boolean;
+        };
+        Status: {
+            status: string;
         };
         TargetChange: {
             effective_from_term_id: number;

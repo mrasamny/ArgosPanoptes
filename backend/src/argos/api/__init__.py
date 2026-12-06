@@ -14,6 +14,7 @@ from argos.api import (
     meta,
     org,
     reference,
+    sections,
     security,
     terms,
     users,
@@ -32,6 +33,7 @@ BLUEPRINTS = (
     terms.blp,
     reference.blp,
     curriculum.blp,
+    sections.blp,
 )
 
 API_DESCRIPTION = (

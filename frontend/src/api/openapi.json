@@ -205,6 +205,92 @@
         ],
         "type": "object"
       },
+      "BoundClo": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "effective_from_code": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": "integer"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_id",
+          "code",
+          "description",
+          "effective_from_code",
+          "version_id",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "BoundMapping": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "confirmation": {
+            "type": "string"
+          },
+          "plo_code": {
+            "type": "string"
+          },
+          "plo_id": {
+            "type": "integer"
+          },
+          "program_code": {
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_id",
+          "confirmation",
+          "plo_code",
+          "plo_id",
+          "program_code",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "BoundVersions": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/BoundClo"
+            },
+            "type": "array"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/BoundMapping"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clos",
+          "mappings"
+        ],
+        "type": "object"
+      },
       "Category": {
         "additionalProperties": false,
         "properties": {
@@ -717,18 +803,6 @@
         ],
         "type": "object"
       },
-      "Created1": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "type": "object"
-      },
       "CurriculumMap": {
         "additionalProperties": false,
         "properties": {
@@ -1014,6 +1088,118 @@
           "plos_without_contributing_courses",
           "unmapped_clos",
           "unmapped_plos"
+        ],
+        "type": "object"
+      },
+      "Group": {
+        "additionalProperties": false,
+        "properties": {
+          "can_manage": {
+            "type": "boolean"
+          },
+          "canvas_course_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "course_number": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reporting_unit_id": {
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/GroupMember"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "can_manage",
+          "canvas_course_id",
+          "course_id",
+          "course_number",
+          "id",
+          "label",
+          "reporting_unit_id",
+          "sections",
+          "status",
+          "status_reason",
+          "subject",
+          "term_id"
+        ],
+        "type": "object"
+      },
+      "GroupCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_course_id": {
+            "default": null,
+            "maxLength": 40,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "section_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "section_ids"
+        ],
+        "type": "object"
+      },
+      "GroupMember": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "section_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "section_number"
         ],
         "type": "object"
       },
@@ -1347,6 +1533,76 @@
           "requirement",
           "revision_no",
           "version_no"
+        ],
+        "type": "object"
+      },
+      "InstructorCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "default": null,
+            "maxLength": 254,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "username": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "section_ids",
+          "username"
+        ],
+        "type": "object"
+      },
+      "InstructorCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "one_time_password": {
+            "description": "Shown once",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "one_time_password",
+          "username"
+        ],
+        "type": "object"
+      },
+      "InstructorInput": {
+        "additionalProperties": false,
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id"
         ],
         "type": "object"
       },
@@ -1990,6 +2246,26 @@
         },
         "type": "object"
       },
+      "Person": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "id",
+          "username"
+        ],
+        "type": "object"
+      },
       "PloCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2244,6 +2520,81 @@
         },
         "type": "object"
       },
+      "ProgressItem": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "type": "integer"
+          },
+          "course_number": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "reporting_unit_id": {
+            "type": "integer"
+          },
+          "section_group_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "section_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "unit_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "course_number",
+          "label",
+          "pending_assignment",
+          "reporting_unit_id",
+          "section_group_id",
+          "section_id",
+          "status",
+          "subject",
+          "unit_kind"
+        ],
+        "type": "object"
+      },
+      "RequiredInput": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "default": null,
+            "description": "Required when marking not required; do not include student information",
+            "maxLength": 2000,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required"
+        ],
+        "type": "object"
+      },
       "ResponsibleInput": {
         "additionalProperties": false,
         "properties": {
@@ -2402,6 +2753,295 @@
           "role",
           "scope_type"
         ],
+        "type": "object"
+      },
+      "Section": {
+        "additionalProperties": false,
+        "properties": {
+          "can_manage": {
+            "type": "boolean"
+          },
+          "canvas_section_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "course_number": {
+            "type": "string"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "crn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "instructors": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "reporting_unit_id": {
+            "type": "integer"
+          },
+          "section_group_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "section_number": {
+            "description": "Text: \"01\" stays \"01\"",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "term_code": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "can_manage",
+          "canvas_section_id",
+          "course_id",
+          "course_number",
+          "course_title",
+          "crn",
+          "group_label",
+          "id",
+          "instructors",
+          "pending_assignment",
+          "reporting_unit_id",
+          "section_group_id",
+          "section_number",
+          "status",
+          "status_reason",
+          "subject",
+          "term_code",
+          "term_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "SectionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_section_id": {
+            "default": null,
+            "maxLength": 40,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crn": {
+            "default": null,
+            "maxLength": 10,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instructor_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "section_number": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section_number",
+          "term_id"
+        ],
+        "type": "object"
+      },
+      "SectionImportInput": {
+        "additionalProperties": false,
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SectionImportRow"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "type": "object"
+      },
+      "SectionImportResult": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SectionImportRowResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "rejected",
+          "results"
+        ],
+        "type": "object"
+      },
+      "SectionImportRow": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_section_id": {
+            "default": null,
+            "maxLength": 80,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crn": {
+            "default": null,
+            "maxLength": 40,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instructors": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "number": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "section_number": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "subject": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "term": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SectionImportRowResult": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "row": {
+            "type": "integer"
+          },
+          "section_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "created",
+          "reason",
+          "row",
+          "section_id"
+        ],
+        "type": "object"
+      },
+      "SectionUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "canvas_section_id": {
+            "maxLength": 40,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crn": {
+            "maxLength": 10,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section_number": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "SessionResponse": {
@@ -2655,6 +3295,18 @@
         "required": [
           "local",
           "oidc"
+        ],
+        "type": "object"
+      },
+      "Status": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
         ],
         "type": "object"
       },
@@ -3852,7 +4504,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Created1"
+                  "$ref": "#/components/schemas/Created"
                 }
               }
             },
@@ -4051,7 +4703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Created1"
+                  "$ref": "#/components/schemas/Created"
                 }
               }
             },
@@ -4180,6 +4832,53 @@
         "summary": "Set or clear (null) the responsible program; Administrators only (AC-06.1).",
         "tags": [
           "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}/sections": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "AC-11.1, AC-11.7: a section of the course with its instructors.",
+        "tags": [
+          "sections"
         ]
       }
     },
@@ -4410,6 +5109,81 @@
         "summary": "Liveness and database reachability. Reveals no data.",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/instructors": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Active accounts whose name or username contains the text, for assigning to a\nsection: name and username only, at most 20.",
+        "tags": [
+          "sections"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorCreated"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "AC-01.2: the reduced form. An instructor account is created with a one-time password\n(shown once; changed at first sign-in) and assigned to sections the caller manages. It\nhas no role: its only access is to those sections. Both actions are audited.",
+        "tags": [
+          "sections"
         ]
       }
     },
@@ -4933,7 +5707,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Created1"
+                  "$ref": "#/components/schemas/Created"
                 }
               }
             },
@@ -5209,7 +5983,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Created1"
+                  "$ref": "#/components/schemas/Created"
                 }
               }
             },
@@ -5293,7 +6067,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Created1"
+                  "$ref": "#/components/schemas/Created"
                 }
               }
             },
@@ -5440,6 +6214,489 @@
           "curriculum"
         ]
       }
+    },
+    "/api/v1/section-groups": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Group"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "sections"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "AC-11.3: group sections of one course and term from a combined Canvas shell.",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/section-groups/{group_id}/required": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "group_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequiredInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Section"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The term's sections the caller may read (AC-03.1): all for Administrators, those of\ncourses in the curricula of programs in scope for Directors and stakeholders, and an\ninstructor's own.",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/import": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionImportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionImportResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Bulk section import (AC-11.2, AC-11.9): each valid row is created with its instructor\nassignments; each invalid row is reported with its reason. No account is created.",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/progress": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgressItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Every section and group of the term the caller may read, with its assessment status\nand whether its course is pending assignment (AC-11.5, AC-06.5).",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/{section_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "sections"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "patch": {
+        "parameters": [
+          {
+            "description": "The record's `version` as last read; a stale value returns 412.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Section number, CRN or Canvas ID (AC-11.7), audited.",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/{section_id}/instructors": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Assign an existing account; it gains access to this section only (AC-11.7).",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/{section_id}/instructors/{user_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "sections"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/sections/{section_id}/required": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequiredInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Mark the section's assessment not required (with a reason), or required again\n(AC-11.4).",
+        "tags": [
+          "sections"
+        ]
+      }
+    },
+    "/api/v1/sections/{section_id}/versions": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundVersions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The CLO and CLO\u2192PLO mapping versions in effect at the section's term (AC-11.6).",
+        "tags": [
+          "sections"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "section_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
     },
     "/api/v1/settings": {
       "get": {
@@ -6297,6 +7554,10 @@
     {
       "description": "Curriculum",
       "name": "curriculum"
+    },
+    {
+      "description": "Sections and instructors",
+      "name": "sections"
     }
   ]
 }
