@@ -6,7 +6,7 @@
 | Branch | `impl/i-4-sections` (from `main` at `1035fb4`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | **Revised for REV-034 (§11); ready for Codex follow-up review.** |
+| Status | **Approved by the owner and merged into `main` (D-123)**, after REV-034 (§11), without a further follow-up review. |
 
 ## 1. Work Completed
 
