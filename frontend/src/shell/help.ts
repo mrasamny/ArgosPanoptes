@@ -62,6 +62,15 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
       "Other sections of the same course this term: \"Copy mappings\" shows what will be copied, and what has no match, before anything changes.",
     ],
   },
+  "/reports": {
+    title: "Reports",
+    body: [
+      "Choose a term (and whether to include its sessions), then a program, a course or a section. PLO and CLO filters narrow the results shown.",
+      "Official results include finalized sections only. Preliminary results include evidence not yet finalized and are labelled on every card.",
+      "Counts are observations (scores), not students. Attainment is the total of normalized scores divided by observations, so each observation counts once.",
+      "What you see depends on your access: outside your own courses, results are shown per course only, and small groups (fewer than 5 observations) are suppressed.",
+    ],
+  },
   "/sections": {
     title: "Sections",
     body: [

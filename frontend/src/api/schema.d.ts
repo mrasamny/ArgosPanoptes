@@ -4521,7 +4521,7 @@ export interface components {
             n: number;
             statistics: components["schemas"]["CloStatistics"] | null;
             status: string;
-            targets: components["schemas"]["CloTargets1"] | null;
+            targets: components["schemas"]["PreviewTargets"] | null;
         };
         CloStatistics: {
             maximum: string;
@@ -4534,14 +4534,6 @@ export interface components {
         CloTargets: {
             history: components["schemas"]["TargetHistory"][];
             targets: components["schemas"]["Targets"];
-        };
-        CloTargets1: {
-            at_or_above_share: string;
-            mean_met: boolean;
-            mean_target: string;
-            observation_threshold: string;
-            percentage_met: boolean;
-            percentage_target: string;
         };
         CloText: {
             code: string;
@@ -5309,6 +5301,14 @@ export interface components {
             removed: string[];
             rescaled: string[];
             rescored: string[];
+        };
+        PreviewTargets: {
+            at_or_above_share: string;
+            mean_met: boolean;
+            mean_target: string;
+            observation_threshold: string;
+            percentage_met: boolean;
+            percentage_target: string;
         };
         Program: {
             code: string;

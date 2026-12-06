@@ -586,7 +586,7 @@
           "targets": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CloTargets1"
+                "$ref": "#/components/schemas/PreviewTargets"
               },
               {
                 "type": "null"
@@ -661,38 +661,6 @@
         "required": [
           "history",
           "targets"
-        ],
-        "type": "object"
-      },
-      "CloTargets1": {
-        "additionalProperties": false,
-        "properties": {
-          "at_or_above_share": {
-            "type": "string"
-          },
-          "mean_met": {
-            "type": "boolean"
-          },
-          "mean_target": {
-            "type": "string"
-          },
-          "observation_threshold": {
-            "type": "string"
-          },
-          "percentage_met": {
-            "type": "boolean"
-          },
-          "percentage_target": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "at_or_above_share",
-          "mean_met",
-          "mean_target",
-          "observation_threshold",
-          "percentage_met",
-          "percentage_target"
         ],
         "type": "object"
       },
@@ -3766,6 +3734,38 @@
           "removed",
           "rescaled",
           "rescored"
+        ],
+        "type": "object"
+      },
+      "PreviewTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "at_or_above_share": {
+            "type": "string"
+          },
+          "mean_met": {
+            "type": "boolean"
+          },
+          "mean_target": {
+            "type": "string"
+          },
+          "observation_threshold": {
+            "type": "string"
+          },
+          "percentage_met": {
+            "type": "boolean"
+          },
+          "percentage_target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at_or_above_share",
+          "mean_met",
+          "mean_target",
+          "observation_threshold",
+          "percentage_met",
+          "percentage_target"
         ],
         "type": "object"
       },

@@ -1,0 +1,68 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  margin-bottom: var(--space-4);
+}
+
+.basis { border: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+.basis legend { font-weight: 600; }
+.basis label { display: flex; gap: var(--space-2); align-items: baseline; }
+
+.note { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.official, .preliminary {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.official { background: var(--color-success-surface); color: var(--color-text); border: 1px solid var(--color-success); }
+.preliminary { background: var(--color-warning-surface); color: var(--color-text); border: 1px dashed var(--color-warning-text); }
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+  background: var(--color-surface);
+}
+.cardHeader { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+.cardHeader h3 { margin: 0; }
+.headline { font-size: 1.15rem; }
+.facts { margin: var(--space-2) 0; padding-left: var(--space-4); }
+.state { font-weight: 600; }
+.diagnostic { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.subhead { font-weight: 600; margin-bottom: 0; }
+.badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+.details details { margin: var(--space-2) 0; }
+.details summary { cursor: pointer; font-weight: 600; }
+.block { margin: var(--space-5, 2rem) 0; }
+.trace, .trace ul { padding-left: var(--space-4); }
+
+/* Charts: one hue, thin rounded bars with a surface gap, recessive axis; text in text ink. */
+.chart { margin: var(--space-3) 0; }
+.chart figcaption { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+.bars { display: grid; gap: 2px; }
+.barRow { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr minmax(4rem, auto); gap: var(--space-2); align-items: center; }
+.barLabel { font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+.barTrack { position: relative; height: 0.9rem; border-left: 1px solid var(--color-border); }
+.bar { display: block; height: 100%; background: var(--color-primary); border-radius: 0 4px 4px 0; min-width: 2px; }
+.marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-text); }
+.barValue { font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.axis { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }

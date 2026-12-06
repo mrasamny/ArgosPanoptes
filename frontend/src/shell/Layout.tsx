@@ -13,6 +13,7 @@ import { SessionTimeout } from "./SessionTimeout";
 const AREAS: { key: string; label: string; to: string; end?: boolean }[] = [
   { key: "home", label: "Home", to: "/", end: true },
   { key: "assessments", label: "Assessments", to: "/assessments" },
+  { key: "reports", label: "Reports", to: "/reports" },
   { key: "curriculum", label: "Curriculum", to: "/curriculum" },
   { key: "sections", label: "Sections", to: "/sections" },
   { key: "admin", label: "Admin", to: "/admin" },
