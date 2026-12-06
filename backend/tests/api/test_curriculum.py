@@ -54,6 +54,7 @@ class World:
     math: int
     fall: dict[str, Any]
     spring: dict[str, Any]
+    summer: dict[str, Any]
     course: int
 
     def director(self, app: Flask, sign_in_as: Any, program: int, access: str = "manage") -> Any:
@@ -133,6 +134,7 @@ def world(app: Flask, sign_in_as: Any) -> World:
             (
                 ("FA", "Fall", "fall", "2025-08-25", "2025-12-12"),
                 ("SP", "Spring", "spring", "2026-01-12", "2026-05-08"),
+                ("SU", "Summer", "summer", "2026-05-18", "2026-08-07"),
             )
         )
     ]
@@ -173,6 +175,7 @@ def world(app: Flask, sign_in_as: Any) -> World:
         programs["MA"],
         terms[0],
         terms[1],
+        terms[2],
         course,
     )
 
@@ -773,7 +776,44 @@ def test_ac_08_1_to_08_4_clos_shared_and_confirmations(
     t = _ok(_get(math_dir, f"/api/v1/clos/{clo}/targets?term={w.fall['id']}"), 200)
     assert t["targets"]["mean_target"] == {"value": "3.9000", "source": "clo"}
 
-    # AC-08.2: CS's owning unit revises CLO 2 from spring; MATH's mapping needs confirmation.
+    # CS is the course's responsible program (D-121: its own mapping is not flagged). A
+    # second Computing program, IT, maps the CLO too: same unit, still flagged (I3-002).
+    detail = _ok(_get(w.admin, f"/api/v1/courses/{w.course}"), 200)
+    _ok(
+        w.admin.put(
+            f"/api/v1/courses/{w.course}/responsible-program",
+            json={"program_id": w.cs},
+            headers={**w.h, "If-Match": str(detail["version"])},
+            base_url=HTTPS,
+        ),
+        200,
+    )
+    it = _ok(
+        _post(
+            w.admin,
+            "/api/v1/programs",
+            {
+                "code": f"IT{w.tag}",
+                "name": "IT",
+                "level": "undergraduate",
+                "owning_unit_id": w.computing,
+            },
+            w.h,
+        )
+    )["id"]
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/curriculum/{it}",
+            {"active": True, "requirement": "elective", "effective_from_term_id": w.fall["id"]},
+            w.h,
+        )
+    )
+    it_plo = _plo(w, w.admin, w.h, it, "IT 1")
+    _ok(_map(w, w.admin, w.h, it, clo, it_plo))
+
+    # AC-08.2: CS's owning unit revises CLO 2 from spring; MATH's and IT's mappings need
+    # confirmation; the responsible program's does not.
     r = _ok(
         _post(
             cs_dir,
@@ -788,7 +828,9 @@ def test_ac_08_1_to_08_4_clos_shared_and_confirmations(
             h,
         )
     )
-    assert len(r["flagged_mapping_ids"]) == 1
+    assert len(r["flagged_mapping_ids"]) == 2
+    it_spring = _ok(_get(w.admin, f"/api/v1/programs/{it}/map?term={w.spring['id']}"), 200)
+    assert [m["confirmation"] for m in it_spring["mappings"]] == ["needs_confirmation"]
     fall_map = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/map?term={w.fall['id']}"), 200)
     spring_map = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/map?term={w.spring['id']}"), 200)
     assert [m["confirmation"] for m in fall_map["mappings"]] == ["confirmed"]
@@ -1124,3 +1166,201 @@ def test_curriculum_programs_lists_scope(world: World, app: Flask, sign_in_as: A
         p["id"]: p["can_manage"] for p in _ok(_get(stakeholder, "/api/v1/curriculum/programs"), 200)
     }
     assert seen[w.cs] is False
+
+
+def test_i3_001_d_120_program_grant_covers_clos_only_in_its_curriculum(
+    world: World, app: Flask, sign_in_as: Any
+) -> None:
+    """D-120: a program-scoped Director changes CLOs of courses its unit owns that are in
+    its curriculum; a department-scoped Director covers every course the unit owns."""
+    w = world
+    cs_dir, h = w.director(app, sign_in_as, w.cs)
+
+    def course(subject: str, unit: int, programs: list[int]) -> int:
+        return _ok(
+            _post(
+                w.admin,
+                "/api/v1/courses",
+                {
+                    "subject": f"{subject}{w.tag}"[:10],
+                    "number": "500",
+                    "title": "Synthetic",
+                    "credits": "3",
+                    "owning_unit_id": unit,
+                    "first_effective_term_id": w.fall["id"],
+                    "inclusions": [
+                        {
+                            "program_id": p,
+                            "effective_from_term_id": w.fall["id"],
+                            "requirement": "elective",
+                        }
+                        for p in programs
+                    ],
+                },
+                w.h,
+            )
+        )["id"]
+
+    outside = course("U", w.computing, [w.math])  # same unit, not in CS's curriculum
+    foreign = course("V", w.mathematics, [w.cs])  # in CS's curriculum, other unit
+    assert _post(cs_dir, f"/api/v1/courses/{outside}/clos", {}, h).status_code == 403
+    assert _post(cs_dir, f"/api/v1/courses/{foreign}/clos", {}, h).status_code == 403
+    assert _ok(_get(cs_dir, f"/api/v1/courses/{outside}"), 200)["can_manage_clos"] is False
+    _clo(w, cs_dir, h, "CLO 1")  # CSC 201: Computing-owned and in CS's curriculum
+    dept = app.test_client()
+    _, dh = sign_in_as(
+        dept, {"role": "director", "scope_type": "org_unit", "org_unit_id": w.computing}
+    )
+    _clo(w, dept, dh, "CLO 1", outside)
+    assert _post(dept, f"/api/v1/courses/{foreign}/clos", {}, dh).status_code == 403
+
+
+def test_i3_003_a_scheduled_end_does_not_hide_a_needed_confirmation(
+    world: World, app: Flask, sign_in_as: Any
+) -> None:
+    """REV-032 I3-003: mapped from fall, ended from summer; the CLO is revised from spring.
+    Spring needs confirmation, fall is unchanged, summer stays ended; confirming resolves
+    spring and keeps the scheduled end."""
+    w = world
+    math_dir, mh = w.director(app, sign_in_as, w.math)
+    clo = _clo(w, w.admin, w.h, "CLO 4")
+    plo = _plo(w, math_dir, mh, w.math, "MATH 4")
+    _ok(_map(w, math_dir, mh, w.math, clo, plo))
+    _ok(_map(w, math_dir, mh, w.math, clo, plo, active=False, term=w.summer["id"]))
+    r = _ok(
+        _post(
+            w.admin,
+            f"/api/v1/clos/{clo}/changes",
+            {
+                "change_class": "revision",
+                "code": "CLO 4",
+                "description": "Revised.",
+                "effective_from_term_id": w.spring["id"],
+                "comparable_to_previous": False,
+            },
+            w.h,
+        )
+    )
+    assert len(r["flagged_mapping_ids"]) == 1
+
+    def state(term: dict[str, Any]) -> list[str]:
+        m = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/map?term={term['id']}"), 200)
+        return [x["confirmation"] for x in m["mappings"] if x["clo_id"] == clo]
+
+    assert (state(w.fall), state(w.spring), state(w.summer)) == (
+        ["confirmed"],
+        ["needs_confirmation"],
+        [],
+    )
+    pending = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/confirmations"), 200)
+    assert [(p["clo_id"], p["effective_from_code"]) for p in pending] == [(clo, w.spring["code"])]
+    _post(
+        math_dir,
+        f"/api/v1/programs/{w.math}/confirmations/{pending[0]['mapping_id']}",
+        {"confirm": True},
+        mh,
+    )
+    assert (state(w.spring), state(w.summer)) == (["confirmed"], [])
+
+
+def test_i3_003_a_later_scheduled_mapping_is_flagged_too(
+    world: World, app: Flask, sign_in_as: Any
+) -> None:
+    """A mapping ended from spring and mapped again from summer (bound to the old CLO
+    version), with the CLO revised from spring: summer needs confirmation too, and
+    confirming resolves every flag."""
+    w = world
+    math_dir, mh = w.director(app, sign_in_as, w.math)
+    clo = _clo(w, w.admin, w.h, "CLO 5")
+    plo = _plo(w, math_dir, mh, w.math, "MATH 5")
+    _ok(_map(w, math_dir, mh, w.math, clo, plo))
+    _ok(_map(w, math_dir, mh, w.math, clo, plo, active=False, term=w.spring["id"]))
+    _ok(_map(w, math_dir, mh, w.math, clo, plo, term=w.summer["id"]))
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/clos/{clo}/changes",
+            {
+                "change_class": "revision",
+                "code": "CLO 5",
+                "description": "Revised.",
+                "effective_from_term_id": w.spring["id"],
+                "comparable_to_previous": False,
+            },
+            w.h,
+        )
+    )
+
+    def state(term: dict[str, Any]) -> list[str]:
+        m = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/map?term={term['id']}"), 200)
+        return [x["confirmation"] for x in m["mappings"] if x["clo_id"] == clo]
+
+    assert (state(w.fall), state(w.spring), state(w.summer)) == (
+        ["confirmed"],
+        [],
+        ["needs_confirmation"],
+    )
+    pending = _ok(_get(math_dir, f"/api/v1/programs/{w.math}/confirmations"), 200)
+    assert [p["effective_from_code"] for p in pending] == [w.summer["code"]]
+    _post(
+        math_dir,
+        f"/api/v1/programs/{w.math}/confirmations/{pending[0]['mapping_id']}",
+        {"confirm": True},
+        mh,
+    )
+    assert state(w.summer) == ["confirmed"]
+    assert _ok(_get(math_dir, f"/api/v1/programs/{w.math}/confirmations"), 200) == []
+
+
+def test_i3_004_expected_evidence_checks_the_term_curriculum(
+    world: World, app: Flask, sign_in_as: Any
+) -> None:
+    """REV-032 I3-004: a CLO whose course left the curriculum before the term cannot be
+    designated for it; for a period, one member term in which it is valid suffices."""
+    w = world
+    director, h = w.director(app, sign_in_as, w.cs)
+    clo = _clo(w, director, h, "CLO 7")
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/curriculum/{w.cs}",
+            {"active": False, "requirement": "required", "effective_from_term_id": w.spring["id"]},
+            w.h,
+        )
+    )
+
+    def put(body: dict[str, Any]) -> Any:
+        return director.put(
+            f"/api/v1/programs/{w.cs}/expected-evidence", json=body, headers=h, base_url=HTTPS
+        )
+
+    assert put({"term_id": w.spring["id"], "clo_ids": [clo]}).status_code == 422
+    assert put({"term_id": w.fall["id"], "clo_ids": [clo]}).status_code == 200
+    later = _ok(
+        _post(
+            w.admin,
+            "/api/v1/periods",
+            {"code": f"L{w.tag}", "name": "Later", "term_ids": [w.spring["id"], w.summer["id"]]},
+            w.h,
+        )
+    )
+    span = _ok(
+        _post(
+            w.admin,
+            "/api/v1/periods",
+            {"code": f"Y{w.tag}", "name": "Year", "term_ids": [w.fall["id"], w.spring["id"]]},
+            w.h,
+        )
+    )
+    assert put({"period_id": later["id"], "clo_ids": [clo]}).status_code == 422
+    assert put({"period_id": span["id"], "clo_ids": [clo]}).status_code == 200
+    # A CLO not yet in effect at the term is refused as well.
+    future = _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/clos",
+            {"code": "CLO 8", "description": "Later.", "effective_from_term_id": w.summer["id"]},
+            w.h,
+        )
+    )["id"]
+    assert put({"term_id": w.fall["id"], "clo_ids": [clo, future]}).status_code == 422

@@ -10,8 +10,9 @@ every change (AC-07.2):
   change a result (D-032; architecture §14).
 - **revision**: a new version effective from a later term, with the Director's
   declaration of whether it is comparable with the previous version (D-032; MR-36).
-  Revising a CLO flags other programs' mappings to it "needs confirmation" from the
-  revision's term (AC-08.2; D-038).
+  Revising a CLO flags every other program's mappings to it (all but the course's
+  responsible program) "needs confirmation" from the revision's term (AC-08.2; D-038,
+  D-121).
 - **replacement**: a new outcome that names the one it replaces, which is discontinued
   from the same term (BR-R14). Mappings do not carry over: the new outcome is mapped anew.
 - **discontinuation**: a version with status `discontinued` (DB-02).
@@ -29,6 +30,7 @@ from typing import Any, Literal
 from sqlalchemy import Connection, Engine, bindparam, text
 
 from argos.audit import service as audit
+from argos.curriculum import mappings
 from argos.curriculum.common import (
     Context,
     bound,
@@ -247,39 +249,23 @@ def create_plo(
 def _flag_other_programs(
     conn: Connection, ctx: Context, clo_id: int, term_id: int, sequence: int, revision_no: int
 ) -> list[int]:
-    """AC-08.2, D-038: a revised CLO's mappings in programs not owned by the course's
-    owning unit need confirmation from the revision's term. Returns the mapping ids."""
+    """AC-08.2, D-038, D-121: a revised CLO's mappings in every program except the course's
+    responsible program need confirmation from the revision's term (all programs while the
+    course is pending assignment). Returns the flagged mapping ids."""
     rows = conn.execute(
         text(
-            "SELECT m.id, l.confirmed_clo_version_id FROM clo_plo_mapping m"
+            "SELECT m.id FROM clo_plo_mapping m"
             " JOIN clo c ON c.id = m.clo_id JOIN course co ON co.id = c.course_id"
-            " JOIN program p ON p.id = m.program_id"
-            " JOIN clo_plo_mapping_version l ON l.id = ("
-            "  SELECT x.id FROM clo_plo_mapping_version x WHERE x.mapping_id = m.id"
-            "  ORDER BY x.effective_from_seq DESC, x.version_no DESC LIMIT 1)"
-            " WHERE m.clo_id = :clo AND p.owning_unit_id <> co.owning_unit_id AND l.active = 1"
+            " WHERE m.clo_id = :clo"
+            " AND (co.responsible_program_id IS NULL OR m.program_id <> co.responsible_program_id)"
             " ORDER BY m.id"
         ),
         {"clo": clo_id},
     ).all()
     flagged = []
     for r in rows:
-        conn.execute(
-            text(
-                "INSERT INTO clo_plo_mapping_version (mapping_id, version_no,"
-                " effective_from_term_id, effective_from_seq, revision_no, active, confirmation,"
-                " confirmed_clo_version_id)"
-                " VALUES (:m, :v, :t, :s, :r, TRUE, 'needs_confirmation', :c)"
-            ),
-            {
-                "m": r.id,
-                "v": next_version_no(conn, "clo_plo_mapping_version", int(r.id)),
-                "t": term_id,
-                "s": sequence,
-                "r": revision_no,
-                "c": r.confirmed_clo_version_id,
-            },
-        )
+        if not mappings.flag_for_revision(conn, int(r.id), term_id, sequence, revision_no):
+            continue
         write_audit(
             ctx,
             conn,

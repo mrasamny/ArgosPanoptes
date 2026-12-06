@@ -6,7 +6,7 @@
 | Branch | `impl/i-3-curriculum` (from `main` at `aad1449`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | **Complete; ready for Codex review.** |
+| Status | **Revised for REV-032 (§11); ready for Codex follow-up review.** |
 
 ## 1. Work Completed
 
@@ -87,12 +87,13 @@ Tests per criterion: `TRACEABILITY_MATRIX.md` §5.4.
 
 ## 5. Decisions and Clarifications (plan §11.3)
 
-None of these changes approved behaviour. Items 1 and 2 interpret a permission or rule where the approved text allows more than one reading; the owner may prefer the other.
+None of these changes approved behaviour. Items 1 and 2 are the owner's rulings D-120 and D-121, made after REV-032.
 
-1. **Who counts as a Director of a course's owning unit ("U", AC-08.1).** Architecture §7 defines U as "within the user's scope over the course's owning unit". I-3 counts:
-   - a Director with manage scope over that department or its college, or institution-wide;
-   - **also** a Director whose program grant is for a program the department owns. US-08 speaks of "a Director of the course-owning unit", and without this the CS pilot Director, whose grant is for the CS program, could not maintain CSC CLOs. Directors of programs in other units (Mathematics, for CSC 201) can map the CLOs but not change them.
-2. **Whose mappings a CLO revision flags (AC-08.2).** The SRS example has CS's owning unit revising a CLO and Mathematics' mapping flagged. I-3 flags the active mappings of every program **not owned by the course's owning unit**. The owning unit's own programs made the change, so their mappings stay confirmed.
+1. **Who counts as a Director of a course's owning unit ("U", AC-08.1): owner's ruling D-120** (REV-032 I3-001).
+   - A Director with manage scope over the department, its college or the institution maintains all of the unit's CLOs.
+   - A Director whose grant is for one program maintains a course's CLOs only if the program's unit owns the course **and** the course is in that program's curriculum.
+   - Directors of programs in other units (Mathematics, for CSC 201) can map the CLOs but not change them.
+2. **Whose mappings a CLO revision flags (AC-08.2): owner's ruling D-121** (REV-032 I3-002). Every program's mappings are flagged except the course's responsible program's, whatever unit owns them. While the course is pending assignment, every program's mappings are flagged. Flags apply from the revision's term wherever the mapping would otherwise count the revised CLO, including later scheduled versions (REV-032 I3-003).
 3. **The change dialog for PLOs and CLOs.**
    - A "correction" is wording only. Code, title and description are descriptive (architecture §14; D-032), so it never creates a version.
    - An outcome's other result-affecting field, status, changes only by discontinuation or replacement, each a new version.
@@ -129,8 +130,7 @@ None of these changes approved behaviour. Items 1 and 2 interpret a permission o
 
 ## 6. Assumptions
 
-- The CS pilot Director's grant is for the CS program, or for its department (clarification 1).
-- Shared courses are few, and owned by units whose own programs revise their CLOs (clarification 2).
+- The CS pilot Director's grant is for the CS program, or for its department (D-120).
 
 ## 7. Known Limitations
 
@@ -141,13 +141,13 @@ None of these changes approved behaviour. Items 1 and 2 interpret a permission o
 
 ## 8. Outstanding Questions and Actions for the Owner
 
-- **Please confirm clarifications 1 and 2** (whom "U" includes; whose mappings a revision flags), or say which reading you prefer. Both are small changes either way.
+- Clarifications 1 and 2 were ruled on by the owner (D-120, D-121).
 - **Nothing to run.** No migration and no new settings.
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** review I-3.
-2. **Owner:** confirm clarifications 1 and 2; approve I-3 and its merge into `main`.
+1. **Codex:** follow-up review of REV-032 (`docs/reviews/REV-032-RESPONSE.md`).
+2. **Owner:** approve I-3 and its merge into `main`.
 3. **Development agent:** I-4 (sections and instructors) once I-3 is approved.
 
 ## 10. End-to-End and CI Results
@@ -157,3 +157,20 @@ None of these changes approved behaviour. Items 1 and 2 interpret a permission o
 | 47665711051 | `5880630` | Passed | Passed | Passed |
 
 Locally, the Chromium end-to-end suite passed 7 of 7 with no axe violations. An earlier local run was refused at sign-in by the development server's throttle (many sign-ins from one address within 15 minutes, including the deliberate failed-sign-in test). It passed after the window expired; the throttle table was not cleared.
+
+## 11. Revision for REV-032
+
+Codex's review (`docs/reviews/REV-032-I-3.md`) raised four findings. All are accepted; see `docs/reviews/REV-032-RESPONSE.md`.
+
+| Finding | Correction |
+|---|---|
+| I3-001 (High): a program grant permitted CLO edits across its unit | D-120: a program grant covers only courses its unit owns that are in its curriculum |
+| I3-002 (High): same-unit programs were not asked to confirm | D-121: every program except the responsible program confirms |
+| I3-003 (High): a scheduled later version could hide a needed confirmation | Flags use the version in effect at the revision's term and every later active, confirmed version; confirming resolves each flag at its term |
+| I3-004 (Medium): expected evidence accepted CLOs outside the term's curriculum | New designations must be CLOs in effect, in a course included, at the term (or at one or more terms of a period) |
+
+After the revision:
+- backend: 356 passed (4 new, one extended); `make lint-backend` clean;
+- frontend: 35 passed; ESLint and `tsc` clean.
+
+The change dialog and help text now say who must confirm.

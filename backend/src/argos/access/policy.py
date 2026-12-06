@@ -227,7 +227,8 @@ def _course_assign_responsible(principal: Principal, resource: Any) -> bool:
 @rule("clo.manage")
 def _clo_manage(principal: Principal, resource: Any) -> bool:
     """CLOs and CLO targets: Administrator, or a Director with manage scope over the
-    course's owning unit (U; AC-08.1)."""
+    course's owning unit (U; AC-08.1), or over a program that unit owns whose curriculum
+    includes the course (D-120)."""
     if not isinstance(resource, CourseResource):
         return False
     return principal.is_administrator or covers_owning_unit(principal, resource, "director")

@@ -40,7 +40,7 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
   "/curriculum/confirmations": {
     title: "Mappings needing confirmation",
     body: [
-      "When the owning unit revises a shared CLO, other programs' mappings to it stop counting from that term until they are confirmed.",
+      "When a CLO is revised, every program that maps it, except the course's responsible program, must confirm its mapping; until then the mapping does not count from the revision's term.",
       "Compare the old and new text, then confirm the mapping or end it.",
     ],
   },

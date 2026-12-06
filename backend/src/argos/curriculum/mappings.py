@@ -29,7 +29,7 @@ from argos.curriculum.common import (
     term_sequence,
     write_audit,
 )
-from argos.db.revision import versioning
+from argos.db.revision import current_revision, versioning
 from argos.errors import Invalid, NotFound
 
 # The version in effect of an inclusion, CLO or PLO at :seq and :rev, and whether it is
@@ -184,50 +184,127 @@ def _append_mapping_version(
     )
 
 
-def confirmations(conn: Connection, program_id: int) -> list[dict[str, Any]]:
-    """AC-08.2 (UI design §9.5): the program's mappings needing confirmation, with the CLO
-    text the program confirmed before and the revised text, side by side."""
+def timeline(conn: Connection, mapping_id: int) -> list[Any]:
+    """The mapping's version that decides each effective term: for every distinct
+    effective sequence, the version with the highest number at it, in sequence order."""
     rows = conn.execute(
         text(
-            "SELECT m.id AS mapping_id, m.clo_id, m.plo_id, l.effective_from_term_id,"
-            " t.code AS effective_from_code, l.effective_from_seq, l.revision_no,"
-            " co.subject, co.number, ou.name AS owning_unit_name,"
-            " old.code AS old_code, old.description AS old_description,"
-            " pv.code AS plo_code"
-            " FROM clo_plo_mapping m"
-            " JOIN clo_plo_mapping_version l ON l.id = ("
-            "  SELECT x.id FROM clo_plo_mapping_version x WHERE x.mapping_id = m.id"
-            "  ORDER BY x.effective_from_seq DESC, x.version_no DESC LIMIT 1)"
-            " JOIN term t ON t.id = l.effective_from_term_id"
+            "SELECT v.* FROM clo_plo_mapping_version v WHERE v.mapping_id = :m"
+            " ORDER BY v.effective_from_seq, v.version_no"
+        ),
+        {"m": mapping_id},
+    ).all()
+    top: dict[int, Any] = {}
+    for r in rows:
+        top[int(r.effective_from_seq)] = r
+    return [top[s] for s in sorted(top)]
+
+
+def pending(conn: Connection, mapping_id: int) -> list[Any]:
+    """The flags not yet resolved: terms from which the mapping is active but needs
+    confirmation."""
+    return [
+        v for v in timeline(conn, mapping_id) if v.active and v.confirmation == "needs_confirmation"
+    ]
+
+
+def flag_for_revision(
+    conn: Connection, mapping_id: int, term_id: int, sequence: int, revision_no: int
+) -> bool:
+    """AC-08.2, D-038 (REV-032 I3-003): a CLO revised from `sequence` needs confirmation
+    wherever the mapping counts from then on. That is the version in effect at the
+    revision's term, if active, and every later scheduled version that is active and
+    confirmed, which would otherwise count the revised CLO unreviewed. A later version
+    that ends the mapping stays as it is. Returns whether anything was flagged."""
+    versions = timeline(conn, mapping_id)
+    in_effect = None
+    for v in versions:
+        if v.effective_from_seq <= sequence:
+            in_effect = v
+    targets: list[tuple[int, int, Any]] = []
+    if in_effect is not None and in_effect.active:
+        targets.append((term_id, sequence, in_effect))
+    for v in versions:
+        if v.effective_from_seq > sequence and v.active and v.confirmation == "confirmed":
+            targets.append((int(v.effective_from_term_id), int(v.effective_from_seq), v))
+    for t_id, seq, basis in targets:
+        conn.execute(
+            text(
+                "INSERT INTO clo_plo_mapping_version (mapping_id, version_no,"
+                " effective_from_term_id, effective_from_seq, revision_no, active, confirmation,"
+                " confirmed_clo_version_id)"
+                " VALUES (:m, :v, :t, :s, :r, TRUE, 'needs_confirmation', :c)"
+            ),
+            {
+                "m": mapping_id,
+                "v": next_version_no(conn, "clo_plo_mapping_version", mapping_id),
+                "t": t_id,
+                "s": seq,
+                "r": revision_no,
+                "c": basis.confirmed_clo_version_id,
+            },
+        )
+    return bool(targets)
+
+
+def confirmations(conn: Connection, program_id: int) -> list[dict[str, Any]]:
+    """AC-08.2 (UI design §9.5): the program's mappings needing confirmation, with the CLO
+    text the program confirmed before and the revised text, side by side. A mapping is
+    listed from its earliest unresolved flag."""
+    rows = conn.execute(
+        text(
+            "SELECT m.id AS mapping_id, m.clo_id, m.plo_id, co.subject, co.number,"
+            " ou.name AS owning_unit_name FROM clo_plo_mapping m"
             " JOIN clo c ON c.id = m.clo_id JOIN course co ON co.id = c.course_id"
             " JOIN org_unit ou ON ou.id = co.owning_unit_id"
-            " LEFT JOIN clo_version old ON old.id = l.confirmed_clo_version_id"
-            " JOIN plo_version pv ON pv.id = ("
-            "  SELECT y.id FROM plo_version y WHERE y.plo_id = m.plo_id"
-            "  ORDER BY y.effective_from_seq DESC, y.version_no DESC LIMIT 1)"
-            " WHERE m.program_id = :g AND l.active = 1 AND l.confirmation = 'needs_confirmation'"
+            " WHERE m.program_id = :g AND EXISTS (SELECT 1 FROM clo_plo_mapping_version x"
+            "  WHERE x.mapping_id = m.id AND x.confirmation = 'needs_confirmation')"
             " ORDER BY co.subject, co.number, m.id"
         ),
         {"g": program_id},
     ).all()
     items = []
     for r in rows:
+        flags = pending(conn, int(r.mapping_id))
+        if not flags:
+            continue
+        first = flags[0]
+        term_code = conn.execute(
+            text("SELECT code FROM term WHERE id = :t"), {"t": first.effective_from_term_id}
+        ).scalar_one()
+        old = None
+        if first.confirmed_clo_version_id is not None:
+            old = conn.execute(
+                text("SELECT code, description FROM clo_version WHERE id = :v"),
+                {"v": first.confirmed_clo_version_id},
+            ).one()
         new = _active_version(
-            conn, "clo_version", int(r.clo_id), int(r.effective_from_seq), int(r.revision_no)
+            conn,
+            "clo_version",
+            int(r.clo_id),
+            int(first.effective_from_seq),
+            int(first.revision_no),
         )
+        plo_code = conn.execute(
+            text(
+                "SELECT code FROM plo_version WHERE plo_id = :p"
+                " ORDER BY effective_from_seq DESC, version_no DESC LIMIT 1"
+            ),
+            {"p": r.plo_id},
+        ).scalar_one()
         items.append(
             {
                 "mapping_id": int(r.mapping_id),
                 "clo_id": int(r.clo_id),
                 "plo_id": int(r.plo_id),
-                "plo_code": r.plo_code,
+                "plo_code": plo_code,
                 "course": f"{r.subject} {r.number}",
                 "owning_unit_name": r.owning_unit_name,
-                "effective_from_term_id": int(r.effective_from_term_id),
-                "effective_from_code": r.effective_from_code,
+                "effective_from_term_id": int(first.effective_from_term_id),
+                "effective_from_code": term_code,
                 "previous": None
-                if r.old_code is None
-                else {"code": r.old_code, "description": r.old_description},
+                if old is None
+                else {"code": old.code, "description": old.description},
                 "revised": None
                 if new is None
                 else {"code": new.code, "description": new.description},
@@ -239,8 +316,9 @@ def confirmations(conn: Connection, program_id: int) -> list[dict[str, Any]]:
 def resolve_confirmation(
     engine: Engine, ctx: Context, program_id: int, mapping_id: int, *, confirm: bool
 ) -> None:
-    """Confirm a flagged mapping, bound to the CLO's revised version, or end it. Either
-    takes effect from the flag's term, so a confirmed mapping counts from that term."""
+    """Confirm a flagged mapping, bound to the CLO's revised version, or end it. Every
+    unresolved flag is resolved from its own term, so a confirmed mapping counts from the
+    revision's term and a later scheduled change keeps its term (REV-032 I3-003)."""
     with versioning(engine, "clo_mapping_confirmation", ctx.actor.user_id) as rev:
         conn = rev.connection
         mapping = conn.execute(
@@ -252,25 +330,26 @@ def resolve_confirmation(
         ).one_or_none()
         if mapping is None:
             raise NotFound("The mapping does not exist.")
-        current = latest(conn, "clo_plo_mapping_version", mapping.id)
-        if not current.active or current.confirmation != "needs_confirmation":
+        flags = pending(conn, int(mapping.id))
+        if not flags:
             raise Invalid("This mapping does not need confirmation.")
-        clo_version = _active_version(
-            conn,
-            "clo_version",
-            int(mapping.clo_id),
-            int(current.effective_from_seq),
-            rev.revision_no,
-        )
-        _append_mapping_version(
-            conn,
-            int(mapping.id),
-            int(current.effective_from_term_id),
-            int(current.effective_from_seq),
-            rev.revision_no,
-            active=confirm,
-            confirmed_clo_version_id=None if clo_version is None else int(clo_version.id),
-        )
+        for flag in flags:
+            clo_version = _active_version(
+                conn,
+                "clo_version",
+                int(mapping.clo_id),
+                int(flag.effective_from_seq),
+                rev.revision_no,
+            )
+            _append_mapping_version(
+                conn,
+                int(mapping.id),
+                int(flag.effective_from_term_id),
+                int(flag.effective_from_seq),
+                rev.revision_no,
+                active=confirm,
+                confirmed_clo_version_id=None if clo_version is None else int(clo_version.id),
+            )
         write_audit(
             ctx,
             conn,
@@ -279,7 +358,11 @@ def resolve_confirmation(
             int(mapping.id),
             revision_no=rev.revision_no,
             previous={"confirmation": "needs_confirmation"},
-            new={"active": confirm, "confirmation": "confirmed"},
+            new={
+                "active": confirm,
+                "confirmation": "confirmed",
+                "effective_from_seqs": [int(f.effective_from_seq) for f in flags],
+            },
         )
 
 
@@ -388,6 +471,23 @@ def expected_evidence(
     ]
 
 
+def _clos_in_curriculum(
+    conn: Connection, program_id: int, sequence: int, ids: list[int]
+) -> set[int]:
+    """The CLOs among `ids` in effect and active at the sequence whose course's inclusion
+    in the program's curriculum is in effect and active then (REV-032 I3-004)."""
+    rows = conn.execute(
+        text(
+            "SELECT c.id FROM clo c JOIN clo_version v ON v.id = "  # noqa: S608
+            + in_effect_sql("clo_version", "x", "c.id")
+            + " WHERE c.id IN :ids AND v.status = 'active' AND "
+            + _included("c.course_id")
+        ).bindparams(bindparam("ids", expanding=True)),
+        {"ids": ids, "program": program_id, "seq": sequence, "rev": current_revision(conn)},
+    ).scalars()
+    return {int(i) for i in rows}
+
+
 def set_expected_evidence(
     conn: Connection,
     ctx: Context,
@@ -398,7 +498,8 @@ def set_expected_evidence(
     clo_ids: list[int],
 ) -> dict[str, list[int]]:
     """Designate exactly these CLOs as expected to produce evidence for the term or period
-    (MAP-006). Each CLO must belong to a course in the program's curriculum."""
+    (MAP-006). A newly designated CLO must be in effect, in a course included in the
+    program's curriculum, at the term, or at one or more terms of the period."""
     current = set(expected_evidence(conn, program_id, term_id=term_id, period_id=period_id))
     wanted = set(clo_ids)
     if (
@@ -417,17 +518,26 @@ def set_expected_evidence(
         raise Invalid("The period does not exist.")
     added, removed = sorted(wanted - current), sorted(current - wanted)
     if added:
-        valid = set(
-            conn.execute(
-                text(
-                    "SELECT c.id FROM clo c JOIN program_course pc ON pc.course_id = c.course_id"
-                    " WHERE pc.program_id = :g AND c.id IN :ids"
-                ).bindparams(bindparam("ids", expanding=True)),
-                {"g": program_id, "ids": added},
-            ).scalars()
-        )
+        if term_id is not None:
+            sequences = [term_sequence(conn, term_id)]
+        else:
+            sequences = sorted(
+                {
+                    term_sequence(conn, int(t))
+                    for t in conn.execute(
+                        text("SELECT term_id FROM period_term WHERE period_id = :p"),
+                        {"p": period_id},
+                    ).scalars()
+                }
+            )
+        valid: set[int] = set()
+        for seq in sequences:
+            valid |= _clos_in_curriculum(conn, program_id, seq, added)
         if set(added) - valid:
-            raise Invalid("Every expected CLO must belong to a course in the program's curriculum.")
+            raise Invalid(
+                "Every expected CLO must be in effect, in a course of the program's curriculum,"
+                " for the term (or for at least one term of the period)."
+            )
     for clo_id in added:
         conn.execute(
             text(

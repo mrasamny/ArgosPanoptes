@@ -126,7 +126,7 @@ export function ChangeDialog({
           </fieldset>
         )}
         {kind === "clo" && choice === "revision" && (
-          <Alert tone="info" title="Other programs that map this CLO will need to confirm their mapping. It will not count for them from this term until they do." />
+          <Alert tone="info" title="Every program that maps this CLO, except the course's responsible program, will need to confirm its mapping. It will not count for them from this term until they do." />
         )}
         <p className={styles.help}>Results already finalized are not affected.</p>
         <div className={styles.actions}>

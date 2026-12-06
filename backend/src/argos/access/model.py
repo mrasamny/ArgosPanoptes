@@ -73,8 +73,9 @@ class CourseResource:
     """A course's position, resolved at access time (architecture §7 "P", "U" and "R").
 
     - `owning_units`: the course's owning unit and the college above it;
-    - `unit_program_ids`: programs owned by the course's owning unit, whose Directors are
-      Directors of that unit (US-08, AC-08.1; I-3 report §5);
+    - `unit_program_ids`: programs owned by the course's owning unit; a Director of one of
+      them maintains the course's CLOs when the course is in that program's curriculum
+      (US-08, AC-08.1; D-120);
     - `curriculum_programs`: programs whose curriculum currently includes the course;
     - `responsible_program`: None while the course is pending assignment (AC-06.5).
     """

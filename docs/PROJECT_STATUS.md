@@ -6,7 +6,7 @@
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
 | Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). I-2 approved and merged into `main` (D-119). I-3 on `impl/i-3-curriculum`. |
-| Next checkpoint | **I-3 (curriculum) complete and ready for Codex review** → owner confirmation of I-3 report §5 items 1 and 2, and approval of I-3 and its merge into `main` |
+| Next checkpoint | **I-3 revised for REV-032; ready for Codex follow-up review** → owner approval of I-3 and its merge into `main` |
 
 ## Phase Overview
 
@@ -21,10 +21,19 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P5 | Database design | **Complete.** Database design v1.0 and ADR-013 approved (D-106), after REV-020 – REV-022. Merged into `main` (D-107). |
 | P6 | User interface and workflow design | **Complete.** UI design v1.0 and ADR-014 approved (D-110), after REV-023 and REV-024. Merged into `main` (D-111). |
 | P7 | Implementation planning | **Complete.** Implementation plan v1.0 approved (D-114), after REV-025 – REV-027. Merged into `main` (D-115). |
-| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). I-2 (administration and structure) **approved and merged** (D-119). I-3 (curriculum) **complete; awaiting review**. |
+| P8 | Incremental implementation | **In progress** (D-115). I-0 (Foundations) **approved and merged** (D-116). I-1 (calculation engine) **approved and merged** (D-118). I-2 (administration and structure) **approved and merged** (D-119). I-3 (curriculum) **revised for REV-032; awaiting follow-up review**. |
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-06 — REV-032 I-3 review addressed (`docs/reviews/REV-032-RESPONSE.md`)
+
+- **I3-001 and I3-002 (High), accepted, with owner rulings:**
+  - D-120: a program-scoped Director maintains CLOs only of courses its unit owns and its curriculum includes;
+  - D-121: a CLO revision flags every program's mapping except the responsible program's.
+- **I3-003 (High), accepted:** a later scheduled mapping version can no longer hide a needed confirmation, and confirming resolves every flag.
+- **I3-004 (Medium), accepted:** expected evidence accepts only CLOs in the curriculum at the term, or at a term of the period.
+- **Tests:** backend 356; frontend 35.
 
 ### 2026-12-06 — I-3 Curriculum (`docs/implementation/I-3-REPORT.md`)
 
@@ -39,7 +48,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
   - bulk course import read in the browser and applied atomically per row.
 - **Screens:** S-14 to S-17, with axe on each.
 - **Tests:** backend 352 (13 new curriculum tests); frontend 35 (7 new); end-to-end 7 on Chromium. CI run 47665711051 passed, Firefox included.
-- **For the owner:** report §5 items 1 and 2 interpret who counts as a Director of a course's owning unit, and whose mappings a CLO revision flags. Please confirm them or choose the other reading.
+- **For the owner:** report §5 items 1 and 2 were later ruled on (D-120, D-121).
 - **No migration.**
 
 ### 2026-12-05 — I-2 approved and merged (D-119)
@@ -681,8 +690,8 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Codex:** review I-3 (`docs/implementation/I-3-REPORT.md`).
-2. **Owner:** confirm I-3 report §5 items 1 and 2; approve I-3 and its merge into `main`.
+1. **Codex:** follow-up review of REV-032 (`docs/reviews/REV-032-RESPONSE.md`).
+2. **Owner:** approve I-3 and its merge into `main`.
 3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
@@ -773,3 +782,4 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-05 | REV-031 addressed (I2-001, I2-002 accepted); I-2 ready for follow-up review |
 | 2026-12-05 | I-2 approved and merged (D-119) |
 | 2026-12-06 | I-3 Curriculum complete; ready for review |
+| 2026-12-06 | REV-032 addressed (all four findings accepted; D-120, D-121); I-3 ready for follow-up review |

@@ -493,8 +493,8 @@ Backend paths are under `tests/api/` unless stated. "Unit" is `frontend/src/curr
 | AC-07.3 | Complete | `test_curriculum.py`: `test_ac_07_3_and_07_5_target_precedence` (institutional values with nothing set; clearing falls back); `tests/db/test_schema.py` (seeded 3.50, 3.00, 75) |
 | AC-07.4 | Complete | `test_curriculum.py`: `test_ac_07_4_and_07_2_…` (manage Director creates; read-only and other-program Directors refused before validation); `frontend/e2e/admin.spec.ts` (curriculum journey) |
 | AC-07.5 | Complete | `test_curriculum.py`: `test_ac_07_3_and_07_5_target_precedence` (PLO 2 at 4.00, PLO 1 at the program's 3.75, threshold from the institution, versioned by term); Unit: "shows target sources …" |
-| AC-08.1 | Complete | `test_curriculum.py`: `test_ac_08_1_to_08_4_clos_shared_and_confirmations` (owning unit changes; Mathematics maps but cannot change) |
-| AC-08.2 | Complete | `test_curriculum.py`: `test_ac_08_1_to_08_4_…` (MATH flagged from spring, CS not; excluded until confirmed; old and new text; confirmed version bound to the revision; audited); Unit: "confirms a flagged mapping …", "marks shared CLOs and mappings needing confirmation …" |
+| AC-08.1 | Complete (D-120) | `test_curriculum.py`: `test_ac_08_1_to_08_4_clos_shared_and_confirmations` (owning unit changes; Mathematics maps but cannot change), `test_i3_001_d_120_program_grant_covers_clos_only_in_its_curriculum` (same unit outside the curriculum, other unit, department grant) |
+| AC-08.2 | Complete (D-121) | `test_curriculum.py`: `test_ac_08_1_to_08_4_…` (MATH flagged from spring, CS not; IT, a same-unit program, flagged; CS responsible not flagged; excluded until confirmed; old and new text; confirmed version bound to the revision; audited); Unit: "confirms a flagged mapping …", "marks shared CLOs and mappings needing confirmation …"; `test_i3_003_a_scheduled_end_does_not_hide_a_needed_confirmation`, `test_i3_003_a_later_scheduled_mapping_is_flagged_too` |
 | AC-08.3 | Complete | `test_curriculum.py`: `test_ac_08_1_to_08_4_…` (CLO target applies in another program's view) |
 | AC-08.4 | Part: a revision creates a new version; fall reads version 1 | `test_curriculum.py`: `test_ac_08_1_to_08_4_…` |
 | AC-09.2 | Complete | `test_curriculum.py`: `test_ac_09_2_to_09_4_adoption_and_outcome_mappings` (PLOs from the framework text, 1:1 mapping, adopted once, framework text then locked) |
@@ -503,7 +503,7 @@ Backend paths are under `tests/api/` unless stated. "Unit" is `frontend/src/curr
 | AC-10.1 | Complete | `test_curriculum.py`: `test_ac_10_1_10_2_10_5_mappings_map_and_gaps` (several PLOs per CLO and CLOs per PLO, program-specific, ended by term with history); Unit: "marks shared CLOs …"; `frontend/e2e/admin.spec.ts` (curriculum journey) |
 | AC-10.2 | Complete | `test_curriculum.py`: `test_ac_10_1_10_2_10_5_…` (all four lists); `frontend/e2e/admin.spec.ts` (curriculum journey) |
 | AC-10.3 | Part: "addressed in the curriculum" | `test_curriculum.py`: `test_ac_10_1_10_2_10_5_…` |
-| AC-10.4 | Part: designation for a term or period | `test_curriculum.py`: `test_ac_10_4_expected_evidence` |
+| AC-10.4 | Part: designation for a term or period | `test_curriculum.py`: `test_ac_10_4_expected_evidence`, `test_i3_004_expected_evidence_checks_the_term_curriculum` |
 | AC-10.5 | Complete | `test_curriculum.py`: `test_ac_10_1_10_2_10_5_…` (course–program, course–CLO, CLO–PLO, PLO–outcome for a term), `test_ac_09_2_to_09_4_…` |
 | AC-11.8 | Complete (courses) | `test_curriculum.py`: `test_ac_11_8_and_11_9_bulk_course_import` (the SRS example rows CSC 410 – CSC 413, unknown unit, repeats, a Director's row outside scope, atomic rows); Unit: "reads rows in the browser and flags missing fields and repeats" |
 | AC-11.9 | Complete (courses) | `test_curriculum.py`: `test_ac_11_8_and_11_9_bulk_course_import` (counts audited; stakeholder refused) |
