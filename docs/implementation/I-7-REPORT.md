@@ -61,7 +61,7 @@ No migration.
 | Frontend: Vitest | **63 passed** (3 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium, with axe-core on the report and its expanded charts and tables | **13 passed** (1 new) |
-| End-to-end on Firefox | In CI (§10) |
+| End-to-end on Firefox | Passed in CI (§10) |
 
 **Worked examples, hand-computed.** Each scenario is built through the API, then finalized by setting the stored state; I-8 will provide the real finalization.
 
@@ -113,4 +113,7 @@ None of these changes approved behaviour.
 
 ## 10. End-to-End and CI Results
 
-Recorded after the push.
+| Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
+|---|---|---|---|---|
+| 47713918310 | `602884b` | Passed | Passed | **Failed:** the reports journey read the section's heading before it had loaded (Firefox) |
+| 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
