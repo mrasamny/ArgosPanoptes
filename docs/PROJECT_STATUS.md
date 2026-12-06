@@ -76,7 +76,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 - **I1-001 (Medium) accepted:** a mapped CLO whose shared evidence has no valid observations is no longer listed as contributing; it stays in coverage and the diagnostic as not assessed. New regression test.
 - Tests: 113 engine, 267 backend, all passing; lint clean. No owner decision needed.
-- The review file is named `REV-030-I-0.md` but reviews I-1; left unmodified.
+- The review file, first saved as `REV-030-I-0.md`, was renamed by the owner to `REV-030-I-1.md` (2026-12-06); its content is unchanged.
 
 ### 2026-12-03 — I-1 Calculation engine (`docs/implementation/I-1-REPORT.md`)
 
