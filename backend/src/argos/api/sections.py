@@ -87,6 +87,9 @@ class SectionSchema(Schema):
     instructors = fields.List(fields.Nested(Person), required=True)
     version = fields.Integer(required=True)
     can_manage = fields.Boolean(required=True)
+    can_view_evidence = fields.Boolean(
+        required=True, metadata={"description": "The caller may open the section's workspace"}
+    )
 
 
 class SectionCreate(Schema):
@@ -250,8 +253,15 @@ class InstructorCreated(Schema):
 # --- Sections -----------------------------------------------------------------------------
 
 
+def _rights(position: Any) -> dict[str, bool]:
+    return {
+        "can_manage": _may("section.manage", position),
+        "can_view_evidence": _may("section.evidence.view", position),
+    }
+
+
 def _with_rights(conn: Any, item: dict[str, Any]) -> dict[str, Any]:
-    return {**item, "can_manage": _may("section.manage", sections.position(conn, item["id"]))}
+    return {**item, **_rights(sections.position(conn, item["id"]))}
 
 
 @blp.route("/sections", methods=["GET"])
@@ -267,7 +277,7 @@ def list_sections(args: dict[str, Any]) -> list[dict[str, Any]]:
         for item in sections.list_sections(conn, args["term"]):
             position = sections.position(conn, item["id"])
             if _may("section.read", position):
-                out.append({**item, "can_manage": _may("section.manage", position)})
+                out.append({**item, **_rights(position)})
     return out
 
 
@@ -402,7 +412,7 @@ def list_groups(args: dict[str, Any]) -> list[dict[str, Any]]:
         for item in sections.list_groups(conn, args["term"]):
             position = sections.group_position(conn, item["id"])
             if _may("section.read", position):
-                out.append({**item, "can_manage": _may("section.manage", position)})
+                out.append({**item, **_rights(position)})
     return out
 
 

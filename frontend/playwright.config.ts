@@ -2,9 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 // End-to-end tests against the real API and the development database (synthetic data only).
 // Plain HTTP is allowed only on localhost in development (architecture §17.2a).
+// Its log is kept in ../.e2e/backend.log, which the privacy cases search (plan §10.2a).
+export const BACKEND_LOG = "../.e2e/backend.log";
 const backend =
-  "set -a && . ../deploy/dev/.env && set +a && ARGOS_ENV=development ARGOS_DB_NAME=argos " +
-  "../backend/.venv/bin/flask --app 'argos.api:create_app()' run --host 127.0.0.1 --port 5050";
+  "mkdir -p ../.e2e && set -a && . ../deploy/dev/.env && set +a && ARGOS_ENV=development ARGOS_DB_NAME=argos " +
+  `../backend/.venv/bin/flask --app 'argos.api:create_app()' run --host 127.0.0.1 --port 5050 2>&1 | tee -a ${BACKEND_LOG}`;
 
 export default defineConfig({
   testDir: "./e2e",

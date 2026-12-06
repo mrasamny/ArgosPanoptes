@@ -28,6 +28,8 @@ const CoursesPage = lazy(() => import("./curriculum/CoursesPage").then((m) => ({
 const CourseDetailPage = lazy(() => import("./curriculum/CourseDetailPage").then((m) => ({ default: m.CourseDetailPage })));
 const SectionsPage = lazy(() => import("./sections/SectionsPage").then((m) => ({ default: m.SectionsPage })));
 const SectionDetailPage = lazy(() => import("./sections/SectionDetailPage").then((m) => ({ default: m.SectionDetailPage })));
+const AssessmentsPage = lazy(() => import("./assessments/AssessmentsPage").then((m) => ({ default: m.AssessmentsPage })));
+const WorkspacePage = lazy(() => import("./assessments/WorkspacePage").then((m) => ({ default: m.WorkspacePage })));
 const ConfirmationsPage = lazy(() => import("./curriculum/ConfirmationsPage").then((m) => ({ default: m.ConfirmationsPage })));
 
 export function makeQueryClient() {
@@ -74,6 +76,14 @@ function AreaOnly({ area }: { area: string }) {
   );
 }
 
+function Lazy() {
+  return (
+    <Suspense fallback={<p role="status">Loading…</p>}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
 export function AppRoutes() {
   const navigate = useNavigate();
   return (
@@ -105,6 +115,14 @@ export function AppRoutes() {
           <Route path="/sections" element={<AreaOnly area="sections" />}>
             <Route index element={<SectionsPage />} />
             <Route path=":section" element={<SectionDetailPage />} />
+          </Route>
+          <Route path="/assessments" element={<AreaOnly area="assessments" />}>
+            <Route index element={<AssessmentsPage />} />
+          </Route>
+          {/* A unit's workspace is also opened by Administrators (correction) and Directors (read),
+              from the section page; the server decides (AC-03.1). */}
+          <Route path="/assessments/:unit" element={<Lazy />}>
+            <Route index element={<WorkspacePage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

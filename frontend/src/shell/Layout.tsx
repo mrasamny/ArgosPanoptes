@@ -12,6 +12,7 @@ import { SessionTimeout } from "./SessionTimeout";
  * and the area exists. Areas are added as their increments deliver them. */
 const AREAS: { key: string; label: string; to: string; end?: boolean }[] = [
   { key: "home", label: "Home", to: "/", end: true },
+  { key: "assessments", label: "Assessments", to: "/assessments" },
   { key: "curriculum", label: "Curriculum", to: "/curriculum" },
   { key: "sections", label: "Sections", to: "/sections" },
   { key: "admin", label: "Admin", to: "/admin" },
@@ -38,7 +39,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
 
 function HelpPanel({ onClose }: { onClose: () => void }) {
   const { pathname } = useLocation();
-  const help = HELP[pathname] ?? DEFAULT_HELP;
+  const help = HELP[pathname] ?? HELP[pathname.replace(/\/\d+$/, "/:id")] ?? DEFAULT_HELP;
   return (
     <aside id="help-panel" className={styles.help} aria-labelledby="help-title">
       <h2 id="help-title">{help.title}</h2>

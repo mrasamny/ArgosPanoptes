@@ -1,0 +1,46 @@
+.note { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.ways > div {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+}
+
+.ways h3 { margin-top: 0; }
+
+.component, .choices {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+
+.component legend, .choices legend { font-weight: 600; padding: 0 var(--space-1); }
+
+.choice { display: flex; gap: var(--space-2); align-items: baseline; margin: var(--space-2) 0; }
+
+.area { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
+
+.area textarea {
+  font: inherit;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong, var(--color-border));
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.exclusions { margin: var(--space-3) 0; }
+
+.preview, .instrument { margin: var(--space-4) 0; }
