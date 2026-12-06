@@ -482,6 +482,146 @@ def test_ac_16_1_16_2_reimport(units: Units, app_engine: Engine) -> None:
     assert sub[0].classification == "new_administration"
 
 
+def test_i5_001_earlier_administrations_bound_the_declaration(
+    units: Units, app_engine: Engine
+) -> None:
+    """Review finding I5-001: a declaration may not fall below the N of an earlier
+    administration that stays current, whether the new write adds an administration or
+    replaces the latest one (AC-14.4)."""
+    u = units
+    eight = {"5": 4, "7": 4}
+    six = {"5": 3, "7": 3}
+    _ok(_commit(u.teacher, u.one, payload(8, instr("Exam", comp("Total", eight))), u.h), 200)
+    declarations = _count(app_engine, "eligibility_declaration", u.one)
+    versions = _count(app_engine, "evidence_version", u.one)
+
+    # The review's example: a second administration with N 6 and a declaration of 6.
+    second = payload(6, instr("Exam", comp("Total", six), on_change="new_administration"))
+    r = _commit(u.teacher, u.one, second, u.h)
+    assert r.status_code == 422, r.get_json()
+    assert "cannot be lower than the 8 scores already saved for Total" in str(r.get_json())
+    assert _count(app_engine, "evidence_version", u.one) == versions
+    assert _count(app_engine, "eligibility_declaration", u.one) == declarations
+    # The same check refuses the preview when the choice is already in the payload.
+    assert _preview(u.teacher, u.one, second, u.h).status_code == 422
+    # A preview sent before the user chooses is checked as a replacement, which is allowed
+    # (the regraded 6 supersedes the 8); the save then checks the actual choice.
+    undecided = payload(6, instr("Exam", comp("Total", six)))
+    _ok(_preview(u.teacher, u.one, undecided, u.h), 200)
+    # A replacement of the only administration may lower the count.
+    undecided["instruments"][0]["on_change"] = "replace"
+    _ok(_commit(u.teacher, u.one, undecided, u.h), 200)
+
+    # Now two administrations: 6 (administration 1, replaced) and 8 (administration 2).
+    _ok(
+        _commit(
+            u.teacher,
+            u.one,
+            payload(8, instr("Exam", comp("Total", eight), on_change="new_administration")),
+            u.h,
+        ),
+        200,
+    )
+    # Replacing administration 2 with N 6 may not lower the count below administration 1's
+    # retained N either way round: here administration 1 has 6, so 6 is accepted ...
+    _ok(
+        _commit(
+            u.teacher,
+            u.one,
+            payload(6, instr("Exam", comp("Total", six), on_change="replace")),
+            u.h,
+        ),
+        200,
+    )
+    # ... and a new administration of 5 with a declaration of 5 is refused by the 6s.
+    r = _commit(
+        u.teacher,
+        u.one,
+        payload(5, instr("Exam", comp("Total", {"5": 5}), on_change="new_administration")),
+        u.h,
+    )
+    assert r.status_code == 422
+    assert "6 scores already saved for Total (administration" in str(r.get_json())
+
+
+def test_i5_001_replacing_the_latest_keeps_earlier_administrations_binding(
+    units: Units,
+) -> None:
+    """Administration 1 has N 8; replacing administration 2 with N 6 and a declaration of
+    6 would leave the 8 current, so it is refused (I5-001)."""
+    u = units
+    eight = {"5": 4, "7": 4}
+    _ok(_commit(u.teacher, u.one, payload(8, instr("Exam", comp("Total", eight))), u.h), 200)
+    _ok(
+        _commit(
+            u.teacher,
+            u.one,
+            payload(8, instr("Exam", comp("Total", {"6": 8}), on_change="new_administration")),
+            u.h,
+        ),
+        200,
+    )
+    r = _commit(
+        u.teacher,
+        u.one,
+        payload(6, instr("Exam", comp("Total", {"6": 6}), on_change="replace")),
+        u.h,
+    )
+    assert r.status_code == 422
+    assert "8 scores already saved for Total (administration 1)" in str(r.get_json())
+
+
+def test_i5_002_declared_administration_with_identical_scores(
+    units: Units, app_engine: Engine
+) -> None:
+    """Owner decision on review finding I5-002: an explicit new-administration declaration
+    overrides the duplicate check; a repeated import without it is still a duplicate."""
+    u = units
+    body = payload(10, instr("Quiz", comp("Total", {"6": 4, "9": 6})))
+    _ok(_commit(u.teacher, u.one, body, u.h), 200)
+    # Without the declaration: a duplicate, nothing added (AC-16.1).
+    p = _ok(_preview(u.teacher, u.one, body, u.h), 200)["instruments"][0]
+    assert (p["classification"], p["needs_choice"]) == ("duplicate", False)
+    assert _ok(_commit(u.teacher, u.one, body, u.h), 200)["instruments"][0]["outcome"] == (
+        "unchanged"
+    )
+    assert _count(app_engine, "evidence_submission", u.one) == 1
+
+    # With the declaration: administration 2, with the same scores.
+    declared = json.loads(json.dumps(body))
+    declared["instruments"][0]["on_change"] = "new_administration"
+    p = _ok(_preview(u.teacher, u.one, declared, u.h), 200)["instruments"][0]
+    assert p["classification"] == "new_administration"
+    r = _ok(_commit(u.teacher, u.one, declared, u.h), 200)["instruments"][0]
+    assert (r["outcome"], r["administration_no"], r["classification"]) == (
+        "saved",
+        2,
+        "new_administration",
+    )
+    total = _evidence(u.teacher, u.one)["instruments"][0]["components"][0]
+    assert [(d["administration_no"], d["n"]) for d in total["datasets"]] == [(1, 10), (2, 10)]
+    sub = _rows(
+        app_engine,
+        "SELECT classification FROM evidence_submission WHERE reporting_unit_id = :u"
+        " ORDER BY id DESC",
+        u=u.one,
+    )
+    assert [s.classification for s in sub] == ["new_administration", "new"]
+    audit = _rows(
+        app_engine,
+        "SELECT new_values FROM audit_event WHERE action = 'evidence_saved'"
+        " AND reporting_unit_id = :u ORDER BY id DESC LIMIT 1",
+        u=u.one,
+    )
+    assert '"new_administration"' in str(audit[0].new_values)
+
+    # Repeating the same file again without the declaration is a duplicate of the latest.
+    assert _ok(_commit(u.teacher, u.one, body, u.h), 200)["instruments"][0]["outcome"] == (
+        "unchanged"
+    )
+    assert _count(app_engine, "evidence_submission", u.one) == 2
+
+
 def test_definition_revision_replacement_and_eligibility(units: Units, app_engine: Engine) -> None:
     u = units
     base = payload(

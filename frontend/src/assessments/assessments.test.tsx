@@ -241,6 +241,39 @@ describe("the evidence step of the workspace", () => {
     await waitFor(() => expect(screen.queryByRole("region", { name: /Check and save/ })).toBeNull());
   });
 
+  it("offers a declared separate administration for an exact match, and sends it only when ticked (I5-002, D-124)", async () => {
+    const duplicate = {
+      eligible_count: 12,
+      instruments: [{ key: "Seeded quiz", name: "Seeded quiz", classification: "duplicate", groups: [], added: [], removed: [], reclassified: [], rescaled: [], rescored: [], instrument_changed: false, needs_choice: false, components: [] }],
+    };
+    const calls = stubFetch([
+      signedIn,
+      { method: "GET", path: "/api/v1/units/81", status: 200, body: { ...UNIT, status: "in_progress" } },
+      { method: "GET", path: "/api/v1/units/81/evidence", status: 200, body: EMPTY },
+      { method: "POST", path: "/api/v1/units/81/evidence/preview", status: 200, body: duplicate },
+      { method: "POST", path: "/api/v1/units/81/evidence", status: 200, body: { revision_no: 9, instruments: [{ key: "Seeded quiz", name: "Seeded quiz", instrument_id: 3, classification: "new_administration", outcome: "saved", administration_no: 2 }] } },
+    ]);
+    renderAt("/assessments/81");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByLabelText("Choose a CSV file"), file(SEEDED));
+    await user.type(await screen.findByLabelText(/^Eligible students/), "12");
+    await user.click(screen.getByRole("button", { name: "Preview" }));
+    expect(await screen.findByText("This matches what is already saved. Nothing will change.")).toBeInTheDocument();
+    const declared = screen.getByRole("checkbox", { name: /separate administration with the same scores/ });
+    expect(declared).not.toBeChecked();
+    // Ticked, unticked and ticked again: only the final state is sent.
+    await user.click(declared);
+    await user.click(declared);
+    expect(declared).not.toBeChecked();
+    await user.click(declared);
+    expect(declared).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Save evidence" }));
+    expect(await screen.findByText("Evidence saved: Seeded quiz.")).toBeInTheDocument();
+    const commit = calls.find((c) => c.method === "POST" && c.path === "/api/v1/units/81/evidence");
+    const body = JSON.parse(commit?.body ?? "{}") as ReturnType<typeof buildPayload>;
+    expect(body.instruments[0]?.on_change).toBe("new_administration");
+  });
+
   it("refuses a spreadsheet before anything is sent (AC-13.6)", async () => {
     const calls = stubFetch([signedIn, { method: "GET", path: "/api/v1/units/81", status: 200, body: UNIT }, { method: "GET", path: "/api/v1/units/81/evidence", status: 200, body: EMPTY }]);
     renderAt("/assessments/81");

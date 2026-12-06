@@ -6,7 +6,7 @@
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
 | Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). I-2 approved and merged into `main` (D-119). I-3 approved and merged into `main` (D-122). I-4 approved and merged into `main` (D-123). |
-| Next checkpoint | I-5 (evidence) complete on `impl/i-5-evidence` → Codex review → owner approval of I-5 and its merge into `main` |
+| Next checkpoint | I-5 (evidence) revised after REV-035 on `impl/i-5-evidence` → Codex follow-up review → owner approval of I-5 and its merge into `main` |
 
 ## Phase Overview
 
@@ -25,6 +25,13 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-06 — REV-035 (I-5 review) addressed (`docs/reviews/REV-035-RESPONSE.md`)
+
+- **I5-001 (High) accepted and corrected:** the eligible-student count is checked against every dataset that stays current after the write, including earlier administrations of the same instrument.
+- **I5-002 (Medium) decided by the owner (D-124) and implemented:** an explicitly declared separate administration with identical scores is saved as the next administration; without the declaration it is still a duplicate.
+- **Tests:** backend 380 (3 new); frontend 53 (1 new); end-to-end 11 on Chromium. No migration and no API change.
+- **Next:** Codex follow-up review, then owner approval of I-5 and its merge.
 
 ### 2026-12-06 — I-5 Anonymous evidence (`docs/implementation/I-5-REPORT.md`)
 

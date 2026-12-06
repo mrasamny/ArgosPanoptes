@@ -477,12 +477,23 @@ def _stored(conn: Connection, instrument_id: int) -> pl.StoredInstrument:
 
 
 def _check_unit_count(conn: Connection, unit_id: int, payload: pl.Payload) -> None:
-    """The declaration is the unit's: it may not be lower than the N saved for any other
-    instrument of the unit either (AC-14.4)."""
-    keys = [pl.same_key(i.key) for i in payload.instruments]
+    """The declaration is the unit's: it may not be lower than the N of any dataset that
+    stays current after the write (AC-14.4). Only the latest administration of an
+    instrument in the payload is superseded by it, and only when the payload does not add
+    a separate administration; every other current dataset, including earlier
+    administrations of the same instrument, is checked (review finding I5-001). A preview
+    sent before the user chooses is checked as a replacement; the save checks the choice."""
+    if payload.eligible_count is None:
+        return
+    superseded = {
+        pl.same_key(i.key) for i in payload.instruments if i.on_change != "new_administration"
+    }
     rows = conn.execute(
         text(
-            "SELECT ev.n_valid, c.title, i.user_key, i.external_id FROM evidence_version ev"  # noqa: S608
+            "SELECT ev.n_valid, c.title, i.user_key, i.external_id, d.administration_no,"  # noqa: S608
+            " (SELECT MAX(x.administration_no) FROM evidence_dataset x"
+            "  WHERE x.instrument_id = i.id) AS latest_administration"
+            " FROM evidence_version ev"
             " JOIN evidence_dataset d ON d.id = ev.dataset_id"
             " JOIN component c ON c.id = d.component_id AND c.retired_at IS NULL"
             " JOIN instrument i ON i.id = ev.instrument_id"
@@ -491,12 +502,20 @@ def _check_unit_count(conn: Connection, unit_id: int, payload: pl.Payload) -> No
         {"u": unit_id},
     ).all()
     for r in rows:
-        if pl.same_key(r.user_key or r.external_id or "") in keys:
+        if (
+            pl.same_key(r.user_key or r.external_id or "") in superseded
+            and r.administration_no == r.latest_administration
+        ):
             continue
-        if payload.eligible_count is not None and payload.eligible_count < int(r.n_valid):
+        if payload.eligible_count < int(r.n_valid):
+            administration = (
+                f" (administration {int(r.administration_no)})"
+                if int(r.latest_administration) > 1
+                else ""
+            )
             raise Invalid(
                 "The number of eligible students cannot be lower than the"
-                f" {int(r.n_valid)} scores already saved for {r.title}."
+                f" {int(r.n_valid)} scores already saved for {r.title}{administration}."
             )
         return
 
@@ -1056,6 +1075,8 @@ def commit(engine: Engine, ctx: Context, unit_id: int, payload: pl.Payload) -> d
         declaration_id: int | None = None
         for instrument, change, found in plans:
             if change.classification == "duplicate":
+                # AC-16.1. A declared separate administration with identical scores is
+                # classified 'new_administration' instead and is saved (I5-002).
                 results.append(
                     {
                         "key": instrument.key,

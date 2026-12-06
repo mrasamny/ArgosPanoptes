@@ -80,9 +80,9 @@
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **377 passed** (14 new) |
+| Backend: pytest against MySQL 8.4 | **380 passed** (17 new; 3 added after REV-035) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
-| Frontend: Vitest | **52 passed** (13 new) |
+| Frontend: Vitest | **53 passed** (14 new; 1 added after REV-035) |
 | Frontend: ESLint, `tsc`, production build | Clean. The main bundle is 497.3 kB; the workspace loads on first use (29.4 kB). |
 | End-to-end on Chromium, with axe-core on every I-5 screen | **11 passed** (3 new) |
 | End-to-end on Firefox | Passed in CI (§10); Firefox does not start on this machine |
@@ -100,12 +100,13 @@ None of these changes approved behaviour. Items 1 – 3 interpret the architectu
    Instrument and component keys, and the evidence type, are included.
 2. **The selection mode is not in the payload.** The mode is chosen in Step 2 (mapping, I-6), so a file cannot carry it. A new instrument starts in total mode, or in items mode when it has only item-level components (UI design §6.1). The mode is kept across reimports, and a mode change in I-6 appends an instrument version (AC-18.2).
 3. **Fields for the Canvas adapters wait for I-11.** These are: the attempt policy, declined items, the `counted_gradebook` basis, the single-section attestation and the Canvas file formats. I-5 accepts only `standard_csv` and `manual`, with a declared count. Submissions store a null attempt policy, an empty declined-items list and no attestation.
-4. **The declaration belongs to the unit.** A new count must also be at least the N already saved for the unit's other instruments (AC-14.4 applied to the whole unit).
+4. **The declaration belongs to the unit.** A new count must be at least the N of every dataset that stays current after the write (AC-14.4 applied to the whole unit). That includes the unit's other instruments and the earlier administrations of an instrument in the payload. Only the latest administration of an instrument being replaced is superseded, and a separate administration supersedes nothing (corrected after REV-035 I5-001). A preview sent before the user has chosen is checked as a replacement; the save checks the choice actually made.
 5. **A withheld notice for a unit that already keeps evidence is refused** (HTTP 409). That situation is the BR-R08 correction, with its confirmation, purge ledger and snapshot reissue, which is I-10. Until then the message directs the user to an Administrator.
 6. **Evidence is accepted only while the assessment is a draft:** not started, in progress or returned. Once submitted, finalized or marked not required, evidence is refused. The first saved evidence, or a withheld record, moves *not started* to *in progress* (UI design §6.2), with an assessment event and an audit event.
 7. **Replace and administrations.**
    - "Replace" appends new versions to the instrument's latest administration, and only for components whose content changed.
    - "Separate administration" creates datasets with the next administration number for every component in the payload. Components it leaves out are kept.
+   - An explicitly declared separate administration is saved even when its scores are identical to the latest saved ones (D-124, REV-035 I5-002). Without the declaration, identical scores remain a duplicate.
    - A component left out of a replacement is retired with all its administrations. The preview lists it under "Removed" before the user confirms.
 8. **Who may import.** The unit's instructors (S), and an Administrator, who may correct assessment records (architecture §7, note 1). Every write is audited. Directors read a unit's evidence only when the course's responsible program is in their manage scope (R, BR-R09); they do not import.
 9. **The standardized CSV layout.** The integration report says the count is "declared in the template". The UI design (§6.4) asks for it in the form, in the same submission, and the form is what is implemented. A non-numeric score is refused with a pointer to the `non_numeric` exclusion rather than silently excluded, so no observation is lost unnoticed.
@@ -129,6 +130,8 @@ None of these changes approved behaviour. Items 1 – 3 interpret the architectu
 - **A commit in which every instrument is an exact duplicate** still consumes one revision number. No row is stamped with it.
 
 ## 8. Outstanding Questions and Actions for the Owner
+
+- **REV-035** (`docs/reviews/REV-035-RESPONSE.md`): I5-001 corrected; I5-002 decided by the owner (D-124) and implemented.
 
 - **Optional confirmation** of clarifications 1 – 3 (§5). They interpret the architecture's payload description and change no requirement.
 - No migration and nothing to run.

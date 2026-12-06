@@ -157,7 +157,7 @@ export function ReviewImport({
         <>
           <h4>Preview (not yet saved)</h4>
           {preview.instruments.map((i) => (
-            <PreviewInstrument key={i.key} item={i} choice={choices[i.key]} onChoice={(c) => setChoices((all) => ({ ...all, [i.key]: c }))} />
+            <PreviewInstrument key={i.key} item={i} choice={choices[i.key]} onChoice={(c) => setChoices((all) => (c ? { ...all, [i.key]: c } : Object.fromEntries(Object.entries(all).filter(([k]) => k !== i.key))))} />
           ))}
           <div className={styles.actions}>
             <Button onPress={() => void save()} isDisabled={busy}>
@@ -185,14 +185,24 @@ function changes(i: PreviewResult["instruments"][number]): string[] {
   return out;
 }
 
-function PreviewInstrument({ item, choice, onChoice }: { item: PreviewResult["instruments"][number]; choice: Choice | undefined; onChoice: (c: Choice) => void }) {
+function PreviewInstrument({ item, choice, onChoice }: { item: PreviewResult["instruments"][number]; choice: Choice | undefined; onChoice: (c: Choice | null) => void }) {
   const headingId = `preview-${item.key.replace(/\W+/g, "-")}`;
   const onlyEligibility = item.classification === "eligibility_correction";
   return (
     <section aria-labelledby={headingId} className={styles.preview}>
       <h5 id={headingId}>{item.name}</h5>
       {item.classification === "new" && <p>New instrument.</p>}
-      {item.classification === "duplicate" && <Alert tone="info" title="This matches what is already saved. Nothing will change." />}
+      {item.classification === "duplicate" && (
+        <>
+          <Alert tone="info" title="This matches what is already saved. Nothing will change." />
+          {/* Owner decision D-124 (review finding I5-002): the user may declare that the
+              assessment was given again and the scores happen to match. */}
+          <label className={styles.choice}>
+            <input type="checkbox" checked={choice === "new_administration"} onChange={(e) => onChoice(e.target.checked ? "new_administration" : null)} />
+            This is a separate administration with the same scores (the assessment was given twice)
+          </label>
+        </>
+      )}
       {item.needs_choice && (
         <>
           <Alert tone="warning" title="This changes saved evidence.">

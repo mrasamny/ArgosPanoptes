@@ -369,7 +369,7 @@ class Change:
     """What an incoming instrument changes, compared with what is saved."""
 
     classification: str
-    """'new', 'duplicate', 'score_revision', 'definition_revision',
+    """'new', 'duplicate', 'new_administration', 'score_revision', 'definition_revision',
     'eligibility_correction' or 'combined' (database design §5.6)."""
     groups: tuple[str, ...] = ()
     """The groups that differ: 'scores', 'definition', 'eligibility'."""
@@ -393,6 +393,11 @@ def classify(payload: Payload, instrument: Instrument, stored: StoredInstrument 
     if stored is None:
         return Change("new")
     if stored.latest_fingerprint == fingerprint(payload, instrument):
+        if instrument.on_change == "new_administration":
+            # The user declared that the assessment was given again, and the scores happen
+            # to match: a separate administration, not a duplicate (AC-16.2; owner
+            # decision on review finding I5-002).
+            return Change("new_administration")
         return Change("duplicate")  # AC-16.1: nothing is added
     saved = {same_key(c.key): c for c in stored.components}
     incoming = {same_key(c.key): c for c in instrument.components}
