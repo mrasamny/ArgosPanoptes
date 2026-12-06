@@ -147,3 +147,5 @@ After the revision:
 - backend: 363 passed (1 new);
 - frontend: 39 passed;
 - lint and types clean.
+
+CI run 47674933810 at `b83e06f` passed every job, including end-to-end and accessibility on Chromium and Firefox.

@@ -52,7 +52,7 @@ The test fails against the previous query and passes with the correction.
 | `make lint-backend` | Clean |
 | Frontend: Vitest | **39 passed** |
 | Frontend: ESLint, `tsc` | Clean |
-| CI | Recorded in `I-4-REPORT.md` §11 |
+| CI | **Passed:** run 47674933810 at `b83e06f` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 
