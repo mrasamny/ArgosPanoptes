@@ -6,7 +6,7 @@
 | Branch | `impl/i-3-curriculum` (from `main` at `aad1449`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | **Revised for REV-032 and REV-033 (§11); recommended for approval by Codex (REV-033).** |
+| Status | **Approved by the owner and merged into `main` (D-122)**, after REV-032 and REV-033 (§11). |
 
 ## 1. Work Completed
 
