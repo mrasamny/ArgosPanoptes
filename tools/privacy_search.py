@@ -41,7 +41,7 @@ def main() -> None:
         for table, kind in conn.execute(text("SHOW FULL TABLES")).all():
             if kind != "BASE TABLE":
                 continue
-            for row in conn.execute(text(f"SELECT * FROM `{table}`")).all():  # noqa: S608
+            for row in conn.execute(text(f"SELECT * FROM `{table}`")).all():
                 dump.write(f"{table}\t{json.dumps([str(v) for v in row])}\n")
         path = dump.name
     engine.dispose()

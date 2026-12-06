@@ -49,7 +49,7 @@ function search(value: string, since: number): string {
     );
   } catch (err) {
     const out = (err as { stdout?: string }).stdout ?? "";
-    throw new Error(`the seeded value was found: ${out}`);
+    throw new Error(`the seeded value was found: ${out}`, { cause: err });
   }
 }
 
