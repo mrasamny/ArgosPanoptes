@@ -37,7 +37,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
   - the progress view;
   - the CLO and mapping versions each section is bound to.
 - **Screens:** S-18 and the section page, with axe on each.
-- **Tests:** backend 362 (6 new); frontend 39 (4 new).
+- **Tests:** backend 362 (6 new); frontend 39 (4 new); end-to-end 8 on Chromium. CI run 47672119697 passed, Firefox included.
 - **No migration.**
 
 ### 2026-12-06 — I-3 approved and merged (D-122)

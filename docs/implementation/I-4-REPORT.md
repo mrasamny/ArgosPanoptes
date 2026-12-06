@@ -69,7 +69,9 @@ Tests per criterion: `TRACEABILITY_MATRIX.md` §5.5.
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **39 passed** (4 new) |
 | Frontend: ESLint, `tsc`, production build | Clean; the main bundle is 495.6 kB (the Sections area loads on first use) |
-| End-to-end on Chromium, with axe-core on every I-4 screen | See §10 |
+| End-to-end on Chromium, with axe-core on every I-4 screen | **8 passed** (1 new: the sections journey) |
+| End-to-end on Firefox | Passed in CI (§10) |
+| CI | Passed: run 47672119697 (§10) |
 
 ## 5. Decisions and Clarifications (plan §11.3)
 
@@ -106,7 +108,7 @@ None of these changes approved behaviour.
 
 - **Sections are not deleted**, and group membership cannot be changed after creation (clarification 6).
 - **Instructors have no section list of their own yet.** Their Assessments area, the section workspace, arrives in I-5. Their access is enforced now.
-- **An intermittent sign-in error (HTTP 500)** happened once in the local end-to-end run, under parallel sign-ins; see §10.
+- **An unexplained sign-in error (HTTP 500) was seen once locally** and has not recurred; see §10.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
@@ -120,4 +122,15 @@ None of these changes approved behaviour.
 
 ## 10. End-to-End and CI Results
 
-Recorded when the runs complete.
+| Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
+|---|---|---|---|---|
+| 47672119697 | `c275a01` | Passed | Passed | Passed |
+
+**Local Chromium runs.** The first run with the new sections journey had one failure: an Administrator's sign-in returned an unexpected error (HTTP 500). The development server was the one Playwright starts, whose log is not kept, so the cause was not captured.
+
+To look for it:
+- I ran the suite seven more times against a server whose log was captured. Every run passed except those refused by the development throttle (5 failed sign-ins per address per 15 minutes, and the suite fails sign-ins on purpose). The log holds no 500s.
+- 80 concurrent sign-ins (16 at a time, a quarter failing) against the test database raised no error, which argues against a lock conflict in the sign-in transaction.
+- Three further runs after the throttle window passed 8 of 8 each.
+
+The cause is not established. I recorded it so it can be watched for; nothing in I-4 changes sign-in.
