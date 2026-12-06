@@ -53,11 +53,19 @@ function search(value: string, since: number): string {
   }
 }
 
+/** Whether browser storage holds the value, or any IndexedDB database or cache exists
+ * (AC-13.11: file contents never reach browser storage). Runs in the page. */
 async function storageHolds(page: Page, value: string) {
   return page.evaluate(async (needle) => {
-    const local = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage });
-    const dbs = "databases" in indexedDB ? await indexedDB.databases() : [];
-    const caches = "caches" in globalThis ? await globalThis.caches.keys() : [];
+    const w = globalThis as unknown as {
+      localStorage: Record<string, string>;
+      sessionStorage: Record<string, string>;
+      indexedDB?: { databases?: () => Promise<unknown[]> };
+      caches?: { keys: () => Promise<string[]> };
+    };
+    const local = JSON.stringify({ ...w.localStorage }) + JSON.stringify({ ...w.sessionStorage });
+    const dbs = w.indexedDB?.databases ? await w.indexedDB.databases() : [];
+    const caches = w.caches ? await w.caches.keys() : [];
     return local.includes(needle) || dbs.length > 0 || caches.length > 0;
   }, value);
 }
