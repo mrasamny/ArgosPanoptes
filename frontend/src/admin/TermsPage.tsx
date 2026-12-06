@@ -15,12 +15,15 @@ const ACTIONS: Record<string, { action: "activate" | "close" | "reopen"; label: 
 };
 
 /** S-20 Terms, sessions and periods (UI design §10.4). Order is by sequence, never by
- * date or code (BR-R06); sessions sit under their term and cannot have sessions. */
+ * date or code (BR-R06); sessions sit under their term and cannot have sessions. A term's
+ * sequence is editable only while it is planned (AC-05.4; REV-031 I2-002). */
 export function TermsPage() {
   usePageTitle("Terms, sessions and periods");
   const terms = useTerms();
   const invalidate = useInvalidate();
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const editing = terms.data?.find((t) => t.id === editingId);
 
   async function transition(term: Term, action: "activate" | "close" | "reopen") {
     setMessage(null);
@@ -39,7 +42,20 @@ export function TermsPage() {
       <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Admin", to: "/admin" }, { label: "Terms, sessions and periods" }]} />
       <h1>Terms, sessions and periods</h1>
       {message && <Alert tone={message.tone} title={message.text} />}
-      <AddTerm terms={terms.data ?? []} onDone={(text) => setMessage({ tone: "success", text })} />
+      {editing ? (
+        <EditTerm
+          key={`${editing.id}-${editing.version}`}
+          term={editing}
+          onDone={(text) => {
+            setEditingId(null);
+            setMessage({ tone: "success", text });
+          }}
+          onError={(text) => setMessage({ tone: "error", text })}
+          onCancel={() => setEditingId(null)}
+        />
+      ) : (
+        <AddTerm terms={terms.data ?? []} onDone={(text) => setMessage({ tone: "success", text })} />
+      )}
       {terms.isError && <Alert tone="error" title={problemText(terms.error)} />}
       {terms.data && (
         <div className={tableStyles.wrap}>
@@ -77,6 +93,16 @@ export function TermsPage() {
                     <td>{t.submission_deadline ?? "—"}</td>
                     <td>{STATUS[t.status as keyof typeof STATUS] ?? t.status}</td>
                     <td>
+                      <Button
+                        variant="secondary"
+                        aria-label={`Edit ${t.name}`}
+                        onPress={() => {
+                          setMessage(null);
+                          setEditingId(t.id);
+                        }}
+                      >
+                        Edit
+                      </Button>{" "}
                       {ACTIONS[t.status]?.map((a) => (
                         <Button key={a.action} variant="secondary" aria-label={`${a.label} ${t.name}`} onPress={() => void transition(t, a.action)}>
                           {a.label}
@@ -169,6 +195,78 @@ function AddTerm({ terms, onDone }: { terms: Term[]; onDone: (text: string) => v
       <div className={styles.actions}>
         <Button type="submit">Add</Button>
         <Button variant="secondary" onPress={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </Form>
+  );
+}
+
+function EditTerm({ term, onDone, onError, onCancel }: { term: Term; onDone: (text: string) => void; onError: (text: string) => void; onCancel: () => void }) {
+  const invalidate = useInvalidate();
+  const session = term.parent_term_id !== null && term.parent_term_id !== undefined;
+  const planned = term.status === "planned";
+  const [form, setForm] = useState({
+    code: term.code,
+    name: term.name,
+    academic_year: term.academic_year,
+    start_date: term.start_date,
+    end_date: term.end_date,
+    sequence: term.sequence === null || term.sequence === undefined ? "" : String(term.sequence),
+    submission_deadline: term.submission_deadline ?? "",
+  });
+  const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const saved = await call(
+        api.PATCH("/api/v1/terms/{term_id}", {
+          params: { path: { term_id: term.id }, header: ifMatch(term.version) },
+          body: {
+            code: form.code,
+            name: form.name,
+            academic_year: form.academic_year,
+            start_date: form.start_date,
+            end_date: form.end_date,
+            submission_deadline: form.submission_deadline || null,
+            ...(session || !planned ? {} : { sequence: Number(form.sequence) }),
+          },
+        }),
+      );
+      onDone(`${saved.name} was saved.`);
+    } catch (err) {
+      onError(problemText(err));
+    } finally {
+      await invalidate(KEYS.terms);
+    }
+  }
+
+  const headingId = `edit-term-${term.id}`;
+  return (
+    <Form className={styles.form} onSubmit={(e) => void submit(e)} aria-labelledby={headingId}>
+      <h2 id={headingId}>Edit {term.name}</h2>
+      <div className={styles.inline}>
+        <TextField label="Code" value={form.code} onChange={set("code")} isRequired />
+        <TextField label="Name" value={form.name} onChange={set("name")} isRequired />
+      </div>
+      {!session &&
+        (planned ? (
+          <TextField label="Sequence" inputMode="numeric" value={form.sequence} onChange={set("sequence")} isRequired description="Orders terms in time. Editable only while planned." />
+        ) : (
+          <p>
+            Sequence {term.sequence} is fixed because the term is {STATUS[term.status as keyof typeof STATUS]?.toLowerCase() ?? term.status}.
+          </p>
+        ))}
+      <TextField label="Academic year" value={form.academic_year} onChange={set("academic_year")} description="Two consecutive years, for example 2025-2026." isRequired />
+      <div className={styles.inline}>
+        <TextField label="Start date" type="date" value={form.start_date} onChange={set("start_date")} isRequired />
+        <TextField label="End date" type="date" value={form.end_date} onChange={set("end_date")} isRequired />
+        <TextField label="Submission deadline" type="date" value={form.submission_deadline} onChange={set("submission_deadline")} />
+      </div>
+      <div className={styles.actions}>
+        <Button type="submit">Save</Button>
+        <Button variant="secondary" onPress={onCancel}>
           Cancel
         </Button>
       </div>

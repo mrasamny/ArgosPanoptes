@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Increment | I-2 Administration and structure (implementation plan v1.0 §3) |
-| Branch | `impl/i-2-administration` (from `main` at `0540d7a`; commits `2688f5c`, `e2f7973` and this report's commit) |
+| Branch | `impl/i-2-administration` (from `main` at `0540d7a`; commits `2688f5c`, `e2f7973`, `1bdf865` and the REV-031 revision, §11) |
 | Date | 2026-12-05 |
 | Author | Claude Code (development agent) |
-| Status | **Complete; ready for Codex review.** |
+| Status | **Revised for REV-031 (§11); ready for Codex follow-up review.** |
 
 ## 1. Work Completed
 
@@ -84,7 +84,7 @@ None of these changes approved behaviour. They are recorded for review.
 9. **Fixed after creation:** a unit's type, a department's college and a program's owning unit, because merging and reorganizing are post-MVP (ORG-001; ORG-003 partial).
 10. **A new program gets no category set in I-2.** `category_set` needs an effective term, which may not exist when a program is created, and the categories are edited on the program page delivered by I-3 (S-14). I-3 creates the initial MR-44 set. Nothing uses categories before reports (I-7).
 11. **Settings in I-2 are institution-wide** and take effect from a term, never a session. Program and outcome overrides of the target measures come with PLOs in I-3 (AC-07.3, AC-07.5).
-12. **An outcome's text can be corrected only while no PLO has adopted it**, because adoption copies the text (AC-09.2). A changed outcome set is a new framework version.
+12. **An outcome's text can be corrected only while no PLO has adopted it**, because adoption copies the text (AC-09.2). A changed outcome set is a new framework version, and no operation adds an outcome to, or removes one from, a recorded version (REV-031 I2-001, §11).
 13. **Unlinking an identity ends all of the user's OIDC sessions**, because a session does not record which identity opened it.
 14. **Email matching for linking is case-insensitive** (the database collation), and must match exactly one active user.
 15. **The session response gains `totp_required`** (`"enrol"`, `"verify"` or null).
@@ -122,3 +122,19 @@ None of these changes approved behaviour. They are recorded for review.
 | 47586814586 | `e2f7973` | Passed | Passed | Passed |
 
 Every I-2 check passes in CI (definition of done, §10.1, item 2), including the Firefox end-to-end tests.
+
+## 11. Revision for REV-031
+
+Codex's review (`docs/reviews/REV-031-I-2.md`) raised two findings. Both are accepted; see `docs/reviews/REV-031-RESPONSE.md`.
+
+| Finding | Correction |
+|---|---|
+| I2-001 (High): existing framework versions could gain outcomes | Removed `add_outcome()` and `POST /frameworks/versions/{id}/outcomes`. A changed outcome set can only be recorded as a new version (DA-05). |
+| I2-002 (Medium): a planned term's sequence could not be edited in the screen | The Terms screen has an Edit action. Sequence is editable only while the term is planned, the save sends `If-Match`, and a stale save shows the conflict guidance (AC-05.4, UI design §10.4). |
+
+After the revision:
+- backend: 339 passed (2 new); `make lint-backend` clean;
+- frontend: 28 passed (3 new); ESLint and `tsc` clean;
+- Chromium end-to-end: 6 passed, with axe on the term edit form.
+
+The OpenAPI document and the generated types are regenerated.

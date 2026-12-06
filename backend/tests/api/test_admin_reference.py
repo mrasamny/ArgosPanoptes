@@ -242,6 +242,32 @@ def test_ac_05_3_a_session_cannot_have_sessions(client: FlaskClient, sign_in_as:
     assert r.status_code == 422
 
 
+def test_ac_05_4_a_planned_term_sequence_can_be_corrected(
+    client: FlaskClient, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """REV-031 I2-002: the sequence of a planned term is editable, with the version check."""
+    _, h = sign_in_as(client, ADMIN)
+    term = _term(client, h).get_json()
+    corrected = _seq()
+    r = client.patch(
+        f"/api/v1/terms/{term['id']}",
+        json={"sequence": corrected},
+        headers={**h, "If-Match": str(term["version"])},
+        base_url=HTTPS,
+    )
+    assert r.status_code == 200 and r.get_json()["sequence"] == corrected
+    stale = client.patch(
+        f"/api/v1/terms/{term['id']}",
+        json={"sequence": _seq()},
+        headers={**h, "If-Match": str(term["version"])},
+        base_url=HTTPS,
+    )
+    assert stale.status_code == 412
+    event = _events(app_engine, "term", term["id"])[-1]
+    assert event.action == "term_updated"
+    assert event.new_values == {"sequence": corrected}
+
+
 def test_ac_05_4_term_lifecycle_is_audited_and_ordered_by_sequence(
     client: FlaskClient, sign_in_as: Any, app_engine: Engine
 ) -> None:
@@ -414,6 +440,48 @@ def test_ac_09_1_agency_framework_version_and_outcomes(
     assert dup.status_code == 409
     event = _events(app_engine, "framework_version", version["id"])[0]
     assert event.new_values["outcome_codes"] == ["1", "2"]
+
+
+def test_da_05_a_recorded_version_never_gains_an_outcome(
+    client: FlaskClient, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """REV-031 I2-001: a changed outcome set is a new framework version; the recorded
+    version keeps the outcomes it was recorded (and adopted) with."""
+    _, h = sign_in_as(client, ADMIN)
+    start = _term(client, h).get_json()
+    t = secrets.token_hex(3)
+    agency = _post(client, "/api/v1/frameworks/agencies", {"name": f"Agency {t}"}, h).get_json()
+    framework = _post(
+        client, "/api/v1/frameworks", {"agency_id": agency["id"], "name": "Synthetic"}, h
+    ).get_json()
+    versions = f"/api/v1/frameworks/{framework['id']}/versions"
+    one = [{"code": "1", "text": "Synthetic outcome one."}]
+    first = _post(
+        client, versions, {"label": "v1", "effective_from_term_id": start["id"], "outcomes": one}, h
+    ).get_json()
+
+    added = _post(
+        client,
+        f"/api/v1/frameworks/versions/{first['id']}/outcomes",
+        {"code": "2", "text": "Synthetic outcome two."},
+        h,
+    )
+    assert added.status_code in (404, 405)
+
+    two = [*one, {"code": "2", "text": "Synthetic outcome two."}]
+    second = _post(
+        client, versions, {"label": "v2", "effective_from_term_id": start["id"], "outcomes": two}, h
+    )
+    assert second.status_code == 201
+
+    tree = client.get("/api/v1/frameworks", base_url=HTTPS).get_json()
+    mine = next(a for a in tree if a["id"] == agency["id"])
+    recorded = mine["frameworks"][0]["versions"]
+    codes = {v["label"]: [o["code"] for o in v["outcomes"]] for v in recorded}
+    assert codes == {"v1": ["1"], "v2": ["1", "2"]}
+    assert [e.action for e in _events(app_engine, "framework_version", first["id"])] == [
+        "framework_version_created"
+    ]
 
 
 # --- Settings ------------------------------------------------------------------------------

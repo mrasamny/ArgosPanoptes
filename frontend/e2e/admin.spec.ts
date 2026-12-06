@@ -74,6 +74,15 @@ test("an Administrator proves TOTP, then uses every Admin screen accessibly", as
   await expect(page.getByRole("status")).toContainText(`Fall ${tag} was added.`);
   await expect(page.getByRole("rowheader", { name: `Fall ${tag}` })).toBeVisible();
   await axe(page);
+  // A planned term's sequence can be corrected (REV-031 I2-002).
+  const corrected = String(200_000 + (Date.now() % 1_000_000));
+  await page.getByRole("button", { name: `Edit Fall ${tag}` }).click();
+  const editForm = page.getByRole("form", { name: `Edit Fall ${tag}` });
+  await axe(page);
+  await editForm.getByLabel("Sequence").fill(corrected);
+  await editForm.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("status")).toContainText(`Fall ${tag} was saved.`);
+  await expect(page.getByRole("row", { name: new RegExp(`Fall ${tag}`) }).getByRole("cell").first()).toHaveText(corrected);
 
   // Users (AC-01.1, AC-01.5): the one-time password is shown once.
   await page.goto("/admin/users");

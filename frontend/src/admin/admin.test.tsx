@@ -152,6 +152,80 @@ describe("Admin area", () => {
     expect(await screen.findByRole("alertdialog")).toHaveTextContent("Their local sign-in, if enabled, still works.");
   });
 
+  describe("editing a term (AC-05.4, REV-031 I2-002)", () => {
+    const term = (overrides: Record<string, unknown> = {}) => ({
+      id: 9,
+      parent_term_id: null,
+      code: "SP2026",
+      name: "Spring 2026",
+      term_type: "spring",
+      academic_year: "2025-2026",
+      start_date: "2026-01-12",
+      end_date: "2026-05-08",
+      sequence: 11,
+      effective_sequence: 11,
+      status: "planned",
+      submission_deadline: null,
+      version: 3,
+      ...overrides,
+    });
+    const periods: FakeRoute = { method: "GET", path: "/api/v1/periods", status: 200, body: [] };
+
+    it("changes a planned term's sequence with the version and shows the new order", async () => {
+      const routes: FakeRoute[] = [
+        signedIn(ADMIN),
+        periods,
+        { method: "GET", path: "/api/v1/terms", status: 200, body: [term()] },
+        { method: "PATCH", path: "/api/v1/terms/9", status: 200, body: term({ sequence: 12, effective_sequence: 12, version: 4 }) },
+      ];
+      const calls = stubFetch(routes);
+      renderAt("/admin/terms");
+      const u = userEvent.setup();
+      await u.click(await screen.findByRole("button", { name: "Edit Spring 2026" }));
+      const sequence = screen.getByLabelText(/^Sequence/);
+      await u.clear(sequence);
+      await u.type(sequence, "12");
+      routes[2] = { method: "GET", path: "/api/v1/terms", status: 200, body: [term({ sequence: 12, effective_sequence: 12, version: 4 })] };
+      await u.click(screen.getByRole("button", { name: "Save" }));
+      expect(await screen.findByText("Spring 2026 was saved.")).toBeInTheDocument();
+      const sent = calls.find((c) => c.method === "PATCH");
+      expect(sent?.headers.get("If-Match")).toBe("3");
+      expect(JSON.parse(String(sent?.body))).toMatchObject({ sequence: 12 });
+      expect(await screen.findByRole("cell", { name: "12" })).toBeInTheDocument();
+    });
+
+    it("does not offer a sequence change for an active term", async () => {
+      const calls = stubFetch([
+        signedIn(ADMIN),
+        periods,
+        { method: "GET", path: "/api/v1/terms", status: 200, body: [term({ status: "active" })] },
+        { method: "PATCH", path: "/api/v1/terms/9", status: 200, body: term({ status: "active", name: "Spring 2026 (main)", version: 4 }) },
+      ]);
+      renderAt("/admin/terms");
+      const u = userEvent.setup();
+      await u.click(await screen.findByRole("button", { name: "Edit Spring 2026" }));
+      expect(screen.queryByLabelText(/^Sequence/)).toBeNull();
+      expect(screen.getByText("Sequence 11 is fixed because the term is active.")).toBeInTheDocument();
+      await u.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
+      expect(JSON.parse(String(calls.find((c) => c.method === "PATCH")?.body))).not.toHaveProperty("sequence");
+    });
+
+    it("gives the conflict guidance for a stale edit", async () => {
+      stubFetch([
+        signedIn(ADMIN),
+        periods,
+        { method: "GET", path: "/api/v1/terms", status: 200, body: [term()] },
+        { method: "PATCH", path: "/api/v1/terms/9", status: 412, body: { status: 412, title: "Precondition Failed" } },
+      ]);
+      renderAt("/admin/terms");
+      const u = userEvent.setup();
+      await u.click(await screen.findByRole("button", { name: "Edit Spring 2026" }));
+      await u.click(screen.getByRole("button", { name: "Save" }));
+      expect(await screen.findByText("Someone else changed this record. It has been reloaded; check it and try again.")).toBeInTheDocument();
+    });
+  });
+
   it("changes a setting from a chosen term", async () => {
     const calls = stubFetch([
       signedIn(ADMIN),

@@ -2232,52 +2232,6 @@
         ]
       }
     },
-    "/api/v1/frameworks/versions/{version_id}/outcomes": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "version_id",
-          "required": true,
-          "schema": {
-            "minimum": 0,
-            "type": "integer"
-          }
-        }
-      ],
-      "post": {
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OutcomeCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Created"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "reference"
-        ]
-      }
-    },
     "/api/v1/frameworks/{framework_id}/versions": {
       "parameters": [
         {

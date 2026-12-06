@@ -123,15 +123,6 @@ def create_version(body: dict[str, Any], framework_id: int) -> dict[str, int]:
         return {"id": frameworks.create_version(conn, _fctx(), framework_id=framework_id, **body)}
 
 
-@blp.route("/frameworks/versions/<int:version_id>/outcomes", methods=["POST"])
-@blp.arguments(OutcomeCreate)
-@blp.response(201, Created)
-@requires("framework.manage")
-def add_outcome(body: dict[str, Any], version_id: int) -> dict[str, int]:
-    with engine().begin() as conn:
-        return {"id": frameworks.add_outcome(conn, _fctx(), version_id, body["code"], body["text"])}
-
-
 @blp.route("/frameworks/outcomes/<int:outcome_id>", methods=["PATCH"])
 @blp.arguments(OutcomeUpdate)
 @blp.response(204)

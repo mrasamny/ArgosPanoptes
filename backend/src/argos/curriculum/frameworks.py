@@ -3,7 +3,9 @@ AC-09.1; database design §5.4; UI design §10.6).
 
 Reference data recorded by Administrators. A framework version has a label, an effective
 period (from a term, optionally to a later term) and its outcomes. A changed outcome set
-is a new framework version. An outcome's text can be corrected only while no PLO has
+is a new framework version, so a recorded version's outcome set never changes: there is no
+operation that adds an outcome to, or removes one from, an existing version (DA-05;
+REV-031 I2-001). An outcome's text can be corrected only while no PLO has
 adopted it, because adoption copies the text into the PLO (AC-09.2, I-3).
 """
 
@@ -205,35 +207,6 @@ def create_version(
         },
     )
     return version_id
-
-
-def add_outcome(conn: Connection, ctx: Context, version_id: int, code: str, body: str) -> int:
-    if not conn.execute(
-        text("SELECT EXISTS (SELECT 1 FROM framework_version WHERE id = :i)"), {"i": version_id}
-    ).scalar():
-        raise NotFound("The framework version does not exist.")
-    code = _text(code, "An outcome code", 20)
-    try:
-        outcome_id = int(
-            conn.execute(
-                text(
-                    "INSERT INTO accreditation_outcome (framework_version_id, code, text)"
-                    " VALUES (:v, :c, :t)"
-                ),
-                {"v": version_id, "c": code, "t": _text(body, "Outcome text", None)},
-            ).lastrowid
-        )
-    except IntegrityError as err:
-        raise Duplicate(f"The version already has an outcome {code!r}.") from err
-    _audit(
-        ctx,
-        conn,
-        "accreditation_outcome_created",
-        "accreditation_outcome",
-        outcome_id,
-        new={"framework_version_id": version_id, "code": code, "text": audit.FREE_TEXT_CHANGED},
-    )
-    return outcome_id
 
 
 def update_outcome(conn: Connection, ctx: Context, outcome_id: int, body: str) -> None:
