@@ -80,7 +80,9 @@ Tests per criterion: `TRACEABILITY_MATRIX.md` §5.4.
 | Backend: ruff, mypy `--strict`, import-linter (3 contracts) | Clean |
 | Frontend: Vitest component tests | **35 passed** (7 new) |
 | Frontend: ESLint, `tsc`, production build | Clean; the main bundle stays under 500 kB (the Curriculum area loads on first use) |
-| End-to-end on Chromium, with axe-core on every I-3 screen | Recorded in §10 |
+| End-to-end on Chromium, with axe-core on every I-3 screen | **7 passed** (1 new: the curriculum journey) |
+| End-to-end on Firefox | Passed in CI (§10) |
+| CI | Passed: run 47665711051 (§10) |
 | OpenAPI document and generated types | Up to date |
 
 ## 5. Decisions and Clarifications (plan §11.3)
@@ -150,4 +152,8 @@ None of these changes approved behaviour. Items 1 and 2 interpret a permission o
 
 ## 10. End-to-End and CI Results
 
-Recorded when the runs complete.
+| Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
+|---|---|---|---|---|
+| 47665711051 | `5880630` | Passed | Passed | Passed |
+
+Locally, the Chromium end-to-end suite passed 7 of 7 with no axe violations. An earlier local run was refused at sign-in by the development server's throttle (many sign-ins from one address within 15 minutes, including the deliberate failed-sign-in test). It passed after the window expired; the throttle table was not cleared.

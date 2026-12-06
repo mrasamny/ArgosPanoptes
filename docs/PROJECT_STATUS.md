@@ -38,7 +38,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
   - the curriculum map and gap analysis, and expected evidence;
   - bulk course import read in the browser and applied atomically per row.
 - **Screens:** S-14 to S-17, with axe on each.
-- **Tests:** backend 352 (13 new curriculum tests); frontend 35 (7 new).
+- **Tests:** backend 352 (13 new curriculum tests); frontend 35 (7 new); end-to-end 7 on Chromium. CI run 47665711051 passed, Firefox included.
 - **For the owner:** report §5 items 1 and 2 interpret who counts as a Director of a course's owning unit, and whose mappings a CLO revision flags. Please confirm them or choose the other reading.
 - **No migration.**
 
