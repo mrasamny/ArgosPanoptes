@@ -81,7 +81,7 @@ A note on the third criterion ("a previously adopted version retains its origina
 | Frontend: Vitest | **28 passed** (3 new) |
 | Frontend: ESLint, `tsc` | Clean |
 | End-to-end on Chromium, with axe | **6 passed** (the admin journey extended) |
-| CI | Result recorded in `I-2-REPORT.md` §11 |
+| CI | **Passed:** run 47599108777 at `048bcce` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 

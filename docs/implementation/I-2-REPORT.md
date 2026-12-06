@@ -120,6 +120,7 @@ None of these changes approved behaviour. They are recorded for review.
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
 | 47586814586 | `e2f7973` | Passed | Passed | Passed |
+| 47599108777 | `048bcce` (REV-031 revision) | Passed | Passed | Passed |
 
 Every I-2 check passes in CI (definition of done, §10.1, item 2), including the Firefox end-to-end tests.
 
@@ -138,3 +139,5 @@ After the revision:
 - Chromium end-to-end: 6 passed, with axe on the term edit form.
 
 The OpenAPI document and the generated types are regenerated.
+
+CI run 47599108777 at `048bcce` passed every job, including the Firefox end-to-end tests (§10).
