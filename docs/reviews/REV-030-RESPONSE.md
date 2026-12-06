@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Responds to | `docs/reviews/REV-030-I-0.md` (2026-12-05; the report's own ID is I1-REV-001) |
+| Responds to | `docs/reviews/REV-030-I-1.md` (2026-12-05; the report's own ID is I1-REV-001) |
 | Response date | 2026-12-05 |
 | Author | Claude Code (development agent) |
 | Reviewed revision | `impl/i-1-calculation-engine` at `4da8826` |
 | Revised work | `backend/src/argos/engine/contribution.py`; `backend/tests/engine/test_result.py`; `I-1-REPORT.md` §10; `TRACEABILITY_MATRIX.md` §5.2; `PROJECT_STATUS.md` |
-| Original review report | Not modified. Its file name ends in `-I-0`, but its content reviews I-1 (phase "I-1 calculation engine"). The name is left as the owner saved it. |
+| Original review report | Not modified. The owner renamed it from `REV-030-I-0.md` to `REV-030-I-1.md` to match its content (it reviews I-1); the content is unchanged. |
 
 ## 1. Summary
 

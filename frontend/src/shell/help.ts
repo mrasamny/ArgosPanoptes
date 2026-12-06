@@ -23,6 +23,27 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
       "If you lose your authenticator, another Administrator can reset it; you then set it up again.",
     ],
   },
+  "/curriculum": {
+    title: "Curriculum",
+    body: [
+      "Open a program for its PLOs, targets, performance categories and expected evidence, and its CLO→PLO map.",
+      "Courses and their CLOs are shared: one course, included in several programs' curricula. Only the course's owning unit changes its CLOs.",
+    ],
+  },
+  "/curriculum/courses": {
+    title: "Courses and CLOs",
+    body: [
+      "A course without a responsible program is pending assignment; only an Administrator assigns one, from the programs whose curriculum includes it.",
+      "Bulk import reads your CSV in the browser. Each row creates the course and its curricula together, or nothing.",
+    ],
+  },
+  "/curriculum/confirmations": {
+    title: "Mappings needing confirmation",
+    body: [
+      "When a CLO is revised, every program that maps it, except the course's responsible program, must confirm its mapping; until then the mapping does not count from the revision's term.",
+      "Compare the old and new text, then confirm the mapping or end it.",
+    ],
+  },
   "/admin/users": {
     title: "Users and roles",
     body: [

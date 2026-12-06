@@ -45,3 +45,10 @@ class PreconditionRequired(ServiceError):
 
     def __init__(self, detail: str = "Send the record's version in If-Match.") -> None:
         super().__init__(detail)
+
+
+class Forbidden(ServiceError):
+    """The policy refused part of a request that names several resources, such as a course
+    included in a program outside the user's scope (403)."""
+
+    status = 403

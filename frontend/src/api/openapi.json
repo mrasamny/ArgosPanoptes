@@ -23,6 +23,42 @@
       }
     },
     "schemas": {
+      "AdoptInput": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "outcome_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "effective_from_term_id",
+          "outcome_ids"
+        ],
+        "type": "object"
+      },
+      "Adopted": {
+        "additionalProperties": false,
+        "properties": {
+          "plo_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plo_ids"
+        ],
+        "type": "object"
+      },
       "Agency": {
         "additionalProperties": false,
         "properties": {
@@ -169,6 +205,506 @@
         ],
         "type": "object"
       },
+      "Category": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "lower_bound": {
+            "description": "Exact decimal",
+            "maxLength": 12,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "lower_bound"
+        ],
+        "type": "object"
+      },
+      "CategoryChange": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "maxItems": 10,
+            "minItems": 2,
+            "type": "array"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categories",
+          "effective_from_term_id"
+        ],
+        "type": "object"
+      },
+      "CategorySet": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "type": "array"
+          },
+          "effective_from_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version_no": {
+            "description": "Null: the initial MR-44 set",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "categories",
+          "effective_from_code",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "ChangeResult": {
+        "additionalProperties": false,
+        "properties": {
+          "flagged_mapping_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "replacement_id": {
+            "type": "integer"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flagged_mapping_ids"
+        ],
+        "type": "object"
+      },
+      "CloCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "effective_from_term_id"
+        ],
+        "type": "object"
+      },
+      "CloMappingChange": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "clo_id": {
+            "type": "integer"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "clo_id",
+          "effective_from_term_id",
+          "plo_id"
+        ],
+        "type": "object"
+      },
+      "CloTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/TargetHistory"
+            },
+            "type": "array"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/Targets"
+          }
+        },
+        "required": [
+          "history",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "CloText": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "description"
+        ],
+        "type": "object"
+      },
+      "Confirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "course": {
+            "type": "string"
+          },
+          "effective_from_code": {
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "mapping_id": {
+            "type": "integer"
+          },
+          "owning_unit_name": {
+            "type": "string"
+          },
+          "plo_code": {
+            "type": "string"
+          },
+          "plo_id": {
+            "type": "integer"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revised": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "clo_id",
+          "course",
+          "effective_from_code",
+          "effective_from_term_id",
+          "mapping_id",
+          "owning_unit_name",
+          "plo_code",
+          "plo_id",
+          "previous",
+          "revised"
+        ],
+        "type": "object"
+      },
+      "ConfirmationDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "True confirms; false ends the mapping",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "CourseCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          },
+          "first_effective_term_id": {
+            "type": "integer"
+          },
+          "inclusions": {
+            "items": {
+              "$ref": "#/components/schemas/InclusionInput"
+            },
+            "type": "array"
+          },
+          "number": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          },
+          "owning_unit_id": {
+            "type": "integer"
+          },
+          "responsible_program_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "default": "active",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "credits",
+          "first_effective_term_id",
+          "number",
+          "owning_unit_id",
+          "subject",
+          "title"
+        ],
+        "type": "object"
+      },
+      "CourseDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "can_assign_responsible": {
+            "type": "boolean"
+          },
+          "can_manage": {
+            "description": "May edit attributes",
+            "type": "boolean"
+          },
+          "can_manage_clos": {
+            "description": "Owning-unit Director or Administrator (AC-08.1)",
+            "type": "boolean"
+          },
+          "credits": {
+            "description": "Exact decimal",
+            "type": "string"
+          },
+          "first_effective_term_id": {
+            "type": "integer"
+          },
+          "first_term_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "inclusions": {
+            "items": {
+              "$ref": "#/components/schemas/Inclusion"
+            },
+            "type": "array"
+          },
+          "manageable_program_ids": {
+            "description": "Programs whose inclusion the user may change",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "number": {
+            "type": "string"
+          },
+          "owning_unit_id": {
+            "type": "integer"
+          },
+          "owning_unit_name": {
+            "type": "string"
+          },
+          "responsible_program_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "can_assign_responsible",
+          "can_manage",
+          "can_manage_clos",
+          "credits",
+          "first_effective_term_id",
+          "first_term_code",
+          "id",
+          "inclusions",
+          "manageable_program_ids",
+          "number",
+          "owning_unit_id",
+          "owning_unit_name",
+          "responsible_program_id",
+          "status",
+          "subject",
+          "title",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CourseItem": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "description": "Exact decimal",
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "number": {
+            "type": "string"
+          },
+          "owning_unit_id": {
+            "type": "integer"
+          },
+          "owning_unit_name": {
+            "type": "string"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramRef"
+            },
+            "type": "array"
+          },
+          "responsible_program_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responsible_program_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "credits",
+          "id",
+          "number",
+          "owning_unit_id",
+          "owning_unit_name",
+          "programs",
+          "responsible_program_code",
+          "responsible_program_id",
+          "status",
+          "subject",
+          "title",
+          "version"
+        ],
+        "type": "object"
+      },
+      "CourseUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Created": {
         "additionalProperties": false,
         "properties": {
@@ -178,6 +714,65 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "Created1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "CurriculumMap": {
+        "additionalProperties": false,
+        "properties": {
+          "clos": {
+            "items": {
+              "$ref": "#/components/schemas/MapClo"
+            },
+            "type": "array"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/MapCourse"
+            },
+            "type": "array"
+          },
+          "gaps": {
+            "$ref": "#/components/schemas/Gaps"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/MapMapping"
+            },
+            "type": "array"
+          },
+          "outcome_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/MapOutcomeLink"
+            },
+            "type": "array"
+          },
+          "plos": {
+            "items": {
+              "$ref": "#/components/schemas/MapPlo"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clos",
+          "courses",
+          "gaps",
+          "mappings",
+          "outcome_mappings",
+          "plos"
         ],
         "type": "object"
       },
@@ -202,6 +797,73 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Expected": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clo_ids"
+        ],
+        "type": "object"
+      },
+      "ExpectedChange": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "removed"
+        ],
+        "type": "object"
+      },
+      "ExpectedInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "period_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "term_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "clo_ids"
+        ],
         "type": "object"
       },
       "Framework": {
@@ -319,6 +981,42 @@
         ],
         "type": "object"
       },
+      "Gaps": {
+        "additionalProperties": false,
+        "properties": {
+          "plos_with_several_paths": {
+            "items": {
+              "$ref": "#/components/schemas/SeveralPaths"
+            },
+            "type": "array"
+          },
+          "plos_without_contributing_courses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "unmapped_clos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "unmapped_plos": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "plos_with_several_paths",
+          "plos_without_contributing_courses",
+          "unmapped_clos",
+          "unmapped_plos"
+        ],
+        "type": "object"
+      },
       "HealthResponse": {
         "additionalProperties": false,
         "properties": {
@@ -388,6 +1086,270 @@
         ],
         "type": "object"
       },
+      "ImportCurriculum": {
+        "additionalProperties": false,
+        "properties": {
+          "program": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "requirement": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "term": {
+            "maxLength": 20,
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "requirement",
+          "term"
+        ],
+        "type": "object"
+      },
+      "ImportInput": {
+        "additionalProperties": false,
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "type": "object"
+      },
+      "ImportResult": {
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRowResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "rejected",
+          "results"
+        ],
+        "type": "object"
+      },
+      "ImportRow": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "default": "",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "curricula": {
+            "items": {
+              "$ref": "#/components/schemas/ImportCurriculum"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "first_term": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "number": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "owning_unit": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "responsible_program": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "subject": {
+            "default": "",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 400,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ImportRowResult": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "row": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "course_id",
+          "created",
+          "reason",
+          "row"
+        ],
+        "type": "object"
+      },
+      "Inclusion": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "program_code": {
+            "type": "string"
+          },
+          "program_id": {
+            "type": "integer"
+          },
+          "program_name": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/InclusionVersion"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "program_code",
+          "program_id",
+          "program_name",
+          "requirement",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "InclusionChange": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "requirement": {
+            "enum": [
+              "required",
+              "elective"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "effective_from_term_id",
+          "requirement"
+        ],
+        "type": "object"
+      },
+      "InclusionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "program_id": {
+            "type": "integer"
+          },
+          "requirement": {
+            "enum": [
+              "required",
+              "elective"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "effective_from_term_id",
+          "program_id",
+          "requirement"
+        ],
+        "type": "object"
+      },
+      "InclusionVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "effective_from_code": {
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "revision_no": {
+            "type": "integer"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "effective_from_code",
+          "effective_from_term_id",
+          "requirement",
+          "revision_no",
+          "version_no"
+        ],
+        "type": "object"
+      },
       "LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -406,6 +1368,150 @@
         "required": [
           "password",
           "username"
+        ],
+        "type": "object"
+      },
+      "MapClo": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "version_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "course_id",
+          "description",
+          "id",
+          "version_id"
+        ],
+        "type": "object"
+      },
+      "MapCourse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "number": {
+            "type": "string"
+          },
+          "owning_unit_id": {
+            "type": "integer"
+          },
+          "owning_unit_name": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "owning_unit_id",
+          "owning_unit_name",
+          "requirement",
+          "shared",
+          "subject",
+          "title"
+        ],
+        "type": "object"
+      },
+      "MapMapping": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "confirmation": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_id",
+          "confirmation",
+          "id",
+          "plo_id"
+        ],
+        "type": "object"
+      },
+      "MapOutcomeLink": {
+        "additionalProperties": false,
+        "properties": {
+          "framework_name": {
+            "type": "string"
+          },
+          "framework_version": {
+            "type": "string"
+          },
+          "outcome_code": {
+            "type": "string"
+          },
+          "outcome_id": {
+            "type": "integer"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "framework_name",
+          "framework_version",
+          "outcome_code",
+          "outcome_id",
+          "plo_id"
+        ],
+        "type": "object"
+      },
+      "MapPlo": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "title",
+          "version_id"
         ],
         "type": "object"
       },
@@ -542,6 +1648,55 @@
         ],
         "type": "object"
       },
+      "OutcomeChange": {
+        "additionalProperties": false,
+        "properties": {
+          "change_class": {
+            "enum": [
+              "correction",
+              "revision",
+              "replacement",
+              "discontinuation"
+            ],
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "comparable_to_previous": {
+            "description": "Revision (D-032)",
+            "type": "boolean"
+          },
+          "description": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "description": "Revision, replacement, discontinuation",
+            "type": "integer"
+          },
+          "justification": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version_id": {
+            "description": "Correction: the version to correct",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "change_class"
+        ],
+        "type": "object"
+      },
       "OutcomeCreate": {
         "additionalProperties": false,
         "properties": {
@@ -562,6 +1717,73 @@
         ],
         "type": "object"
       },
+      "OutcomeItem": {
+        "additionalProperties": false,
+        "properties": {
+          "adopted_outcome_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "in_effect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutcomeVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replaces_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeVersion"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "in_effect",
+          "replaces_id",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "OutcomeMappingChange": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "outcome_id": {
+            "type": "integer"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "effective_from_term_id",
+          "outcome_id",
+          "plo_id"
+        ],
+        "type": "object"
+      },
       "OutcomeUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -573,6 +1795,60 @@
         },
         "required": [
           "text"
+        ],
+        "type": "object"
+      },
+      "OutcomeVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "change_class": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "comparable_to_previous": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "effective_from_code": {
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "revision_no": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "change_class",
+          "code",
+          "comparable_to_previous",
+          "description",
+          "effective_from_code",
+          "effective_from_term_id",
+          "id",
+          "revision_no",
+          "status",
+          "version_no"
         ],
         "type": "object"
       },
@@ -714,6 +1990,52 @@
         },
         "type": "object"
       },
+      "PloCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "effective_from_term_id",
+          "title"
+        ],
+        "type": "object"
+      },
+      "PloTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "plo_id": {
+            "type": "integer"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/Targets"
+          }
+        },
+        "required": [
+          "plo_id",
+          "targets"
+        ],
+        "type": "object"
+      },
       "Program": {
         "additionalProperties": false,
         "properties": {
@@ -786,6 +2108,112 @@
         ],
         "type": "object"
       },
+      "ProgramRef": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "id"
+        ],
+        "type": "object"
+      },
+      "ProgramSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "can_manage": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owning_unit_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "can_manage",
+          "code",
+          "id",
+          "name",
+          "owning_unit_name"
+        ],
+        "type": "object"
+      },
+      "ProgramTargetChange": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "mean_target",
+              "observation_threshold",
+              "percentage_target"
+            ],
+            "type": "string"
+          },
+          "plo_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {
+            "description": "Empty or null clears it",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "effective_from_term_id",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      },
+      "ProgramTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/TargetHistory"
+            },
+            "type": "array"
+          },
+          "plos": {
+            "items": {
+              "$ref": "#/components/schemas/PloTargets"
+            },
+            "type": "array"
+          },
+          "program": {
+            "$ref": "#/components/schemas/Targets"
+          }
+        },
+        "required": [
+          "history",
+          "plos",
+          "program"
+        ],
+        "type": "object"
+      },
       "ProgramUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -814,6 +2242,33 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ResponsibleInput": {
+        "additionalProperties": false,
+        "properties": {
+          "program_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "program_id"
+        ],
+        "type": "object"
+      },
+      "Revision": {
+        "additionalProperties": false,
+        "properties": {
+          "revision_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision_no"
+        ],
         "type": "object"
       },
       "RoleAssignment": {
@@ -1143,6 +2598,29 @@
         ],
         "type": "object"
       },
+      "SeveralPaths": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "course_count": {
+            "type": "integer"
+          },
+          "plo_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_ids",
+          "course_count",
+          "plo_id"
+        ],
+        "type": "object"
+      },
       "SignInMethodUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -1177,6 +2655,113 @@
         "required": [
           "local",
           "oidc"
+        ],
+        "type": "object"
+      },
+      "TargetChange": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "mean_target",
+              "observation_threshold",
+              "percentage_target"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Empty or null clears it",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "effective_from_term_id",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      },
+      "TargetHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from_code": {
+            "type": "string"
+          },
+          "effective_from_term_id": {
+            "type": "integer"
+          },
+          "revision_no": {
+            "type": "integer"
+          },
+          "scope_id": {
+            "type": "integer"
+          },
+          "setting_key": {
+            "type": "string"
+          },
+          "value": {
+            "description": "Exact decimal; null clears",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "effective_from_code",
+          "effective_from_term_id",
+          "revision_no",
+          "scope_id",
+          "setting_key",
+          "value",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "TargetValue": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "description": "institution, program, plo or clo",
+            "type": "string"
+          },
+          "value": {
+            "description": "Exact decimal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "value"
+        ],
+        "type": "object"
+      },
+      "Targets": {
+        "additionalProperties": false,
+        "properties": {
+          "mean_target": {
+            "$ref": "#/components/schemas/TargetValue"
+          },
+          "observation_threshold": {
+            "$ref": "#/components/schemas/TargetValue"
+          },
+          "percentage_target": {
+            "$ref": "#/components/schemas/TargetValue"
+          }
+        },
+        "required": [
+          "mean_target",
+          "observation_threshold",
+          "percentage_target"
         ],
         "type": "object"
       },
@@ -2098,6 +3683,532 @@
         ]
       }
     },
+    "/api/v1/clos/{clo_id}/changes": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "clo_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The change dialog (AC-07.2): correction, revision, replacement or discontinuation.\nA revision flags every program's mappings except the responsible program's \"needs\nconfirmation\" (AC-08.2, D-121).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/clos/{clo_id}/targets": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloTargets"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A CLO's targets in effect: its own, else the institution's (AC-08.3).",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "clo_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CourseItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Every course, its current curriculum programs and responsible program (UI \u00a79.4).",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created1"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A course with its curriculum inclusions and, for an Administrator, a responsible\nprogram, created together (AC-06.1). A Director includes it only in programs they\nmanage and cannot assign a responsible program (AC-11.8).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/import": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Bulk course import (AC-11.8, AC-11.9). The file is parsed in the browser\n(architecture \u00a78.2); each row is applied atomically and reported with its reason.",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "patch": {
+        "parameters": [
+          {
+            "description": "The record's `version` as last read; a stale value returns 412.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "CRS-001 attributes, edited in place and audited (AC-06.4).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}/clos": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OutcomeItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The course's CLOs with the version in effect at the term and their history.",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created1"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}/curriculum/{program_id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InclusionChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Include, change (required or elective) or end the course's inclusion in the\nprogram's curriculum from a term (AC-06.1, AC-06.2, AC-06.6).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/courses/{course_id}/responsible-program": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "parameters": [
+          {
+            "description": "The record's `version` as last read; a stale value returns 412.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponsibleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Set or clear (null) the responsible program; Administrators only (AC-06.1).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/curriculum/programs": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgramSummary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The programs whose curriculum the user may read, and whether they may manage it.",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
     "/api/v1/frameworks": {
       "get": {
         "responses": {
@@ -2548,6 +4659,53 @@
         ]
       }
     },
+    "/api/v1/plos/{plo_id}/changes": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "plo_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The change dialog (AC-07.2): correction, revision, replacement or discontinuation.",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
     "/api/v1/programs": {
       "get": {
         "responses": {
@@ -2662,6 +4820,624 @@
         "summary": "Rename, change level or code, discontinue or reactivate; audited. Finalized reports\nkeep the name and state recorded at finalization (AC-04.2).",
         "tags": [
           "org"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/categories": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategorySet"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The program's performance categories in effect at the term, lowest first (MR-44).",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A Director records the program's categories from a term (MR-44, D-081).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/clo-mappings": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloMappingChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created1"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Map a CLO to a PLO from a term, or end the mapping (AC-10.1).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/confirmations": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Confirmation"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Mappings flagged after another unit revised a shared CLO (AC-08.2).",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/programs/{program_id}/confirmations/{mapping_id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        {
+          "in": "path",
+          "name": "mapping_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/expected-evidence": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "term",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expected"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpectedInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpectedChange"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Designate the CLOs expected to produce evidence for a term or period (AC-10.4).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/map": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurriculumMap"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The curriculum map and gap analysis for a term (AC-10.2, AC-10.5).",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/programs/{program_id}/outcome-mappings": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeMappingChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created1"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Map a PLO to a framework outcome from a term, or end it (AC-09.4).",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/plos": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OutcomeItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PloCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created1"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "AC-07.4: a PLO with a code, title, description and effective term.",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/plos/adopt": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdoptInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adopted"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "AC-09.2: one PLO per framework outcome, from the framework text, with a 1:1\nmapping.",
+        "tags": [
+          "curriculum"
+        ]
+      }
+    },
+    "/api/v1/programs/{program_id}/targets": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Term or session id",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramTargets"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The three measures in effect for the program and each PLO, with where each value\ncomes from (BR-R11; AC-07.3, AC-07.5), and the recorded versions.",
+        "tags": [
+          "curriculum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramTargetChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Set or clear a program target, or a PLO's own target, from a term.",
+        "tags": [
+          "curriculum"
         ]
       }
     },
@@ -3517,6 +6293,10 @@
     {
       "description": "Frameworks, settings, audit",
       "name": "reference"
+    },
+    {
+      "description": "Curriculum",
+      "name": "curriculum"
     }
   ]
 }
