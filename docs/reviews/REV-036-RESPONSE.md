@@ -91,7 +91,7 @@ The other optional item, that a copy adds without removing (I-6 report §5 item 
 | Frontend: Vitest | **60 passed** (1 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium | **12 passed** |
-| CI | Recorded in `I-6-REPORT.md` §10 after the push |
+| CI | **Passed:** run 47709701439 at `c409cc7` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 **A related accessibility fix.** The accessible names of the grid's row headers lost a space ("Total(max 100)"), so screen readers ran the words together. The spacing is now outside the styled text.
 

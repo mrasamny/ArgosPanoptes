@@ -108,4 +108,4 @@ None of these changes approved behaviour.
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
 | 47706309079 | `566eaab` | Passed | Passed | Passed |
-| (REV-036) | pending | | | |
+| 47709701439 | `c409cc7` (REV-036 corrections) | Passed | Passed | Passed |
