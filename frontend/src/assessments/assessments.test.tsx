@@ -271,3 +271,35 @@ describe("the evidence step of the workspace", () => {
   });
 });
 
+
+describe("the R-02 rules in the adapter library (AC-17.4, I-5 part; D-117)", () => {
+  it("classifies the R-02 example and keeps only the anonymous tally", async () => {
+    const { classify, tally } = await import("./r02");
+    const rows = [
+      { testStudent: true, score: "9" },
+      { withdrawn: true, score: "7" },
+      { excused: true, score: "" },
+      { missing: true, score: "0" },
+      { missing: true, score: "0" },
+      { missing: true, score: "" },
+      { submittedUngraded: true, score: null },
+      { score: "0" },
+      ...Array.from({ length: 8 }, () => ({ score: "10" })),
+      ...Array.from({ length: 10 }, () => ({ score: "8" })),
+      ...Array.from({ length: 7 }, () => ({ score: "6" })),
+    ];
+    const { scores, exclusions } = tally(rows);
+    // A numeric score present, including an auto-assigned 0, is valid; first match wins.
+    expect(Object.fromEntries(scores)).toEqual({ "0": 3, "10": 8, "8": 10, "6": 7 });
+    expect(Object.fromEntries(exclusions)).toEqual({ test_student: 1, withdrawn: 1, excused: 1, missing: 1, ungraded: 1 });
+    // N = 28 and T = 101 on the 0 – 5 scale (maximum 10): attainment 101/28 (3.61).
+    const n = [...scores.values()].reduce((a, b) => a + b, 0);
+    const t = [...scores.entries()].reduce((sum, [s, c]) => sum + (Number(s) / 10) * 5 * c, 0);
+    expect([n, t]).toEqual([28, 101]);
+    // The precedence for the remaining cases.
+    expect(classify({ score: "complete" })).toEqual({ valid: false, reason: "non_numeric" });
+    expect(classify({ score: "  " })).toEqual({ valid: false, reason: "no_score" });
+    expect(classify({ missing: true, submittedUngraded: true })).toEqual({ valid: false, reason: "missing" });
+    expect(classify({ excused: true, testStudent: true })).toEqual({ valid: false, reason: "test_student" });
+  });
+});

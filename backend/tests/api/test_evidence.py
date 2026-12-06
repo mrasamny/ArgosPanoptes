@@ -917,3 +917,33 @@ def test_included_fields_change_the_fingerprint_and_excluded_do_not() -> None:
     body = base()
     body["instruments"][0]["components"][0]["frequencies"][0]["score"] = "8.000"
     assert fp(body) == original
+
+
+def test_ac_17_4_r02_tally_through_the_server(units: Units) -> None:
+    """AC-17.4 (I-5 part, D-117): the adapters' tally of the R-02 example, previewed and
+    stored as sent: N 28, the 0 – 5 distribution and the exclusions by reason."""
+    u = units
+    tallied = comp(
+        "Total",
+        {"10": 8, "8": 10, "6": 7, "0": 3},
+        excl={"test_student": 1, "withdrawn": 1, "excused": 1, "missing": 1, "ungraded": 1},
+    )
+    body = payload(30, instr("Assignment", tallied, instrument_type="assignment"))
+    shown = _ok(_preview(u.teacher, u.one, body, u.h), 200)["instruments"][0]["components"][0]
+    assert shown["n"] == 28
+    assert shown["distribution"] == [
+        {"value": "0.00", "count": 3},
+        {"value": "3.00", "count": 7},
+        {"value": "4.00", "count": 10},
+        {"value": "5.00", "count": 8},
+    ]
+    assert [e["reason"] for e in shown["exclusions"]] == [
+        "excused",
+        "missing",
+        "test_student",
+        "ungraded",
+        "withdrawn",
+    ]
+    _ok(_commit(u.teacher, u.one, body, u.h), 200)
+    saved = _evidence(u.teacher, u.one)["instruments"][0]["components"][0]["datasets"][0]
+    assert saved["n"] == 28 and len(saved["exclusions"]) == 5
