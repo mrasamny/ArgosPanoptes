@@ -25,5 +25,7 @@ export default function globalSetup() {
     }
     // An instructor with two sections, and a third section taught by someone else (I-5).
     process.env[`E2E_EVIDENCE_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
+    // A separate course for the mapping journey (I-6), so the journeys can run in parallel.
+    process.env[`E2E_MAPPING_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
   }
 }

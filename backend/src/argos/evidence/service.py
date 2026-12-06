@@ -146,7 +146,7 @@ def _instrument_counts(conn: Connection, unit_ids: list[int]) -> dict[int, int]:
     }
 
 
-def _status(conn: Connection, unit_id: int, *, lock: bool = False) -> Any:
+def unit_status(conn: Connection, unit_id: int, *, lock: bool = False) -> Any:
     row = conn.execute(
         text(
             "SELECT id, status FROM unit_assessment WHERE reporting_unit_id = :u"  # noqa: S608
@@ -159,7 +159,7 @@ def _status(conn: Connection, unit_id: int, *, lock: bool = False) -> Any:
     return row
 
 
-def _writable(row: Any) -> None:
+def require_writable(row: Any) -> None:
     if row.status == "not_required":
         raise Conflict(
             "This section's assessment is marked not required. A Director can make it"
@@ -543,7 +543,7 @@ def preview(conn: Connection, unit_id: int, payload: pl.Payload) -> dict[str, An
     """What the payload would save, without saving anything (AC-13.4, AC-14.7): per
     component N, exclusions by reason, caps and floors and the normalized distribution;
     per instrument, whether it is new, a duplicate or a change, and what changed."""
-    _writable(_status(conn, unit_id))
+    require_writable(unit_status(conn, unit_id))
     _check_unit_count(conn, unit_id, payload)
     out = []
     for instrument in payload.instruments:
@@ -783,7 +783,10 @@ def _current_components(conn: Connection, instrument_id: int) -> dict[str, Any]:
     }
 
 
-def _retire(conn: Connection, component_id: int) -> None:
+def _retire(conn: Connection, component_id: int, revision_no: int) -> list[int]:
+    """Retire a component and append an inactive version of each of its active mappings,
+    as for a mode change (database design §5.6 step 3, DB-11; AC-18.2). Returns the
+    mappings removed."""
     conn.execute(
         text(
             "UPDATE component SET retired_at = UTC_TIMESTAMP(6)"
@@ -791,6 +794,40 @@ def _retire(conn: Connection, component_id: int) -> None:
         ),
         {"c": component_id},
     )
+    return deactivate_mappings(conn, [component_id], revision_no)
+
+
+ACTIVE_MAPPING = (
+    "SELECT m.id, m.component_id, m.clo_id, v.version_no FROM component_clo_mapping m"
+    " JOIN component_clo_mapping_version v ON v.mapping_id = m.id AND v.version_no = ("
+    "  SELECT MAX(x.version_no) FROM component_clo_mapping_version x WHERE x.mapping_id = m.id)"
+    " WHERE v.active = 1"
+)
+"""Each mapping whose latest version is active (component→CLO mappings are not
+term-effective: a section's mappings belong to its term; database design §5.7)."""
+
+
+def deactivate_mappings(conn: Connection, component_ids: list[int], revision_no: int) -> list[int]:
+    """Append an inactive version of every active mapping of the components. The mapping
+    tables are shared with the mapping module, which sits above this one (architecture
+    §5.1); this is the one write evidence makes to them."""
+    if not component_ids:
+        return []
+    rows = conn.execute(
+        text(ACTIVE_MAPPING + " AND m.component_id IN :ids ORDER BY m.id").bindparams(
+            bindparam("ids", expanding=True)
+        ),
+        {"ids": component_ids},
+    ).all()
+    for r in rows:
+        conn.execute(
+            text(
+                "INSERT INTO component_clo_mapping_version (mapping_id, version_no, revision_no,"
+                " active) VALUES (:m, :v, :r, FALSE)"
+            ),
+            {"m": r.id, "v": int(r.version_no) + 1, "r": revision_no},
+        )
+    return [int(r.id) for r in rows]
 
 
 def _version_differs(conn: Connection, dataset_id: int, component: pl.Component) -> bool:
@@ -929,6 +966,7 @@ def _save_instrument(
     )
     version_ids: list[int] = []
     retired: list[int] = []
+    removed_mappings: list[int] = []
     new_components: list[int] = []
     if change.classification != "eligibility_correction":
         current = _current_components(conn, instrument_id)
@@ -937,7 +975,7 @@ def _save_instrument(
             # The payload is the whole instrument: a component left out is removed (DB-11).
             for key, row in current.items():
                 if key not in incoming:
-                    _retire(conn, int(row.id))
+                    removed_mappings += _retire(conn, int(row.id), revision_no)
                     retired.append(int(row.id))
         for component in instrument.components:
             row = current.get(pl.same_key(component.key))
@@ -946,7 +984,7 @@ def _save_instrument(
                 component.component_type,
             ):
                 # Level and type never change in place: retire, then replace (DB-11).
-                _retire(conn, int(row.id))
+                removed_mappings += _retire(conn, int(row.id), revision_no)
                 retired.append(int(row.id))
                 component_id = _insert_component(
                     conn, unit, instrument_id, component, replaces=int(row.id)
@@ -996,6 +1034,7 @@ def _save_instrument(
             "evidence_version_ids": version_ids,
             "new_component_ids": new_components,
             "retired_component_ids": retired,
+            "removed_mapping_ids": removed_mappings,
         },
     )
     return {
@@ -1008,8 +1047,8 @@ def _save_instrument(
     }
 
 
-def _start(conn: Connection, ctx: Context, unit_id: int, status: Any) -> None:
-    """The first evidence saved starts the assessment (UI design §6.2 state diagram)."""
+def start(conn: Connection, ctx: Context, unit_id: int, status: Any) -> None:
+    """The first evidence or mapping saved starts the assessment (UI design §6.2)."""
     if status.status != "not_started":
         return
     conn.execute(
@@ -1046,8 +1085,8 @@ def commit(engine: Engine, ctx: Context, unit_id: int, payload: pl.Payload) -> d
     append versions. One revision for the whole submission."""
     with versioning(engine, "evidence", ctx.actor.user_id) as rev:
         conn = rev.connection
-        status = _status(conn, unit_id, lock=True)
-        _writable(status)
+        status = unit_status(conn, unit_id, lock=True)
+        require_writable(status)
         _check_unit_count(conn, unit_id, payload)
         unit = get_unit(conn, unit_id)
         plans = []
@@ -1104,7 +1143,7 @@ def commit(engine: Engine, ctx: Context, unit_id: int, payload: pl.Payload) -> d
                 )
             )
         if declaration_id is not None:
-            _start(conn, ctx, unit_id, status)
+            start(conn, ctx, unit_id, status)
         return {"revision_no": rev.revision_no, "instruments": results}
 
 
@@ -1119,8 +1158,8 @@ def withhold(engine: Engine, ctx: Context, unit_id: int, instrument_names: Seque
         raise Invalid("Name at least one instrument.")
     with versioning(engine, "evidence_withheld", ctx.actor.user_id) as rev:
         conn = rev.connection
-        status = _status(conn, unit_id, lock=True)
-        _writable(status)
+        status = unit_status(conn, unit_id, lock=True)
+        require_writable(status)
         retained = conn.execute(
             text("SELECT 1 FROM evidence_version WHERE reporting_unit_id = :u LIMIT 1"),
             {"u": unit_id},
@@ -1154,5 +1193,5 @@ def withhold(engine: Engine, ctx: Context, unit_id: int, instrument_names: Seque
             revision_no=rev.revision_no,
             new={"reason": "fewer_than_5"},
         )
-        _start(conn, ctx, unit_id, status)
+        start(conn, ctx, unit_id, status)
         return record_id

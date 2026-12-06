@@ -3085,6 +3085,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /** The validation checklist (UI design §6.6). Only "no evidence" blocks submission. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChecklistItem"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
         parameters: {
             query?: never;
@@ -3247,6 +3288,270 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/instruments/{instrument_id}/mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+                instrument_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the instrument's selection mode (AC-18.2): `confirm` must be true, because the
+         *     instrument's mappings are removed. A new instrument version; audited.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                    instrument_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ModeInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ModeResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Step 2: the course's CLOs in effect at the unit's term, and each instrument's mode,
+         *     components and current mappings (UI design §6.5).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnitMappings"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        /**
+         * Map or unmap one component to one CLO. Refused when the instrument's selection mode
+         *     does not allow the component, with the mode named (AC-18.1; BR-R03). Audited.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MappingInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MappingResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/mappings/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy another section's mappings (AC-19.1): with `apply` false, report what would be
+         *     added, what is unmatched and what conflicts with BR-R03; with `apply` true, apply it.
+         *     Existing mappings are kept. Audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CopyInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CopyResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/mappings/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The course's other sections and groups in the same term that the caller may view,
+         *     with their number of mappings (US-19; AC-19.2: no cross-term reuse).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CopySource"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Preliminary section CLO results from the I-1 engine: attainment, N, distribution and
+         *     contribution by instrument, labelled preliminary (AC-20.1).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SectionPreview"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3914,6 +4219,11 @@ export interface components {
             categories: components["schemas"]["Category"][];
             effective_from_term_id: number;
         };
+        CategoryCount: {
+            count: number;
+            label: string;
+            share: string;
+        };
         CategorySet: {
             categories: components["schemas"]["Category"][];
             effective_from_code: string | null;
@@ -3924,6 +4234,23 @@ export interface components {
             flagged_mapping_ids: number[];
             replacement_id?: number;
             version_no?: number;
+        };
+        ChecklistItem: {
+            code: string;
+            message: string;
+            /** @description 'blocking', 'warning' or 'information' */
+            severity: string;
+            /** @description The step that fixes it */
+            step: string;
+        };
+        Clo: {
+            clo_id: number;
+            code: string;
+            description: string;
+        };
+        CloCoverage: {
+            clo_id: number;
+            mapped: boolean;
         };
         CloCreate: {
             code: string;
@@ -3936,9 +4263,44 @@ export interface components {
             effective_from_term_id: number;
             plo_id: number;
         };
+        CloResult: {
+            /** @description Exact rational, e.g. 177/45 */
+            attainment: string | null;
+            attainment_display: string | null;
+            categories: components["schemas"]["CategoryCount"][];
+            clo_id: number;
+            code: string;
+            contribution: components["schemas"]["InstrumentContribution"][];
+            datasets: number;
+            description: string;
+            distribution: components["schemas"]["NormalizedCount"][];
+            low_n: boolean;
+            methodology_version: string;
+            /** @description Observations, not students */
+            n: number;
+            statistics: components["schemas"]["CloStatistics"] | null;
+            status: string;
+            targets: components["schemas"]["CloTargets1"] | null;
+        };
+        CloStatistics: {
+            maximum: string;
+            median: string;
+            minimum: string;
+            q1: string;
+            q3: string;
+            sd: string;
+        };
         CloTargets: {
             history: components["schemas"]["TargetHistory"][];
             targets: components["schemas"]["Targets"];
+        };
+        CloTargets1: {
+            at_or_above_share: string;
+            mean_met: boolean;
+            mean_target: string;
+            observation_threshold: string;
+            percentage_met: boolean;
+            percentage_target: string;
         };
         CloText: {
             code: string;
@@ -4014,6 +4376,36 @@ export interface components {
         ConfirmationDecision: {
             /** @description True confirms; false ends the mapping */
             confirm: boolean;
+        };
+        CopyAdd: {
+            clo_code: string;
+            component: string;
+        };
+        CopyInput: {
+            /** @description False: report what would happen; true: apply it */
+            apply: boolean;
+            source_unit_id: number;
+        };
+        CopyInstrument: {
+            add: components["schemas"]["CopyAdd"][];
+            already: number;
+            conflicts: string[];
+            matched: boolean;
+            mode_change: boolean;
+            name: string;
+            selection_mode: string;
+            unmatched: string[];
+        };
+        CopyResult: {
+            added: number;
+            applied: boolean;
+            instruments: components["schemas"]["CopyInstrument"][];
+            source_mappings: number;
+        };
+        CopySource: {
+            label: string;
+            mappings: number;
+            unit_id: number;
         };
         CourseCreate: {
             credits: string;
@@ -4350,6 +4742,15 @@ export interface components {
             source: string;
             version_no: number;
         };
+        InstrumentContribution: {
+            components: number;
+            group_graded: boolean;
+            instrument: string;
+            n: number;
+            selection_mode: string | null;
+            share: string | null;
+            warning: boolean;
+        };
         InstrumentInput: {
             /**
              * Format: date
@@ -4425,6 +4826,50 @@ export interface components {
             title: string;
             version_id: number;
         };
+        MappedComponent: {
+            clo_ids: number[];
+            component_type: string;
+            /** @description Its maximum or minimum changed after it was last mapped */
+            definition_changed: boolean;
+            id: number;
+            key: string;
+            /** @description 'total' or 'item' */
+            level: string;
+            max_score: string | null;
+            title: string;
+        };
+        MappedInstrument: {
+            components: components["schemas"]["MappedComponent"][];
+            evidence_type: string;
+            group_graded: boolean;
+            id: number;
+            key: string;
+            name: string;
+            /** @description 'total' or 'items' */
+            selection_mode: string;
+            version_no: number;
+        };
+        MappingInput: {
+            clo_id: number;
+            component_id: number;
+            mapped: boolean;
+        };
+        MappingResult: {
+            changed: boolean;
+            mapped: boolean;
+        };
+        ModeInput: {
+            /** @description Must be true: the instrument's mappings are removed */
+            confirm: boolean;
+            /** @enum {string} */
+            selection_mode: "total" | "items";
+        };
+        ModeResult: {
+            changed: boolean;
+            /** @description Mappings removed */
+            removed: number;
+            selection_mode: string;
+        };
         MyUnit: {
             course_id: number;
             course_number: string;
@@ -4442,6 +4887,10 @@ export interface components {
             term_id: number;
             term_name: string;
             unit_kind: string;
+        };
+        NormalizedCount: {
+            count: number;
+            value: string;
         };
         OneTimePassword: {
             one_time_password: string;
@@ -4779,6 +5228,12 @@ export interface components {
             row: number;
             section_id: number | null;
         };
+        SectionPreview: {
+            clos: components["schemas"]["CloResult"][];
+            label: string;
+            preliminary: boolean;
+            unit_id: number;
+        };
         SectionUpdate: {
             canvas_section_id?: string | null;
             crn?: string | null;
@@ -4955,6 +5410,7 @@ export interface components {
         };
         UnitDetail: {
             can_import: boolean;
+            can_map: boolean;
             course_id: number;
             course_number: string;
             course_title: string;
@@ -4975,6 +5431,11 @@ export interface components {
             declaration: components["schemas"]["Declaration"] | null;
             instruments: components["schemas"]["Instrument"][];
             withheld: components["schemas"]["Withheld"][];
+        };
+        UnitMappings: {
+            clos: components["schemas"]["Clo"][];
+            coverage: components["schemas"]["CloCoverage"][];
+            instruments: components["schemas"]["MappedInstrument"][];
         };
         UserCreate: {
             display_name: string;

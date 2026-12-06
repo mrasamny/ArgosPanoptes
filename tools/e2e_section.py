@@ -1,5 +1,5 @@
-"""Create a synthetic course with three sections for the end-to-end evidence journeys and
-print "username unit_a unit_b other_unit".
+"""Create a synthetic course with two CLOs and three sections for the end-to-end evidence and
+mapping journeys, and print "username unit_a unit_b other_unit".
 
 The instructor teaches sections 01 and 02 (units a and b); another synthetic instructor
 teaches section 03, whose evidence the first must not reach (AC-03.1).
@@ -22,7 +22,7 @@ from sqlalchemy import create_engine, text
 
 from argos.audit import service as audit
 from argos.config import database_url
-from argos.curriculum import courses
+from argos.curriculum import courses, outcomes
 from argos.curriculum.common import Context as CurriculumContext
 from argos.identity import service as identity
 from argos.identity.clock import utcnow
@@ -92,6 +92,14 @@ def main() -> None:
         is_administrator=True,
         may_manage_program=lambda _p: True,
     )
+    for code in ("CLO 1", "CLO 2"):
+        outcomes.create_clo(
+            engine,
+            CurriculumContext(actor, rid),
+            course,
+            {"code": code, "description": f"Synthetic {code} for the end-to-end journeys."},
+            term,
+        )
     units = []
     with engine.begin() as conn:
         sctx = sections.Context(actor, rid)
