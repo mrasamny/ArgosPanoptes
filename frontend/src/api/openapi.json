@@ -467,6 +467,186 @@
         ],
         "type": "object"
       },
+      "Commit": {
+        "additionalProperties": false,
+        "properties": {
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/CommitInstrument"
+            },
+            "type": "array"
+          },
+          "revision_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "instruments",
+          "revision_no"
+        ],
+        "type": "object"
+      },
+      "CommitInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "administration_no": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": "string"
+          },
+          "instrument_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outcome": {
+            "description": "saved or unchanged",
+            "type": "string"
+          }
+        },
+        "required": [
+          "administration_no",
+          "classification",
+          "instrument_id",
+          "key",
+          "name",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "Component": {
+        "additionalProperties": false,
+        "properties": {
+          "component_type": {
+            "type": "string"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/Dataset"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "component_type",
+          "datasets",
+          "id",
+          "key",
+          "level",
+          "title"
+        ],
+        "type": "object"
+      },
+      "ComponentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "capped_count": {
+            "description": "Fingerprinted.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "component_type": {
+            "description": "Fingerprinted.",
+            "enum": [
+              "score",
+              "question",
+              "rubric_total",
+              "rubric_criterion"
+            ],
+            "type": "string"
+          },
+          "exclusions": {
+            "description": "Fingerprinted.",
+            "items": {
+              "$ref": "#/components/schemas/ExclusionInput"
+            },
+            "maxItems": 7,
+            "type": "array"
+          },
+          "floored_count": {
+            "description": "Fingerprinted.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "frequencies": {
+            "description": "Fingerprinted. A set: order carries no meaning (AC-13.3)",
+            "items": {
+              "$ref": "#/components/schemas/FrequencyInput"
+            },
+            "maxItems": 5000,
+            "type": "array"
+          },
+          "key": {
+            "description": "Fingerprinted. The component's identity within its instrument",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "level": {
+            "description": "Fingerprinted.",
+            "enum": [
+              "total",
+              "item"
+            ],
+            "type": "string"
+          },
+          "max_score": {
+            "description": "Fingerprinted.",
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "min_score": {
+            "default": "0",
+            "description": "Fingerprinted. Above 0 only for rubrics",
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "default": null,
+            "description": "Not fingerprinted. A label; it must not contain statistics or student information",
+            "maxLength": 200,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "capped_count",
+          "component_type",
+          "floored_count",
+          "frequencies",
+          "key",
+          "level",
+          "max_score"
+        ],
+        "type": "object"
+      },
       "Confirmation": {
         "additionalProperties": false,
         "properties": {
@@ -850,6 +1030,140 @@
         ],
         "type": "object"
       },
+      "Dataset": {
+        "additionalProperties": false,
+        "properties": {
+          "administration_no": {
+            "type": "integer"
+          },
+          "capped_count": {
+            "type": "integer"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "dataset_id": {
+            "type": "integer"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/ValueCount"
+            },
+            "type": "array"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonCount"
+            },
+            "type": "array"
+          },
+          "file_format": {
+            "type": "string"
+          },
+          "floored_count": {
+            "type": "integer"
+          },
+          "frequencies": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreCount"
+            },
+            "type": "array"
+          },
+          "max_score": {
+            "type": "string"
+          },
+          "min_score": {
+            "type": "string"
+          },
+          "n": {
+            "description": "Valid observations",
+            "type": "integer"
+          },
+          "rules_version": {
+            "type": "string"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "administration_no",
+          "capped_count",
+          "classification",
+          "dataset_id",
+          "distribution",
+          "exclusions",
+          "file_format",
+          "floored_count",
+          "frequencies",
+          "max_score",
+          "min_score",
+          "n",
+          "rules_version",
+          "saved_at",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "Declaration": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "declared_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "declared_by": {
+            "type": "string"
+          },
+          "eligible_count": {
+            "type": "integer"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "basis",
+          "declared_at",
+          "declared_by",
+          "eligible_count",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "EligibilityInput": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "description": "Fingerprinted. Anonymous inputs are always declared (AC-14.2)",
+            "enum": [
+              "declared"
+            ],
+            "type": "string"
+          },
+          "count": {
+            "description": "Fingerprinted. Eligible students: enrolled at grading, excluding identified withdrawn students and the Test Student, totalled across a section group",
+            "maximum": 65535,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "basis",
+          "count"
+        ],
+        "type": "object"
+      },
       "Error": {
         "additionalProperties": false,
         "properties": {
@@ -871,6 +1185,75 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "EvidencePayload": {
+        "additionalProperties": false,
+        "properties": {
+          "eligibility": {
+            "$ref": "#/components/schemas/EligibilityInput",
+            "description": "Fingerprinted."
+          },
+          "file_format": {
+            "description": "Not fingerprinted. How the evidence was entered: the standardized CSV or by hand",
+            "enum": [
+              "standard_csv",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "instruments": {
+            "description": "Fingerprinted.",
+            "items": {
+              "$ref": "#/components/schemas/InstrumentInput"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "schema_version": {
+            "description": "Fingerprinted.",
+            "enum": [
+              1
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "eligibility",
+          "file_format",
+          "instruments",
+          "schema_version"
+        ],
+        "type": "object"
+      },
+      "ExclusionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Fingerprinted.",
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "description": "Fingerprinted. BR-R02 reason",
+            "enum": [
+              "test_student",
+              "withdrawn",
+              "excused",
+              "missing",
+              "ungraded",
+              "no_score",
+              "non_numeric"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "reason"
+        ],
         "type": "object"
       },
       "Expected": {
@@ -1052,6 +1435,28 @@
         "required": [
           "effective_from_term_id",
           "label"
+        ],
+        "type": "object"
+      },
+      "FrequencyInput": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Fingerprinted. How many observations had this score",
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "score": {
+            "description": "Fingerprinted. A raw score, as an exact decimal",
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "score"
         ],
         "type": "object"
       },
@@ -1606,6 +2011,153 @@
         ],
         "type": "object"
       },
+      "Instrument": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            },
+            "type": "array"
+          },
+          "evidence_type": {
+            "type": "string"
+          },
+          "group_graded": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "instrument_type": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "max_score": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "selection_mode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessment_date",
+          "components",
+          "evidence_type",
+          "group_graded",
+          "id",
+          "instrument_type",
+          "key",
+          "max_score",
+          "name",
+          "selection_mode",
+          "source",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "InstrumentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment_date": {
+            "default": null,
+            "description": "Not fingerprinted.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "components": {
+            "description": "Fingerprinted.",
+            "items": {
+              "$ref": "#/components/schemas/ComponentInput"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
+          },
+          "evidence_type": {
+            "description": "Fingerprinted.",
+            "enum": [
+              "direct",
+              "indirect"
+            ],
+            "type": "string"
+          },
+          "group_graded": {
+            "default": false,
+            "description": "Fingerprinted.",
+            "type": "boolean"
+          },
+          "instrument_type": {
+            "description": "Not fingerprinted.",
+            "enum": [
+              "exam",
+              "quiz",
+              "assignment",
+              "project",
+              "rubric",
+              "other"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "description": "Fingerprinted. The instrument's identity in the unit (a user-confirmed key)",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "description": "Not fingerprinted. A label; it must not contain statistics or student information",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "on_change": {
+            "default": null,
+            "description": "Not fingerprinted. For a changed instrument: replace the saved scores, or add a separate administration (AC-16.2)",
+            "enum": [
+              "replace",
+              "new_administration",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "components",
+          "evidence_type",
+          "instrument_type",
+          "key",
+          "name"
+        ],
+        "type": "object"
+      },
       "LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1768,6 +2320,87 @@
           "id",
           "title",
           "version_id"
+        ],
+        "type": "object"
+      },
+      "MyUnit": {
+        "additionalProperties": false,
+        "properties": {
+          "course_id": {
+            "type": "integer"
+          },
+          "course_number": {
+            "type": "string"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "instructors": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array"
+          },
+          "instruments": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "section_group_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "section_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "term_code": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          },
+          "term_name": {
+            "type": "string"
+          },
+          "unit_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "course_number",
+          "course_title",
+          "id",
+          "instructors",
+          "instruments",
+          "label",
+          "pending_assignment",
+          "section_group_id",
+          "section_id",
+          "status",
+          "subject",
+          "term_code",
+          "term_id",
+          "term_name",
+          "unit_kind"
         ],
         "type": "object"
       },
@@ -2312,6 +2945,144 @@
         ],
         "type": "object"
       },
+      "Preview": {
+        "additionalProperties": false,
+        "properties": {
+          "eligible_count": {
+            "type": "integer"
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewInstrument"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "eligible_count",
+          "instruments"
+        ],
+        "type": "object"
+      },
+      "PreviewComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "capped_count": {
+            "type": "integer"
+          },
+          "distribution": {
+            "items": {
+              "$ref": "#/components/schemas/ValueCount"
+            },
+            "type": "array"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonCount"
+            },
+            "type": "array"
+          },
+          "floored_count": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "capped_count",
+          "distribution",
+          "exclusions",
+          "floored_count",
+          "key",
+          "n",
+          "title"
+        ],
+        "type": "object"
+      },
+      "PreviewInstrument": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewComponent"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "instrument_changed": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "needs_choice": {
+            "type": "boolean"
+          },
+          "reclassified": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rescaled": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rescored": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "classification",
+          "components",
+          "groups",
+          "instrument_changed",
+          "key",
+          "name",
+          "needs_choice",
+          "reclassified",
+          "removed",
+          "rescaled",
+          "rescored"
+        ],
+        "type": "object"
+      },
       "Program": {
         "additionalProperties": false,
         "properties": {
@@ -2574,6 +3345,22 @@
         ],
         "type": "object"
       },
+      "ReasonCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "reason"
+        ],
+        "type": "object"
+      },
       "RequiredInput": {
         "additionalProperties": false,
         "properties": {
@@ -2755,10 +3542,30 @@
         ],
         "type": "object"
       },
+      "ScoreCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "score"
+        ],
+        "type": "object"
+      },
       "Section": {
         "additionalProperties": false,
         "properties": {
           "can_manage": {
+            "type": "boolean"
+          },
+          "can_view_evidence": {
+            "description": "The caller may open the section's workspace",
             "type": "boolean"
           },
           "canvas_section_id": {
@@ -2837,6 +3644,7 @@
         },
         "required": [
           "can_manage",
+          "can_view_evidence",
           "canvas_section_id",
           "course_id",
           "course_number",
@@ -3650,6 +4458,120 @@
         ],
         "type": "object"
       },
+      "UnitDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "can_import": {
+            "type": "boolean"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "course_number": {
+            "type": "string"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "instructors": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "section_group_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "section_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "term_code": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": "integer"
+          },
+          "term_name": {
+            "type": "string"
+          },
+          "unit_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "can_import",
+          "course_id",
+          "course_number",
+          "course_title",
+          "id",
+          "instructors",
+          "label",
+          "pending_assignment",
+          "section_group_id",
+          "section_id",
+          "status",
+          "subject",
+          "term_code",
+          "term_id",
+          "term_name",
+          "unit_kind"
+        ],
+        "type": "object"
+      },
+      "UnitEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "declaration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Declaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/Instrument"
+            },
+            "type": "array"
+          },
+          "withheld": {
+            "items": {
+              "$ref": "#/components/schemas/Withheld"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "declaration",
+          "instruments",
+          "withheld"
+        ],
+        "type": "object"
+      },
       "UserCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3964,6 +4886,131 @@
           }
         },
         "type": "object"
+      },
+      "ValueCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "value": {
+            "description": "Normalized 0 \u2013 5, 2 places",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "value"
+        ],
+        "type": "object"
+      },
+      "Version": {
+        "additionalProperties": false,
+        "properties": {
+          "classification": {
+            "type": "string"
+          },
+          "file_format": {
+            "type": "string"
+          },
+          "max_score": {
+            "type": "string"
+          },
+          "min_score": {
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "rules_version": {
+            "type": "string"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "saved_by": {
+            "type": "string"
+          },
+          "version_no": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "classification",
+          "file_format",
+          "max_score",
+          "min_score",
+          "n",
+          "rules_version",
+          "saved_at",
+          "saved_by",
+          "version_no"
+        ],
+        "type": "object"
+      },
+      "Withheld": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "instrument_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recorded_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "instrument_names",
+          "reason",
+          "recorded_at",
+          "recorded_by"
+        ],
+        "type": "object"
+      },
+      "WithheldCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "WithheldInput": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_names": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "instrument_names"
+        ],
+        "type": "object"
       }
     }
   },
@@ -3974,6 +5021,32 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/assessments": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyUnit"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The sections and section groups the caller teaches (UI design \u00a74.3, S-03).",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
     "/api/v1/audit": {
       "get": {
         "parameters": [
@@ -6943,6 +8016,248 @@
         ]
       }
     },
+    "/api/v1/units/{unit_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A reporting unit for its workspace: full-detail viewers only (BR-R09; AC-03.1).",
+        "tags": [
+          "evidence"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Version"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Every version of one dataset (AC-16.2: what replaced what).",
+        "tags": [
+          "evidence"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        {
+          "in": "path",
+          "name": "dataset_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/units/{unit_id}/evidence": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitEvidence"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The unit's saved instruments, components and current evidence versions, its latest\neligibility declaration and its withheld records (US-12, AC-17.5).",
+        "tags": [
+          "evidence"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidencePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Commit"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Save the payload: an exact duplicate adds nothing (AC-16.1); a changed instrument\nneeds `on_change` (AC-16.2). Audited, with identifiers only.",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/evidence/preview": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidencePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Normalized distributions, N and exclusions for each component, and what would change.\nNothing is stored (architecture \u00a78.2). Refused without a declaration of at least 5\neligible students, not below the largest component N (AC-14.7).",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/withheld": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithheldInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithheldCreated"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Record withheld evidence (fewer than 5 eligible students, or no declaration): the\ninstruments named, the user and the date, and no count or score (AC-15.1).",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "parameters": [
@@ -7558,6 +8873,10 @@
     {
       "description": "Sections and instructors",
       "name": "sections"
+    },
+    {
+      "description": "Instruments and anonymous evidence",
+      "name": "evidence"
     }
   ]
 }

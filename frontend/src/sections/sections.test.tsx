@@ -50,6 +50,7 @@ const section = (overrides: Record<string, unknown> = {}) => ({
   instructors: [{ id: 7, display_name: "A. Rivera", username: "arivera" }],
   version: 2,
   can_manage: true,
+  can_view_evidence: false,
   ...overrides,
 });
 

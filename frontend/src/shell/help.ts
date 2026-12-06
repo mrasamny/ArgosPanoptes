@@ -44,6 +44,21 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
       "Compare the old and new text, then confirm the mapping or end it.",
     ],
   },
+  "/assessments": {
+    title: "Assessments",
+    body: [
+      "Your sections and section groups for each term, with their status. Open one to add its evidence.",
+    ],
+  },
+  "/assessments/:id": {
+    title: "Adding evidence",
+    body: [
+      "Files are read on this computer. Only anonymous counts of scores are sent; names, IDs and the file itself never leave your browser.",
+      "Use the standardized template, or enter scores by hand. Then enter the number of eligible students: enrolled at grading, excluding withdrawn students and the Test Student.",
+      "With fewer than 5 eligible students, or no count, no scores are kept: the instruments are recorded as withheld.",
+      "Saving the same evidence again changes nothing. Changed scores replace the saved ones, or are added as a separate administration if the assessment was given twice.",
+    ],
+  },
   "/sections": {
     title: "Sections",
     body: [

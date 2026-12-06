@@ -531,3 +531,43 @@ Backend paths are under `tests/api/` unless stated. "Unit" is `frontend/src/sect
 | AC-03.4 | Re-run for every I-4 operation | `test_authorization.py`; `test_sections.py` (refusals with empty bodies) |
 | AC-34.1 | Part: every I-4 action (section, instructor assignment and removal, instructor account, group, not required, import) | Audit assertions in `test_sections.py` |
 | NFR-USA-004 (I-4 screens) | axe-core: no violations | `frontend/e2e/admin.spec.ts` (sections journey) (sections, add section, section page, assign dialog, account creation and one-time password, not-required dialog, groups, instructors, progress) |
+
+### 5.6 I-5 Anonymous Evidence
+
+Backend paths are under `tests/api/` unless stated; `test_evidence.py` is abbreviated **E**. "Unit" is `frontend/src/assessments/assessments.test.tsx`; "e2e" is `frontend/e2e/evidence.spec.ts`. Inputs at I-5 are the standardized CSV and manual entry; the Canvas adapters are I-11 (plan §10.2a).
+
+| Criterion | Accepted at I-5 | Tests |
+|---|---|---|
+| AC-03.1 | Complete: another section's evidence refused through the user interface and the API | E: `test_ac_03_1_another_sections_evidence_is_refused` (403 on the unit, its evidence, preview, commit and withheld notice, with the same detail as a unit that does not exist; not in the caller's list; Director R reads, read-only Director refused, Administrator corrects); Unit: "shows another section's refusal and nothing else"; e2e: instructor journey (last step) |
+| AC-12.1 | Complete | E: `test_ac_12_14_17_manual_entry_is_stored_exactly` (key, title, maximum, minimum, type, level) |
+| AC-12.2 | Complete | E: `test_ac_12_14_17_…` (a score and a rubric total are distinct total-level components); `test_definition_revision_replacement_and_eligibility` (rubric total and criterion) |
+| AC-12.3 | Complete (classification stored; only direct evidence counts from I-6/I-7) | E: `test_definition_revision_replacement_and_eligibility` (a change of evidence type is a new instrument version); `test_included_fields_change_the_fingerprint_and_excluded_do_not` |
+| AC-12.4 | Complete | E: `test_ac_12_14_17_…` (instrument, component, dataset, version separate; no mapping written) |
+| AC-12.5 | Complete | E: `test_ac_12_14_17_…` (name, type, date, source, key, maximum; import and revision information per version) |
+| AC-13.3 | Complete | E: `test_ac_16_1_16_2_reimport` (reordered components and scores are the same evidence); Unit: "sends frequencies sorted by value …"; schema: `score_frequency` keyed by (version, raw score) |
+| AC-13.6 | Part: malformed, oversized and macro-enabled files rejected, nothing persisted | Unit: "refuses spreadsheets, macro-enabled, oversized, binary and malformed files …", "refuses a spreadsheet before anything is sent"; E: `test_privacy_server_safeguards_and_seeded_value` (a multipart upload is refused) |
+| AC-13.7 | Complete | E: `test_privacy_server_safeguards_and_seeded_value` (captured application log holds no seeded value; the access log ran); SQL parameters hidden from exception messages (`db/__init__.py`); e2e: backend log searched after cases 2 and 3 |
+| AC-13.10 | Standardized CSV and manual entry | E: `test_ac_13_10_manual_and_standard_csv_are_equivalent` (identical stored evidence apart from the source; one fingerprint); Unit: "gives the same payload as manual entry, apart from the source" |
+| AC-13.11 | Server safeguards; browser handling for the standardized CSV | E: `test_privacy_server_safeguards_and_seeded_value` (no upload endpoint; unknown fields refused and not echoed; distributions below 5 or without a declaration refused; N above the count refused); Unit: "withholds below 5 …" (storage and release); e2e: cases 2 and 3 (storage, IndexedDB and caches empty) |
+| AC-13.12 | Case 3 (both inputs) and case 2 (standardized CSV), seeded with 7.3141 | E: `test_privacy_server_safeguards_and_seeded_value` (case 3 through the API; a harness dump of every table, the logs and new temporary files searched); e2e: "an anonymous upload with no declaration …" (case 3), "an import abandoned by closing the browser during parsing …" (case 2), each with every browser request captured and `tools/privacy_search.py` over the database, the backend log and temporary files. Case 1 is I-11 |
+| AC-14.1 | Complete | Unit: "reads its own template"; e2e: template link; instructions in the workspace and help panel |
+| AC-14.2 | Complete | E: `test_ac_12_14_17_…` (declaration stored with user and time; audited without the count), `test_ac_14_3_to_14_7_declarations` (nothing kept without one) |
+| AC-14.3 | Complete | E: `test_ac_14_3_to_14_7_declarations` (CSC 340-01: none withheld, 3 rejected, 4 withheld, 6 retained with 6 stored); Unit: "applies the declaration rules …" |
+| AC-14.4 | Complete | E: `test_ac_14_3_to_14_7_declarations` (N 7, count 6 rejected; the unit's saved N also checked), `test_i5_001_earlier_administrations_bound_the_declaration`, `test_i5_001_replacing_the_latest_keeps_earlier_administrations_binding` (REV-035); Unit: "previews only after an accepted count …"; e2e: instructor journey |
+| AC-14.5 | Complete | No other enrollment source exists or is read: the only count is the declaration (E: `test_ac_14_3_to_14_7_declarations`, no declaration is withheld) |
+| AC-14.6 | Complete | E: `test_ac_12_14_17_…` (out-of-range values capped and floored); Unit: "gives the same payload as manual entry …" (frequency table); manual entry also accepts individual scores |
+| AC-14.7 | Complete | E: `test_ac_14_3_to_14_7_declarations` (preview refused without an accepted declaration); Unit: "withholds below 5 without showing any number …", "previews only after an accepted count …" |
+| AC-15.1 | Complete for anonymous imports | E: `test_ac_15_1_and_15_4_withheld_record` (unit, instruments, reason, user, date; no evidence row), `test_privacy_server_safeguards_and_seeded_value` (no seeded value in any table, log or temporary file); e2e: case 3 |
+| AC-15.2 | Complete | E: `test_ac_15_2_students_not_observations` (10 eligible, 4 observations, retained, 10 stored) |
+| AC-15.4 | Part: CSC 499 withheld with its record; the other three sections' evidence retained | E: `test_ac_15_1_and_15_4_withheld_record` |
+| AC-15.5 | Complete | No setting: `K_MIN` is a constant (`evidence/payload.py`); `test_admin_reference.py` (k listed as fixed at 5); `tests/db/test_schema.py` (CHECK `eligible_count >= 5`) |
+| AC-16.1 | Complete | E: `test_ac_16_1_16_2_reimport` (duplicate by another route and order adds nothing); e2e: instructor journey |
+| AC-16.2 | Complete | E: `test_ac_16_1_16_2_reimport` (revision proposed; refused without a choice; replace makes version 2 current; new administration only when declared), `test_i5_002_declared_administration_with_identical_scores` (D-124); Unit: "offers a declared separate administration for an exact match …", `test_definition_revision_replacement_and_eligibility`; Unit: "previews only after an accepted count, asks about a change …"; e2e: instructor journey (regrade replaced) |
+| AC-16.3 | Complete | E: `test_every_payload_field_is_marked_for_the_fingerprint`, `test_included_fields_change_the_fingerprint_and_excluded_do_not`, `test_ac_13_10_…` (one fingerprint for the same sanitized evidence) |
+| AC-16.4 | Part: evidence versions cannot be updated in place | `tests/db/test_triggers.py` (evidence tables refuse updates); E: `test_assessments_list_and_workflow_states` (no evidence change once submitted) |
+| AC-17.5 | Complete | E: `test_ac_12_14_17_…` (exact raw and maximum; valid and excluded counts by reason; source; time; rules version; `n_valid` equals the frequencies) |
+| AC-17.4 | Complete (engine part at I-1; classification and exclusion tally here, D-117) | Unit: "classifies the R-02 example and keeps only the anonymous tally" (`r02.ts`: 3 × 0 valid including two auto-assigned zeros; 1 test student, 1 withdrawn, 1 excused, 1 missing, 1 ungraded; N 28, T 101); E: `test_ac_17_4_r02_tally_through_the_server` (N 28; 5.00 × 8, 4.00 × 10, 3.00 × 7, 0.00 × 3; exclusions by reason stored) |
+| AC-17.1 – AC-17.3 | Re-run at the import boundary (engine: I-1) | E: `test_ac_12_14_17_…` (10/3 shown 3.33; 11/10 capped; negative floored), `test_ac_17_3_non_assessable_and_payload_rules` |
+| AC-03.4 | Re-run for every I-5 operation | `test_authorization.py`; E (refusals decided before the body is parsed) |
+| AC-34.1 | Part: every I-5 action (evidence saved, declaration, withheld record, assessment started) | Audit assertions in E (identifiers only; no count or score) |
+| NFR-USA-004 (I-5 screens) | axe-core: no violations | e2e: instructor journey (assessments list, workspace, manual entry, review, preview, saved evidence, revision choice) |

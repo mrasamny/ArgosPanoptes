@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Form } from "react-aria-components";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { api } from "../api/client";
 import adminStyles from "../admin/admin.module.css";
 import { call, ifMatch, problemText, useInvalidate } from "../admin/data";
@@ -97,6 +97,11 @@ function Details({ section, onDone, onError }: { section: Section; onDone: (t: s
               <Button variant="secondary" onPress={() => setEditing(true)}>
                 Edit section
               </Button>
+            </p>
+          )}
+          {section.can_view_evidence && (
+            <p>
+              <Link to={`/assessments/${section.reporting_unit_id}`}>Open the section's evidence</Link>
             </p>
           )}
         </>

@@ -1,0 +1,109 @@
+"""Create a synthetic course with three sections for the end-to-end evidence journeys and
+print "username unit_a unit_b other_unit".
+
+The instructor teaches sections 01 and 02 (units a and b); another synthetic instructor
+teaches section 03, whose evidence the first must not reach (AC-03.1).
+
+Usage (development stack only):
+    python tools/e2e_section.py PASSWORD
+
+Synthetic data only. Never run against staging or production.
+"""
+
+from __future__ import annotations
+
+import os
+import secrets
+import sys
+import uuid
+from datetime import date
+
+from sqlalchemy import create_engine, text
+
+from argos.audit import service as audit
+from argos.config import database_url
+from argos.curriculum import courses
+from argos.curriculum.common import Context as CurriculumContext
+from argos.identity import service as identity
+from argos.identity.clock import utcnow
+from argos.org import service as org
+from argos.sections import service as sections
+from argos.terms import service as terms
+
+
+def main() -> None:
+    if os.environ.get("ARGOS_ENV") not in {"development", "test"}:
+        sys.exit("refusing to run outside development or test")
+    password = sys.argv[1]
+    tag = secrets.token_hex(3).upper()
+    engine = create_engine(database_url("app"))
+    actor = audit.SYSTEM
+    rid = str(uuid.uuid4())
+    with engine.begin() as conn:
+        users = []
+        for role in ("Instructor", "Other Instructor"):
+            username = f"e2e-inst-{secrets.token_hex(4)}"
+            identity.create_local_user(
+                conn,
+                username=username,
+                display_name=f"Synthetic E2E {role}",
+                password=password,
+                now=utcnow(),
+                must_change=False,
+            )
+            uid = conn.execute(
+                text("SELECT id FROM user_account WHERE username = :u"), {"u": username}
+            ).scalar_one()
+            users.append((username, int(uid)))
+        octx = org.Context(actor, rid)
+        college = org.create_unit(
+            conn, octx, unit_type="college", code=f"E2E{tag}", name=f"E2E College {tag}",
+            parent_id=None,
+        )
+        dept = org.create_unit(
+            conn, octx, unit_type="department", code=f"E2D{tag}", name=f"E2E Dept {tag}",
+            parent_id=college,
+        )
+        term = terms.create_term(
+            conn,
+            terms.Context(actor, rid),
+            code=f"E{tag}",
+            name=f"E2E Fall {tag}",
+            term_type="fall",
+            academic_year="2025-2026",
+            start_date=date(2025, 8, 25),
+            end_date=date(2025, 12, 12),
+            sequence=secrets.randbelow(10**8) + 5 * 10**8,
+            submission_deadline=None,
+        )
+    course = courses.create_course(
+        engine,
+        CurriculumContext(actor, rid),
+        {
+            "subject": f"E{tag}"[:10],
+            "number": "201",
+            "title": "Synthetic Data Structures",
+            "credits": "3",
+            "owning_unit_id": dept,
+            "first_effective_term_id": term,
+        },
+        [],
+        None,
+        is_administrator=True,
+        may_manage_program=lambda _p: True,
+    )
+    units = []
+    with engine.begin() as conn:
+        sctx = sections.Context(actor, rid)
+        for number, (_, uid) in (("01", users[0]), ("02", users[0]), ("03", users[1])):
+            section_id = sections.create_section(
+                conn, sctx, course_id=course, term_id=term, section_number=number, crn=None,
+                canvas_section_id=None, instructor_ids=[uid],
+            )
+            units.append(sections.reporting_unit_of(conn, section_id=section_id))
+    engine.dispose()
+    print(users[0][0], *units)
+
+
+if __name__ == "__main__":
+    main()

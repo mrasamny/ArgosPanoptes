@@ -6,12 +6,13 @@ export const E2E_PASSWORD = "Synthetic-e2e-passphrase-01";
 /** Creates synthetic users in the development database for the end-to-end run. */
 export default function globalSetup() {
   const root = resolve(import.meta.dirname, "../..");
-  const run = (...args: string[]) =>
+  const tool = (name: string, ...args: string[]) =>
     execFileSync(
       "bash",
-      ["-c", `set -a && . deploy/dev/.env && set +a && ARGOS_ENV=development ARGOS_DB_NAME=argos backend/.venv/bin/python tools/e2e_user.py ${args.join(" ")}`],
+      ["-c", `set -a && . deploy/dev/.env && set +a && ARGOS_ENV=development ARGOS_DB_NAME=argos backend/.venv/bin/python tools/${name} ${args.join(" ")}`],
       { cwd: root, encoding: "utf8" },
     ).trim();
+  const run = (...args: string[]) => tool("e2e_user.py", ...args);
   process.env.E2E_USER = run(E2E_PASSWORD);
   process.env.E2E_USER_MUST_CHANGE = run(E2E_PASSWORD, "--must-change");
   // One Administrator per browser project: a TOTP step can be used only once (replay refusal).
@@ -22,5 +23,7 @@ export default function globalSetup() {
       process.env[`E2E_ADMIN_${journey}${project}`] = username;
       process.env[`E2E_ADMIN_SECRET_${journey}${project}`] = secret;
     }
+    // An instructor with two sections, and a third section taught by someone else (I-5).
+    process.env[`E2E_EVIDENCE_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
   }
 }

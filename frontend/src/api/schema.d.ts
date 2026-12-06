@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/v1/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The sections and section groups the caller teaches (UI design §4.3, S-03). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyUnit"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit": {
         parameters: {
             query?: never;
@@ -3007,6 +3044,264 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /** A reporting unit for its workspace: full-detail viewers only (BR-R09; AC-03.1). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnitDetail"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+                dataset_id: number;
+            };
+            cookie?: never;
+        };
+        /** Every version of one dataset (AC-16.2: what replaced what). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                    dataset_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Version"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The unit's saved instruments, components and current evidence versions, its latest
+         *     eligibility declaration and its withheld records (US-12, AC-17.5).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnitEvidence"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /**
+         * Save the payload: an exact duplicate adds nothing (AC-16.1); a changed instrument
+         *     needs `on_change` (AC-16.2). Audited, with identifiers only.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EvidencePayload"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Commit"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/evidence/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Normalized distributions, N and exclusions for each component, and what would change.
+         *     Nothing is stored (architecture §8.2). Refused without a declaration of at least 5
+         *     eligible students, not below the largest component N (AC-14.7).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EvidencePayload"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Preview"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/withheld": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record withheld evidence (fewer than 5 eligible students, or no declaration): the
+         *     instruments named, the user and the date, and no count or score (AC-15.1).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["WithheldInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WithheldCreated"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -3649,6 +3944,61 @@ export interface components {
             code: string;
             description: string;
         };
+        Commit: {
+            instruments: components["schemas"]["CommitInstrument"][];
+            revision_no: number;
+        };
+        CommitInstrument: {
+            administration_no: number | null;
+            classification: string;
+            instrument_id: number | null;
+            key: string;
+            name: string;
+            /** @description saved or unchanged */
+            outcome: string;
+        };
+        Component: {
+            component_type: string;
+            datasets: components["schemas"]["Dataset"][];
+            id: number;
+            key: string;
+            level: string;
+            title: string;
+        };
+        ComponentInput: {
+            /** @description Fingerprinted. */
+            capped_count: number;
+            /**
+             * @description Fingerprinted.
+             * @enum {string}
+             */
+            component_type: "score" | "question" | "rubric_total" | "rubric_criterion";
+            /** @description Fingerprinted. */
+            exclusions?: components["schemas"]["ExclusionInput"][];
+            /** @description Fingerprinted. */
+            floored_count: number;
+            /** @description Fingerprinted. A set: order carries no meaning (AC-13.3) */
+            frequencies: components["schemas"]["FrequencyInput"][];
+            /** @description Fingerprinted. The component's identity within its instrument */
+            key: string;
+            /**
+             * @description Fingerprinted.
+             * @enum {string}
+             */
+            level: "total" | "item";
+            /** @description Fingerprinted. */
+            max_score: string;
+            /**
+             * @description Fingerprinted. Above 0 only for rubrics
+             * @default 0
+             */
+            min_score: string;
+            /**
+             * @description Not fingerprinted. A label; it must not contain statistics or student information
+             * @default null
+             */
+            title: string | null;
+        };
         Confirmation: {
             clo_id: number;
             course: string;
@@ -3738,6 +4088,42 @@ export interface components {
             outcome_mappings: components["schemas"]["MapOutcomeLink"][];
             plos: components["schemas"]["MapPlo"][];
         };
+        Dataset: {
+            administration_no: number;
+            capped_count: number;
+            classification: string;
+            dataset_id: number;
+            distribution: components["schemas"]["ValueCount"][];
+            exclusions: components["schemas"]["ReasonCount"][];
+            file_format: string;
+            floored_count: number;
+            frequencies: components["schemas"]["ScoreCount"][];
+            max_score: string;
+            min_score: string;
+            /** @description Valid observations */
+            n: number;
+            rules_version: string;
+            /** Format: date-time */
+            saved_at: string;
+            version_no: number;
+        };
+        Declaration: {
+            basis: string;
+            /** Format: date-time */
+            declared_at: string;
+            declared_by: string;
+            eligible_count: number;
+            version_no: number;
+        };
+        EligibilityInput: {
+            /**
+             * @description Fingerprinted. Anonymous inputs are always declared (AC-14.2)
+             * @enum {string}
+             */
+            basis: "declared";
+            /** @description Fingerprinted. Eligible students: enrolled at grading, excluding identified withdrawn students and the Test Student, totalled across a section group */
+            count: number | null;
+        };
         Error: {
             /** @description Error code */
             code?: number;
@@ -3749,6 +4135,31 @@ export interface components {
             message?: string;
             /** @description Error name */
             status?: string;
+        };
+        EvidencePayload: {
+            /** @description Fingerprinted. */
+            eligibility: components["schemas"]["EligibilityInput"];
+            /**
+             * @description Not fingerprinted. How the evidence was entered: the standardized CSV or by hand
+             * @enum {string}
+             */
+            file_format: "standard_csv" | "manual";
+            /** @description Fingerprinted. */
+            instruments: components["schemas"]["InstrumentInput"][];
+            /**
+             * @description Fingerprinted.
+             * @enum {integer}
+             */
+            schema_version: 1;
+        };
+        ExclusionInput: {
+            /** @description Fingerprinted. */
+            count: number;
+            /**
+             * @description Fingerprinted. BR-R02 reason
+             * @enum {string}
+             */
+            reason: "test_student" | "withdrawn" | "excused" | "missing" | "ungraded" | "no_score" | "non_numeric";
         };
         Expected: {
             clo_ids: number[];
@@ -3788,6 +4199,12 @@ export interface components {
             effective_to_term_id: number | null;
             label: string;
             outcomes?: components["schemas"]["OutcomeCreate"][];
+        };
+        FrequencyInput: {
+            /** @description Fingerprinted. How many observations had this score */
+            count: number;
+            /** @description Fingerprinted. A raw score, as an exact decimal */
+            score: string;
         };
         Gaps: {
             plos_with_several_paths: components["schemas"]["SeveralPaths"][];
@@ -3918,6 +4335,56 @@ export interface components {
         InstructorInput: {
             user_id: number;
         };
+        Instrument: {
+            /** Format: date */
+            assessment_date: string | null;
+            components: components["schemas"]["Component"][];
+            evidence_type: string;
+            group_graded: boolean;
+            id: number;
+            instrument_type: string;
+            key: string;
+            max_score: string | null;
+            name: string;
+            selection_mode: string;
+            source: string;
+            version_no: number;
+        };
+        InstrumentInput: {
+            /**
+             * Format: date
+             * @description Not fingerprinted.
+             * @default null
+             */
+            assessment_date: string | null;
+            /** @description Fingerprinted. */
+            components: components["schemas"]["ComponentInput"][];
+            /**
+             * @description Fingerprinted.
+             * @enum {string}
+             */
+            evidence_type: "direct" | "indirect";
+            /**
+             * @description Fingerprinted.
+             * @default false
+             */
+            group_graded: boolean;
+            /**
+             * @description Not fingerprinted.
+             * @enum {string}
+             */
+            instrument_type: "exam" | "quiz" | "assignment" | "project" | "rubric" | "other";
+            /** @description Fingerprinted. The instrument's identity in the unit (a user-confirmed key) */
+            key: string;
+            /** @description Not fingerprinted. A label; it must not contain statistics or student information */
+            name: string;
+            /**
+             * @description Not fingerprinted. For a changed instrument: replace the saved scores, or add a separate administration (AC-16.2)
+             * @default null
+             * @enum {string|null}
+             */
+            on_change: "replace" | "new_administration" | null;
+        };
         LoginRequest: {
             password: string;
             username: string;
@@ -3957,6 +4424,24 @@ export interface components {
             id: number;
             title: string;
             version_id: number;
+        };
+        MyUnit: {
+            course_id: number;
+            course_number: string;
+            course_title: string;
+            id: number;
+            instructors: components["schemas"]["Person"][];
+            instruments: number;
+            label: string;
+            pending_assignment: boolean;
+            section_group_id: number | null;
+            section_id: number | null;
+            status: string;
+            subject: string;
+            term_code: string;
+            term_id: number;
+            term_name: string;
+            unit_kind: string;
         };
         OneTimePassword: {
             one_time_password: string;
@@ -4090,6 +4575,33 @@ export interface components {
             plo_id: number;
             targets: components["schemas"]["Targets"];
         };
+        Preview: {
+            eligible_count: number;
+            instruments: components["schemas"]["PreviewInstrument"][];
+        };
+        PreviewComponent: {
+            capped_count: number;
+            distribution: components["schemas"]["ValueCount"][];
+            exclusions: components["schemas"]["ReasonCount"][];
+            floored_count: number;
+            key: string;
+            n: number;
+            title: string;
+        };
+        PreviewInstrument: {
+            added: string[];
+            classification: string;
+            components: components["schemas"]["PreviewComponent"][];
+            groups: string[];
+            instrument_changed: boolean;
+            key: string;
+            name: string;
+            needs_choice: boolean;
+            reclassified: string[];
+            removed: string[];
+            rescaled: string[];
+            rescored: string[];
+        };
         Program: {
             code: string;
             id: number;
@@ -4152,6 +4664,10 @@ export interface components {
             subject: string;
             unit_kind: string;
         };
+        ReasonCount: {
+            count: number;
+            reason: string;
+        };
         RequiredInput: {
             /**
              * @description Required when marking not required; do not include student information
@@ -4197,8 +4713,14 @@ export interface components {
             role: string;
             scope_type: string;
         };
+        ScoreCount: {
+            count: number;
+            score: string;
+        };
         Section: {
             can_manage: boolean;
+            /** @description The caller may open the section's workspace */
+            can_view_evidence: boolean;
             canvas_section_id: string | null;
             course_id: number;
             course_number: string;
@@ -4431,6 +4953,29 @@ export interface components {
         TotpRequest: {
             code: string;
         };
+        UnitDetail: {
+            can_import: boolean;
+            course_id: number;
+            course_number: string;
+            course_title: string;
+            id: number;
+            instructors: components["schemas"]["Person"][];
+            label: string;
+            pending_assignment: boolean;
+            section_group_id: number | null;
+            section_id: number | null;
+            status: string;
+            subject: string;
+            term_code: string;
+            term_id: number;
+            term_name: string;
+            unit_kind: string;
+        };
+        UnitEvidence: {
+            declaration: components["schemas"]["Declaration"] | null;
+            instruments: components["schemas"]["Instrument"][];
+            withheld: components["schemas"]["Withheld"][];
+        };
         UserCreate: {
             display_name: string;
             /** @default null */
@@ -4504,6 +5049,37 @@ export interface components {
             display_name?: string;
             email?: string | null;
             username?: string;
+        };
+        ValueCount: {
+            count: number;
+            /** @description Normalized 0 – 5, 2 places */
+            value: string;
+        };
+        Version: {
+            classification: string;
+            file_format: string;
+            max_score: string;
+            min_score: string;
+            n: number;
+            rules_version: string;
+            /** Format: date-time */
+            saved_at: string;
+            saved_by: string;
+            version_no: number;
+        };
+        Withheld: {
+            id: number;
+            instrument_names: string[];
+            reason: string;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by: string;
+        };
+        WithheldCreated: {
+            id: number;
+        };
+        WithheldInput: {
+            instrument_names: string[];
         };
     };
     responses: {

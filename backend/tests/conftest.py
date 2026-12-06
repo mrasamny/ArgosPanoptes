@@ -65,7 +65,9 @@ def migrated() -> None:
 
 @pytest.fixture(scope="session")
 def app_engine(migrated: None) -> Iterator[Engine]:
-    engine = create_engine(database_url("app", TEST_DB), pool_reset_on_return="rollback")
+    engine = create_engine(
+        database_url("app", TEST_DB), pool_reset_on_return="rollback", hide_parameters=True
+    )
     yield engine
     engine.dispose()
 
