@@ -511,3 +511,23 @@ Backend paths are under `tests/api/` unless stated. "Unit" is `frontend/src/curr
 | AC-03.4 | Re-run for every I-3 operation; resource-scoped decisions precede parsing | `test_authorization.py`; `test_curriculum.py` (refusals with empty bodies) |
 | AC-34.1 | Part: every I-3 action (course, inclusion, responsible program, CLO and PLO creation and changes, adoption, targets, categories, mappings, confirmations, expected evidence, import) | Audit assertions in `test_curriculum.py` |
 | NFR-USA-004 (I-3 screens) | axe-core: no violations | `frontend/e2e/admin.spec.ts` (curriculum journey) (Curriculum home, courses, add course, course page, CLO change dialog, program PLOs, targets, categories, expected evidence, map, confirmations) |
+
+### 5.5 I-4 Sections
+
+Backend paths are under `tests/api/` unless stated. "Unit" is `frontend/src/sections/sections.test.tsx`.
+
+| Criterion | Accepted at I-4 | Tests |
+|---|---|---|
+| AC-01.2 | Complete | `test_sections.py`: `test_ac_11_1_11_7_and_01_2_sections_and_instructors` (the account is created and assigned; after the first password change it reads its section only, no other section, program or user; it holds no role; audited), `test_instructor_accounts_and_sections_stay_in_scope` (refused for another program's section; no account created); Unit: "creates an instructor account from the assign dialog …"; `frontend/e2e/admin.spec.ts` (sections journey) |
+| AC-11.1 | Complete | `test_sections.py`: `test_ac_11_1_11_7_and_01_2_…` ("01" kept; course, term, CRN, Canvas ID, status); Unit: "lists the term's sections, keeps '01' …" |
+| AC-11.2 | Complete | `test_sections.py`: `test_ac_11_2_and_11_9_bulk_section_import` (valid rows with instructors; unknown course or term; existing and repeated sections; an instructor without an account; nothing created for invalid rows; no account created; a Director's out-of-scope row) |
+| AC-11.3 | Complete | `test_sections.py`: `test_ac_11_3_groups_of_one_course_and_term` (other term refused; a section in one group only; the group is a reporting unit) |
+| AC-11.4 | Complete | `test_sections.py`: `test_ac_11_4_and_11_5_not_required_and_progress` (reason required; status and reason; audit without text; reversible); Unit: "needs a reason to mark an assessment not required …"; `frontend/e2e/admin.spec.ts` (sections journey) |
+| AC-11.5 | Part: required sections by status and those not yet finalized | `test_sections.py`: `test_ac_11_4_and_11_5_…`, `test_ac_11_3_…` (groups listed); Unit: "counts required units by status …"; `frontend/e2e/admin.spec.ts` (sections journey) |
+| AC-11.6 | Complete | `test_sections.py`: `test_ac_11_6_sections_bind_to_versions_in_effect_at_their_term` (fall version 1, spring version 2, a session its term's; mapping versions), `test_i4_001_bound_mappings_are_only_applicable_paths` (discontinued CLO and ended inclusion left out; needs-confirmation shown); Unit: "… shows bound versions" |
+| AC-11.7 | Complete | `test_sections.py`: `test_ac_11_1_11_7_and_01_2_…` (created individually; two instructors; CRN changed; each instructor's access limited; audited) |
+| AC-11.9 | Complete (courses, I-3; sections) | `test_sections.py`: `test_ac_11_2_and_11_9_…` (counts audited; stakeholder refused) |
+| AC-06.5 | Part: sections of a pending course exist and are identified in the progress view | `test_sections.py`: `test_ac_11_4_and_11_5_…`; Unit: "counts required units …" |
+| AC-03.4 | Re-run for every I-4 operation | `test_authorization.py`; `test_sections.py` (refusals with empty bodies) |
+| AC-34.1 | Part: every I-4 action (section, instructor assignment and removal, instructor account, group, not required, import) | Audit assertions in `test_sections.py` |
+| NFR-USA-004 (I-4 screens) | axe-core: no violations | `frontend/e2e/admin.spec.ts` (sections journey) (sections, add section, section page, assign dialog, account creation and one-time password, not-required dialog, groups, instructors, progress) |

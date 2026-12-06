@@ -54,3 +54,9 @@ IF_MATCH_PARAM = {
     "schema": {"type": "string"},
     "description": "The record's `version` as last read; a stale value returns 412.",
 }
+
+
+class Created(Schema):
+    """The id of a created record (shared, so the OpenAPI document has one schema)."""
+
+    id = fields.Integer(required=True)
