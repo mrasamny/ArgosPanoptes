@@ -798,7 +798,8 @@ def _retire(conn: Connection, component_id: int, revision_no: int) -> list[int]:
 
 
 ACTIVE_MAPPING = (
-    "SELECT m.id, m.component_id, m.clo_id, v.version_no FROM component_clo_mapping m"
+    "SELECT m.id, m.component_id, m.clo_id, v.version_no, v.revision_no"
+    " FROM component_clo_mapping m"
     " JOIN component_clo_mapping_version v ON v.mapping_id = m.id AND v.version_no = ("
     "  SELECT MAX(x.version_no) FROM component_clo_mapping_version x WHERE x.mapping_id = m.id)"
     " WHERE v.active = 1"

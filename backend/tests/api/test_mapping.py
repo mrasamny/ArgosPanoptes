@@ -534,9 +534,131 @@ def test_validation_checklist(units: Units) -> None:
     _ok(_commit(u.teacher, u.one, rescaled, u.h), 200)
     messages = [i["message"] for i in _ok(_get(u.teacher, f"/api/v1/units/{u.one}/checklist"), 200)]
     assert (
-        "Exam: the maximum or minimum of Total changed after it was mapped. Check its mappings."
-        in messages
+        "Exam: the maximum or minimum of Total changed after it was mapped. Check its mapping"
+        " to CLO 1." in messages
     )
+
+
+def _review_flags(c: FlaskClient, unit: int) -> dict[str, list[int]]:
+    return {
+        comp_["title"]: comp_["review_clo_ids"]
+        for i in _grid(c, unit)["instruments"]
+        for comp_ in i["components"]
+    }
+
+
+def test_i6_001_definition_changes_flag_each_mapping_until_reviewed(
+    units: Units, app_engine: Engine
+) -> None:
+    """REV-036 I6-001: a changed maximum is detected across administrations as well as
+    versions, and each mapping stays flagged until it is itself reviewed or removed."""
+    u = units
+    _clos(u, "CLO 1", "CLO 2")
+    first = payload(12, instr("Exam", comp("Total", {"8": 6}, max_score="10")))
+    _ok(_commit(u.teacher, u.one, first, u.h), 200)
+    _, comps, clos = _ids(_grid(u.teacher, u.one))
+    total = comps[("Exam", "Total")]
+    for clo in clos.values():
+        _ok(_map(u.teacher, u.h, u.one, total, clo), 200)
+    assert _review_flags(u.teacher, u.one) == {"Total": []}
+
+    # A new administration with a different maximum is a definition change.
+    second = payload(
+        12, instr("Exam", comp("Total", {"8": 6}, max_score="8"), on_change="new_administration")
+    )
+    _ok(_commit(u.teacher, u.one, second, u.h), 200)
+    assert _review_flags(u.teacher, u.one) == {"Total": [clos["CLO 1"], clos["CLO 2"]]}
+
+    # Reviewing one mapping leaves the other flagged.
+    r = _post(
+        u.teacher,
+        f"/api/v1/units/{u.one}/mappings/review",
+        {"component_id": total, "clo_id": clos["CLO 1"]},
+        u.h,
+    )
+    _ok(r, 200)
+    assert _review_flags(u.teacher, u.one) == {"Total": [clos["CLO 2"]]}
+    messages = [i["message"] for i in _ok(_get(u.teacher, f"/api/v1/units/{u.one}/checklist"), 200)]
+    assert (
+        "Exam: the maximum or minimum of Total changed after it was mapped. Check its mapping"
+        " to CLO 2." in messages
+    )
+    (event,) = _rows(
+        app_engine,
+        "SELECT new_values FROM audit_event WHERE action = 'component_mapping_reviewed'"
+        " AND reporting_unit_id = :u",
+        u=u.one,
+    )
+    assert f'"clo_id": {clos["CLO 1"]}' in str(event.new_values)
+
+    # A rescore that keeps the maximum is not a definition change: nothing new is flagged.
+    _ok(_map(u.teacher, u.h, u.one, total, clos["CLO 2"], on=False), 200)
+    rescored = payload(
+        12, instr("Exam", comp("Total", {"7": 6}, max_score="8"), on_change="replace")
+    )
+    _ok(_commit(u.teacher, u.one, rescored, u.h), 200)
+    assert _review_flags(u.teacher, u.one) == {"Total": []}
+    # Only an active mapping can be kept.
+    r = _post(
+        u.teacher,
+        f"/api/v1/units/{u.one}/mappings/review",
+        {"component_id": total, "clo_id": clos["CLO 2"]},
+        u.h,
+    )
+    assert r.status_code == 409
+
+
+def test_i6_002_a_mapping_to_a_discontinued_clo_can_be_removed(units: Units) -> None:
+    """REV-036 I6-002: a mapping to a CLO no longer active at the unit's term is shown, can
+    be removed, and then no longer blocks mapping another total (BR-R03)."""
+    u = units
+    w = u.w
+    _clos(u, "CLO 1", "CLO 2")
+    spring = _ok(
+        _post(
+            w.admin,
+            f"/api/v1/courses/{w.course}/sections",
+            {"term_id": w.spring["id"], "section_number": "01", "instructor_ids": [u.teacher_id]},
+            w.h,
+        )
+    )["reporting_unit_id"]
+    body = payload(12, instr("Rubric", comp("Score", {"4": 6}), comp("Scaled", {"8": 6})))
+    _ok(_commit(u.teacher, spring, body, u.h), 200)
+    _, comps, clos = _ids(_grid(u.teacher, spring))
+    score, scaled = comps[("Rubric", "Score")], comps[("Rubric", "Scaled")]
+    _ok(_map(u.teacher, u.h, spring, score, clos["CLO 1"]), 200)
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/clos/{clos['CLO 1']}/changes",
+            {"change_class": "discontinuation", "effective_from_term_id": w.spring["id"]},
+            w.h,
+        )
+    )
+
+    grid = _grid(u.teacher, spring)
+    assert [c["code"] for c in grid["clos"]] == ["CLO 2"]
+    assert [c["code"] for c in grid["other_clos"]] == ["CLO 1"]
+    rows = {c["title"]: c["clo_ids"] for c in grid["instruments"][0]["components"]}
+    assert rows == {"Score": [clos["CLO 1"]], "Scaled": []}
+    messages = [
+        i["message"] for i in _ok(_get(u.teacher, f"/api/v1/units/{spring}/checklist"), 200)
+    ]
+    assert (
+        "Rubric: Score is mapped to CLO 1, which is not active for this term. The mapping does"
+        " not count; remove it." in messages
+    )
+    # It counts in no result, but still blocks another total until it is removed.
+    codes = [
+        c["code"] for c in _ok(_get(u.teacher, f"/api/v1/units/{spring}/preview"), 200)["clos"]
+    ]
+    assert codes == ["CLO 2"]
+    assert _map(u.teacher, u.h, spring, scaled, clos["CLO 2"]).status_code == 409
+    _ok(_map(u.teacher, u.h, spring, score, clos["CLO 1"], on=False), 200)
+    assert _grid(u.teacher, spring)["other_clos"] == []
+    _ok(_map(u.teacher, u.h, spring, scaled, clos["CLO 2"]), 200)
+    # It cannot be mapped again while it is not active.
+    assert _map(u.teacher, u.h, spring, score, clos["CLO 1"]).status_code == 422
 
 
 def test_access_to_mapping_and_preview(units: Units, app: Flask, sign_in_as: Any) -> None:
@@ -555,6 +677,25 @@ def test_access_to_mapping_and_preview(units: Units, app: Flask, sign_in_as: Any
         assert r.get_json()["detail"] == absent.get_json()["detail"]
     total = comps[("Exam", "Total")]
     assert _map(u.teacher, u.h, u.two, total, clos["CLO 1"]).status_code == 403
+
+    # CLOs are the course's: every section maps to the same CLOs and none can add, change or
+    # discontinue one (owner, 2026-12-06; AC-08.1). The section's own instructor is refused.
+    assert [c["code"] for c in _grid(u.other, u.two)["clos"]] == ["CLO 1"]
+    refused = (
+        _post(
+            u.other,
+            f"/api/v1/courses/{w.course}/clos",
+            {"code": "CLO 8", "description": "x", "effective_from_term_id": w.fall["id"]},
+            u.other_h,
+        ),
+        _post(
+            u.other,
+            f"/api/v1/clos/{clos['CLO 1']}/changes",
+            {"change_class": "discontinuation", "effective_from_term_id": w.spring["id"]},
+            u.other_h,
+        ),
+    )
+    assert [r.status_code for r in refused] == [403, 403]
 
     course = _ok(_get(w.admin, f"/api/v1/courses/{w.course}"), 200)
     _ok(

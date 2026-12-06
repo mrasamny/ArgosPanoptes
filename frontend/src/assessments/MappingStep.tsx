@@ -62,7 +62,7 @@ export function MappingStep({ unitId, editable }: { unitId: number; editable: bo
             </p>
           </details>
           {data.instruments.map((i) => (
-            <InstrumentGrid key={i.id} unitId={unitId} instrument={i} clos={data.clos} editable={editable} optimistic={optimistic} onToggle={toggle} onChanged={refresh} onError={setError} />
+            <InstrumentGrid key={i.id} unitId={unitId} instrument={i} clos={data.clos} otherClos={data.other_clos} editable={editable} optimistic={optimistic} onToggle={toggle} onChanged={refresh} onError={setError} />
           ))}
           <p>
             Coverage:{" "}
@@ -87,6 +87,7 @@ function InstrumentGrid({
   unitId,
   instrument,
   clos,
+  otherClos,
   editable,
   optimistic,
   onToggle,
@@ -96,6 +97,7 @@ function InstrumentGrid({
   unitId: number;
   instrument: MappedInstrument;
   clos: Clo[];
+  otherClos: Clo[];
   editable: boolean;
   optimistic: Record<string, boolean>;
   onToggle: (component: number, clo: number, mapped: boolean, label: string) => Promise<void>;
@@ -111,6 +113,21 @@ function InstrumentGrid({
   const mappedCount = instrument.components.reduce((n, c) => n + c.clo_ids.length, 0);
   const has = (l: string) => instrument.components.some((c) => c.level === l);
   const id = `instrument-${instrument.id}`;
+  // CLOs not active this term appear only while a mapping to them remains, so it can be
+  // removed (REV-036 I6-002); they can be unticked, never ticked.
+  const inactive = new Set(otherClos.map((c) => c.clo_id));
+  const columns = [...clos, ...otherClos.filter((c) => instrument.components.some((x) => x.clo_ids.includes(c.clo_id)))];
+  const codeOf = (clo: number) => columns.find((c) => c.clo_id === clo)?.code ?? "a CLO";
+
+  async function keep(component: number, clo: number) {
+    onError(null);
+    try {
+      await call(api.POST("/api/v1/units/{unit_id}/mappings/review", { params: { path: { unit_id: unitId } }, body: { component_id: component, clo_id: clo } }));
+    } catch (err) {
+      onError(problemText(err));
+    }
+    await onChanged();
+  }
 
   async function switchMode(next: Mode) {
     setBusy(true);
@@ -158,9 +175,15 @@ function InstrumentGrid({
             <thead>
               <tr>
                 <th scope="col">Component</th>
-                {clos.map((c) => (
+                {columns.map((c) => (
                   <th scope="col" key={c.clo_id} title={c.description}>
                     {c.code}
+                    {inactive.has(c.clo_id) && (
+                      <>
+                        {" "}
+                        <span className={styles.note}>(not active this term)</span>
+                      </>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -170,16 +193,35 @@ function InstrumentGrid({
                 <tr key={c.id}>
                   <th scope="row">
                     {c.title}
-                    {c.max_score && <span className={styles.note}> (max {c.max_score})</span>}
-                    {c.clo_ids.length === 0 && <span className={styles.note}> (not mapped)</span>}
-                    {c.definition_changed && <span className={styles.note}> (maximum or minimum changed since mapped: check)</span>}
+                    {c.max_score && (
+                      <>
+                        {" "}
+                        <span className={styles.note}>(max {c.max_score})</span>
+                      </>
+                    )}
+                    {c.clo_ids.length === 0 && (
+                      <>
+                        {" "}
+                        <span className={styles.note}>(not mapped)</span>
+                      </>
+                    )}
+                    {c.review_clo_ids.length > 0 && (
+                      <span className={styles.review}>
+                        <span className={styles.note}>Maximum or minimum changed since mapped. Check each mapping:</span>
+                        {c.review_clo_ids.map((clo) => (
+                          <Button key={clo} variant="quiet" isDisabled={!editable} onPress={() => void keep(c.id, clo)}>
+                            Keep {c.title} mapped to {codeOf(clo)}
+                          </Button>
+                        ))}
+                      </span>
+                    )}
                   </th>
-                  {clos.map((clo) => {
+                  {columns.map((clo) => {
                     const checked = optimistic[`${c.id}:${clo.clo_id}`] ?? c.clo_ids.includes(clo.clo_id);
                     const label = `${c.title} to ${clo.code}`;
                     return (
                       <td key={clo.clo_id}>
-                        <input type="checkbox" aria-label={`Map ${label}`} checked={checked} disabled={!editable} onChange={() => void onToggle(c.id, clo.clo_id, !checked, label)} />
+                        <input type="checkbox" aria-label={`Map ${label}`} checked={checked} disabled={!editable || (inactive.has(clo.clo_id) && !checked)} onChange={() => void onToggle(c.id, clo.clo_id, !checked, label)} />
                       </td>
                     );
                   })}

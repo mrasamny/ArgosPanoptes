@@ -54,10 +54,11 @@ const component = (id: number, title: string, level: string, clo_ids: number[] =
   component_type: level === "total" ? "score" : "question",
   max_score: level === "total" ? "100" : "10",
   clo_ids,
-  definition_changed: false,
+  review_clo_ids: [] as number[],
 });
 const MAPPINGS = {
   clos: CLOS,
+  other_clos: [] as { clo_id: number; code: string; description: string }[],
   instruments: [
     {
       id: 11,
@@ -141,6 +142,33 @@ describe("the mapping step (US-18, AC-18.1 – AC-18.3)", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("checkbox", { name: "Map Total to CLO 2" }));
     expect(await screen.findByText(/Midterm is mapped by total score \(total mode\)/)).toBeInTheDocument();
+  });
+
+  it("shows a mapping to a CLO no longer active so it can be removed, and keeps each flagged mapping on its own (REV-036)", async () => {
+    const flagged = {
+      ...MAPPINGS,
+      other_clos: [{ clo_id: 9, code: "CLO 9", description: "Discontinued." }],
+      instruments: [{ ...MAPPINGS.instruments[0], components: [{ ...component(101, "Total", "total", [1, 2, 9]), review_clo_ids: [1, 2] }, component(102, "Q1", "item")] }],
+    };
+    const calls = stubFetch([
+      ...routes().filter((r) => r.path !== "/api/v1/units/81/mappings"),
+      { method: "GET", path: "/api/v1/units/81/mappings", status: 200, body: flagged },
+      { method: "POST", path: "/api/v1/units/81/mappings/review", status: 200, body: { changed: true, mapped: true } },
+      { method: "PUT", path: "/api/v1/units/81/mappings", status: 200, body: { changed: true, mapped: false } },
+    ]);
+    renderAt("/assessments/81?step=mapping");
+    const grid = await screen.findByRole("table", { name: "Midterm: components and CLOs" });
+    expect(within(grid).getByRole("columnheader", { name: "CLO 9 (not active this term)" })).toBeInTheDocument();
+    const stale = within(grid).getByRole("checkbox", { name: "Map Total to CLO 9" });
+    expect(stale).toBeChecked();
+    expect(stale).toBeEnabled();
+    const user = userEvent.setup();
+    await user.click(within(grid).getByRole("button", { name: "Keep Total mapped to CLO 2" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.method === "POST")?.body ?? "{}")).toEqual({ component_id: 101, clo_id: 2 });
+    await user.click(stale);
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.method === "PUT")?.body ?? "{}")).toEqual({ component_id: 101, clo_id: 9, mapped: false });
   });
 
   it("previews a copy, listing what is unmatched, before applying it (AC-19.1)", async () => {

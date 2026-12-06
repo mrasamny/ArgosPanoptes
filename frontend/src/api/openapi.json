@@ -2751,10 +2751,6 @@
           "component_type": {
             "type": "string"
           },
-          "definition_changed": {
-            "description": "Its maximum or minimum changed after it was last mapped",
-            "type": "boolean"
-          },
           "id": {
             "type": "integer"
           },
@@ -2771,6 +2767,13 @@
               "null"
             ]
           },
+          "review_clo_ids": {
+            "description": "CLOs whose mapping predates a change of the component's maximum or minimum and has not been reviewed since (architecture \u00a79)",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "title": {
             "type": "string"
           }
@@ -2778,11 +2781,11 @@
         "required": [
           "clo_ids",
           "component_type",
-          "definition_changed",
           "id",
           "key",
           "level",
           "max_score",
+          "review_clo_ids",
           "title"
         ],
         "type": "object"
@@ -3996,6 +3999,22 @@
         },
         "required": [
           "program_id"
+        ],
+        "type": "object"
+      },
+      "ReviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clo_id": {
+            "type": "integer"
+          },
+          "component_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clo_id",
+          "component_id"
         ],
         "type": "object"
       },
@@ -5225,12 +5244,20 @@
               "$ref": "#/components/schemas/MappedInstrument"
             },
             "type": "array"
+          },
+          "other_clos": {
+            "description": "CLOs not active at the unit's term that still have an active mapping here: shown so it can be removed; they count in no result",
+            "items": {
+              "$ref": "#/components/schemas/Clo"
+            },
+            "type": "array"
           }
         },
         "required": [
           "clos",
           "coverage",
-          "instruments"
+          "instruments",
+          "other_clos"
         ],
         "type": "object"
       },
@@ -9076,6 +9103,53 @@
           }
         },
         "summary": "Copy another section's mappings (AC-19.1): with `apply` false, report what would be\nadded, what is unmatched and what conflicts with BR-R03; with `apply` true, apply it.\nExisting mappings are kept. Audited.",
+        "tags": [
+          "mapping"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/mappings/review": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Keep one mapping after its component's maximum or minimum changed: recorded as a new\nversion, which clears that mapping's review flag only (architecture \u00a79). Audited.",
         "tags": [
           "mapping"
         ]

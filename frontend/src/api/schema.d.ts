@@ -3470,6 +3470,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}/mappings/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep one mapping after its component's maximum or minimum changed: recorded as a new
+         *     version, which clears that mapping's review flag only (architecture §9). Audited.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MappingResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{unit_id}/mappings/sources": {
         parameters: {
             query?: never;
@@ -4829,13 +4878,13 @@ export interface components {
         MappedComponent: {
             clo_ids: number[];
             component_type: string;
-            /** @description Its maximum or minimum changed after it was last mapped */
-            definition_changed: boolean;
             id: number;
             key: string;
             /** @description 'total' or 'item' */
             level: string;
             max_score: string | null;
+            /** @description CLOs whose mapping predates a change of the component's maximum or minimum and has not been reviewed since (architecture §9) */
+            review_clo_ids: number[];
             title: string;
         };
         MappedInstrument: {
@@ -5127,6 +5176,10 @@ export interface components {
         };
         ResponsibleInput: {
             program_id: number | null;
+        };
+        ReviewInput: {
+            clo_id: number;
+            component_id: number;
         };
         Revision: {
             revision_no: number;
@@ -5436,6 +5489,8 @@ export interface components {
             clos: components["schemas"]["Clo"][];
             coverage: components["schemas"]["CloCoverage"][];
             instruments: components["schemas"]["MappedInstrument"][];
+            /** @description CLOs not active at the unit's term that still have an active mapping here: shown so it can be removed; they count in no result */
+            other_clos: components["schemas"]["Clo"][];
         };
         UserCreate: {
             display_name: string;

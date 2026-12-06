@@ -586,6 +586,9 @@ Backend paths are under `tests/api/`; `test_mapping.py` is abbreviated **M**. "U
 | AC-20.1 | Complete | M: `test_ac_20_1_preliminary_section_preview` (147/40 shown 3.68; N 20; distribution; CLO targets; contribution by instrument with mode and share; indirect excluded; insufficient and not assessed, never 0); Unit: "shows preliminary CLO results …"; e2e: journey (3.75 and 5.00) |
 | BR-R03 consistency query | Run after each scenario | M: `_consistency()` in every mapping test |
 | DB-11 / database design §5.6 step 3 | Complete | M: `test_the_first_mapping_starts_the_assessment_and_retiring_removes_mappings` |
+| Architecture §9: affected mappings flagged for review | Complete (REV-036 I6-001) | M: `test_i6_001_definition_changes_flag_each_mapping_until_reviewed`; Unit: "shows a mapping to a CLO no longer active … keeps each flagged mapping on its own" |
+| UI design §6.5: an operable grid for mappings to CLOs no longer active | Complete (REV-036 I6-002) | M: `test_i6_002_a_mapping_to_a_discontinued_clo_can_be_removed`; Unit: as above |
+| D-126: CLOs are the course's; a section cannot change them | Complete | M: `test_access_to_mapping_and_preview` (the section's instructor is refused creating or discontinuing a CLO) |
 | Validation checklist (UI design §6.6) | Complete | M: `test_validation_checklist`; Unit: "collects the checklist on the submit step …" |
 | AC-03.1, AC-03.4 | Re-run for every I-6 operation | M: `test_access_to_mapping_and_preview` (403 matching a unit that does not exist; Director R reads the preview, does not map; Administrator corrects) |
 | AC-34.1 | Part: every I-6 action (mapping changed, mode changed, mappings copied, mappings removed by a retirement) | Audit assertions in M |

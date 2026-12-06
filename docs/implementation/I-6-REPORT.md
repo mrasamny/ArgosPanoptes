@@ -17,7 +17,7 @@
 | Mode change (AC-18.2, I-6 part) | Requires `confirm: true` from the API, and a confirmation dialog in the browser when mappings would be lost. One transaction appends a new instrument version with the new mode and an inactive version of each of the instrument's mappings; audited. Refused when the instrument has nothing of the new level. Possible only while the assessment is a draft or returned. |
 | Copy mappings (US-19) | Lists the course's other units in the same term that the caller may view. A proposal comes first, with what would be added, what is already mapped, what is unmatched and what conflicts with BR-R03. Applying recomputes the proposal under the unit lock. Matching is by instrument and component identity (keys compared as in I-5). Cross-term copying is refused (AC-19.2). |
 | The four-step workspace | Evidence, Mapping, Review and Submit are keyboard-operable tabs (React Aria), each showing its completeness ("2 of 3 mapped", "1 to check"). The selected step is kept in the address, so the checklist can link to it. |
-| The validation checklist (UI design §6.6) | No evidence (blocking, unless evidence was withheld); instrument not mapped; CLO with no evidence; component with no valid scores; withheld evidence; course pending a responsible program. Also: a mapped component whose maximum or minimum changed after its mappings were last changed (architecture §9, "affected mappings flagged for review"). Each step shows its own items; the Submit step collects them all. |
+| The validation checklist (UI design §6.6) | No evidence (blocking, unless evidence was withheld); instrument not mapped; CLO with no evidence; component with no valid scores; withheld evidence; course pending a responsible program. Also: each mapping made before its component's maximum or minimum changed, until it is kept or removed (architecture §9; per mapping, across administrations, after REV-036 I6-001), and a mapping to a CLO no longer active for the term (REV-036 I6-002). Each step shows its own items; the Submit step collects them all. |
 | The section preview (AC-20.1) | **Single-section resolution** (`resolution/service.py`) implements database design §8.1 with the §8.3 "Section CLO" and "Preliminary" variants. It covers one unit's direct instruments, the latest evidence versions, active mappings and CLOs in effect and active at the term, and excludes units under a purge hold. It returns distinct evidence versions, so a dataset reached twice counts once. **The section result model** (`reporting/section.py`) runs the I-1 engine's `outcome_result` per CLO with the institutional settings, the CLO's own targets (BR-R11) and the responsible program's categories. It returns attainment (exact rational and display), N, status, statistics, targets, categories, distribution and contribution by instrument, all labelled preliminary. |
 | Retirement removes mappings (I-5 limitation closed) | When a reimport retires a component (left out, or reclassified), an inactive version of each of its mappings is appended in the same transaction (database design §5.6 step 3, DB-11), and the `evidence_saved` audit event lists them. |
 
@@ -57,9 +57,9 @@ No migration: the mapping tables exist since I-0.
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **387 passed** (7 new) |
+| Backend: pytest against MySQL 8.4 | **389 passed** (9 new; 2 added after REV-036) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
-| Frontend: Vitest | **59 passed** (6 new) |
+| Frontend: Vitest | **60 passed** (7 new; 1 added after REV-036) |
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium, with axe-core on every new screen and dialog | **12 passed** (1 new) |
 | End-to-end on Firefox | Passed in CI (§10) |
@@ -73,8 +73,8 @@ The preview test uses hand-computed values. CLO 1 is reached by an exam total (6
 None of these changes approved behaviour.
 
 1. **A copy adds; it never removes.** The target keeps its own mappings, and a copy never changes the mode of an instrument that already has mappings in the target; such an instrument is reported as a conflict. When the target instrument has no mappings, a copy may set its mode to the source's: no mapping is lost, and the change is audited.
-2. **Who may copy.** US-19 says "a Director or Instructor", but the approved access matrix (architecture §7, "component→CLO mapping" row) gives mapping to the instructors (S) and to Administrators correcting records only. I followed the matrix. The caller must also be allowed to view the source unit in full detail.
-3. **"Affected mappings flagged for review"** (architecture §9) is derived, not stored. A mapped component whose maximum or minimum changed after its mappings last changed appears as a warning in the checklist and on the grid. No schema column exists for the flag, and none was added.
+2. **Who may copy.** US-19 says "a Director or Instructor", but the approved access matrix (architecture §7, "component→CLO mapping" row) gives mapping to the instructors (S) and to Administrators correcting records only. I followed the matrix, and the owner confirmed it (D-126), with the principle that CLOs belong to the course and no section can add, delete or modify one. The caller must also be allowed to view the source unit in full detail.
+3. **"Affected mappings flagged for review"** (architecture §9) is derived, not stored. Each mapping made before a change of its component's maximum or minimum is flagged until it has a newer version: the "Keep" action (audited) or its removal. No schema column exists for the flag, and none was added (revised after REV-036 I6-001).
 4. **Submit.** Step 4 shows the checklist. Submission itself is the workflow increment (I-8); the step says it is not yet available.
 5. **The preview's categories.** The responsible program's category set is used; while the course is pending assignment, the initial MR-44 set. A section belongs to one course, and the responsible program owns its workflow (AC-06.5).
 6. **The mode switch shows only the rows its mode allows** (UI design §6.5), with a note of how many are hidden. The radio buttons change only after the confirmation, so a cancelled dialog leaves the mode as it was.
@@ -93,7 +93,8 @@ None of these changes approved behaviour.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
-- **Optional confirmation** of clarifications 1 and 2 (§5): copying adds without removing, and only the instructors and Administrators copy, as the access matrix says.
+- **REV-036** (`docs/reviews/REV-036-RESPONSE.md`): both findings corrected; copy authority decided by the owner (D-126).
+- **Optional confirmation** of clarification 1 (§5): copying adds without removing.
 - No migration and nothing to run.
 
 ## 9. Recommended Next Steps
@@ -107,3 +108,4 @@ None of these changes approved behaviour.
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
 | 47706309079 | `566eaab` | Passed | Passed | Passed |
+| (REV-036) | pending | | | |

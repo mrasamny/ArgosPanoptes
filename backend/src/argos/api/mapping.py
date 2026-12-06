@@ -57,9 +57,13 @@ class MappedComponent(Schema):
     component_type = fields.String(required=True)
     max_score = fields.String(allow_none=True, required=True)
     clo_ids = fields.List(fields.Integer(), required=True)
-    definition_changed = fields.Boolean(
+    review_clo_ids = fields.List(
+        fields.Integer(),
         required=True,
-        metadata={"description": "Its maximum or minimum changed after it was last mapped"},
+        metadata={
+            "description": "CLOs whose mapping predates a change of the component's maximum"
+            " or minimum and has not been reviewed since (architecture §9)"
+        },
     )
 
 
@@ -81,6 +85,14 @@ class CloCoverage(Schema):
 
 class UnitMappings(Schema):
     clos = fields.List(fields.Nested(Clo), required=True)
+    other_clos = fields.List(
+        fields.Nested(Clo),
+        required=True,
+        metadata={
+            "description": "CLOs not active at the unit's term that still have an active"
+            " mapping here: shown so it can be removed; they count in no result"
+        },
+    )
     instruments = fields.List(fields.Nested(MappedInstrument), required=True)
     coverage = fields.List(fields.Nested(CloCoverage), required=True)
 
@@ -256,6 +268,24 @@ def put_mapping(body: dict[str, Any], unit_id: int) -> dict[str, Any]:
     return mapping.set_mapping(
         engine(), _ctx(), unit_id, body["component_id"], body["clo_id"], body["mapped"]
     )
+
+
+class ReviewInput(Schema):
+    class Meta:
+        unknown = "raise"
+
+    component_id = fields.Integer(required=True, strict=True)
+    clo_id = fields.Integer(required=True, strict=True)
+
+
+@blp.route("/units/<int:unit_id>/mappings/review", methods=["POST"])
+@blp.arguments(ReviewInput)
+@blp.response(200, MappingResult)
+@requires("unit.mapping.edit", load=_unit)
+def review_mapping(body: dict[str, Any], unit_id: int) -> dict[str, Any]:
+    """Keep one mapping after its component's maximum or minimum changed: recorded as a new
+    version, which clears that mapping's review flag only (architecture §9). Audited."""
+    return mapping.review_mapping(engine(), _ctx(), unit_id, body["component_id"], body["clo_id"])
 
 
 @blp.route("/units/<int:unit_id>/instruments/<int:instrument_id>/mode", methods=["PUT"])

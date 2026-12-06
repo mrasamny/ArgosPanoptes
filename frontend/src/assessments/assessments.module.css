@@ -108,3 +108,5 @@
 }
 
 .link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.review { display: grid; gap: var(--space-1); justify-items: start; margin-top: var(--space-1); font-weight: normal; }

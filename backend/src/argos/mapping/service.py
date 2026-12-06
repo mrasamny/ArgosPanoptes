@@ -123,24 +123,47 @@ def _active_mappings(conn: Connection, unit_id: int) -> list[Any]:
     )
 
 
-def _definition_changed(conn: Connection, unit_id: int) -> set[int]:
-    """Mapped components whose maximum or minimum changed after their mappings were last
-    changed: architecture §9 flags their mappings for review. Derived, not stored."""
+def _definition_changes(conn: Connection, unit_id: int) -> dict[int, int]:
+    """For each component, the latest revision at which its maximum or minimum changed
+    (architecture §9: affected mappings are flagged for review). A change is a version whose
+    definition differs from the one it follows: the previous version of the same dataset, or,
+    for the first version of a later administration, the latest version written before it
+    for an earlier administration (REV-036 I6-001). Derived, not stored."""
     rows = conn.execute(
         text(
-            "SELECT DISTINCT d.component_id FROM evidence_version ev"
+            "SELECT d.component_id, MAX(ev.revision_no) AS revision_no FROM evidence_version ev"
             " JOIN evidence_dataset d ON d.id = ev.dataset_id"
-            " JOIN evidence_version prev ON prev.dataset_id = ev.dataset_id"
-            "  AND prev.version_no = ev.version_no - 1"
+            " JOIN evidence_version prev ON prev.id = ("
+            "  SELECT p.id FROM evidence_version p JOIN evidence_dataset pd ON pd.id = p.dataset_id"
+            "  WHERE pd.component_id = d.component_id AND p.id < ev.id"
+            "  AND (p.dataset_id = ev.dataset_id"
+            "   OR (ev.version_no = 1 AND pd.administration_no < d.administration_no))"
+            "  ORDER BY p.dataset_id = ev.dataset_id DESC, p.id DESC LIMIT 1)"
             " WHERE ev.reporting_unit_id = :u"
             " AND (ev.max_score <> prev.max_score OR ev.min_score <> prev.min_score)"
-            " AND ev.revision_no > (SELECT MAX(v.revision_no) FROM component_clo_mapping m"
-            "  JOIN component_clo_mapping_version v ON v.mapping_id = m.id"
-            "  WHERE m.component_id = d.component_id)"
+            " GROUP BY d.component_id"
         ),
         {"u": unit_id},
     ).all()
-    return {int(r.component_id) for r in rows}
+    return {int(r.component_id): int(r.revision_no) for r in rows}
+
+
+def _other_clos(conn: Connection, unit_id: int, active: set[int]) -> list[dict[str, Any]]:
+    """CLOs that still have an active mapping in the unit but are not active at its term
+    (discontinued, or not yet in effect). They are shown so the mapping can be removed; they
+    count in no result (REV-036 I6-002)."""
+    ids = sorted({int(m.clo_id) for m in _active_mappings(conn, unit_id)} - active)
+    out = []
+    for clo_id in ids:
+        v = conn.execute(
+            text(
+                "SELECT code, description FROM clo_version WHERE clo_id = :c"
+                " ORDER BY effective_from_seq DESC, version_no DESC LIMIT 1"
+            ),
+            {"c": clo_id},
+        ).one()
+        out.append({"clo_id": clo_id, "code": v.code, "description": v.description})
+    return sorted(out, key=lambda c: (c["code"], c["clo_id"]))
 
 
 def _key(row: Any) -> str:
@@ -153,9 +176,15 @@ def unit_mappings(conn: Connection, unit_id: int) -> dict[str, Any]:
     clos = clos_in_effect(conn, unit_id)
     components = _components(conn, unit_id)
     mapped: dict[int, list[int]] = {}
+    review: dict[int, list[int]] = {}
+    changes = _definition_changes(conn, unit_id)
     for m in _active_mappings(conn, unit_id):
-        mapped.setdefault(int(m.component_id), []).append(int(m.clo_id))
-    changed = _definition_changed(conn, unit_id)
+        component = int(m.component_id)
+        mapped.setdefault(component, []).append(int(m.clo_id))
+        # Each mapping is reviewed on its own: only a version written after the change
+        # (a review, or a new mapping) clears it (REV-036 I6-001).
+        if changes.get(component, 0) > int(m.revision_no):
+            review.setdefault(component, []).append(int(m.clo_id))
     instruments = []
     for i in _instruments(conn, unit_id):
         own = [c for c in components if int(c.instrument_id) == int(i.id)]
@@ -181,7 +210,7 @@ def unit_mappings(conn: Connection, unit_id: int) -> dict[str, Any]:
                         if c.max_score is None
                         else pl.canonical_decimal(Decimal(c.max_score)),
                         "clo_ids": mapped.get(int(c.id), []),
-                        "definition_changed": int(c.id) in changed and bool(mapped.get(int(c.id))),
+                        "review_clo_ids": review.get(int(c.id), []),
                     }
                     for c in own
                 ],
@@ -190,6 +219,7 @@ def unit_mappings(conn: Connection, unit_id: int) -> dict[str, Any]:
     covered = {clo for ids in mapped.values() for clo in ids}
     return {
         "clos": clos,
+        "other_clos": _other_clos(conn, unit_id, {c["clo_id"] for c in clos}),
         "instruments": instruments,
         "coverage": [{"clo_id": c["clo_id"], "mapped": c["clo_id"] in covered} for c in clos],
     }
@@ -321,6 +351,41 @@ def set_mapping(
         )
         evidence.start(conn, ctx, unit_id, status)
         return {"changed": True, "mapped": mapped}
+
+
+def review_mapping(
+    engine: Engine, ctx: Context, unit_id: int, component_id: int, clo_id: int
+) -> dict[str, Any]:
+    """Keep a mapping after its component's definition changed (architecture §9): a new
+    active version records that it was reviewed, so its flag clears and the other mappings
+    of the component stay flagged until reviewed themselves (REV-036 I6-001). Audited."""
+    with versioning(engine, "component_mapping_review", ctx.actor.user_id) as rev:
+        conn = rev.connection
+        evidence.require_writable(evidence.unit_status(conn, unit_id, lock=True))
+        component = conn.execute(
+            text(
+                "SELECT id, instrument_id, course_id FROM component"
+                " WHERE id = :c AND reporting_unit_id = :u AND retired_at IS NULL"
+            ),
+            {"c": component_id, "u": unit_id},
+        ).one_or_none()
+        if component is None:
+            raise NotFound("The component does not exist in this section.")
+        if not _is_active(conn, component_id, clo_id):
+            raise Conflict("This component is not mapped to that CLO, so there is nothing to keep.")
+        mapping_id = _append(conn, component, clo_id, True, rev.revision_no)
+        audit.write(
+            conn,
+            actor=ctx.actor,
+            action="component_mapping_reviewed",
+            entity_type="component_clo_mapping",
+            entity_id=mapping_id,
+            request_id=ctx.request_id,
+            reporting_unit_id=unit_id,
+            revision_no=rev.revision_no,
+            new={"component_id": component_id, "clo_id": clo_id, "active": True},
+        )
+        return {"changed": True, "mapped": True}
 
 
 def _new_mode_version(conn: Connection, head: Any, mode: str, revision_no: int) -> None:
@@ -612,16 +677,28 @@ def checklist(conn: Connection, unit_id: int) -> list[dict[str, Any]]:
                 "mapping",
                 f"{i['name']} is not mapped to any CLO, so it will not count.",
             )
+    codes = {c["clo_id"]: c["code"] for c in grid["clos"] + grid["other_clos"]}
+    inactive = {c["clo_id"] for c in grid["other_clos"]}
+    for i in grid["instruments"]:
         for c in i["components"]:
-            if c["definition_changed"]:
+            if c["review_clo_ids"]:
+                listed = ", ".join(codes.get(x, "a CLO") for x in c["review_clo_ids"])
                 add(
                     "definition_changed",
                     "warning",
                     "mapping",
                     f"{i['name']}: the maximum or minimum of {c['title']} changed after it was"
-                    " mapped. Check its mappings.",
+                    f" mapped. Check its mapping to {listed}.",
                 )
-    codes = {c["clo_id"]: c["code"] for c in grid["clos"]}
+            for x in c["clo_ids"]:
+                if x in inactive:
+                    add(
+                        "clo_not_active",
+                        "warning",
+                        "mapping",
+                        f"{i['name']}: {c['title']} is mapped to {codes[x]}, which is not active"
+                        " for this term. The mapping does not count; remove it.",
+                    )
     for c in grid["coverage"]:
         if not c["mapped"]:
             add(
