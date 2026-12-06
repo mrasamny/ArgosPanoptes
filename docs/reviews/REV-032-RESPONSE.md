@@ -100,7 +100,7 @@ The CS pilot Director therefore keeps the CSC CLOs taught in CS, and does not re
 | `make lint-backend` (ruff, format, `mypy --strict`, import contracts) | Clean |
 | Frontend: Vitest | **35 passed** |
 | Frontend: ESLint, `tsc` | Clean |
-| CI | Recorded in `I-3-REPORT.md` §11 |
+| CI | **Passed:** run 47669184701 at `2db43eb` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 

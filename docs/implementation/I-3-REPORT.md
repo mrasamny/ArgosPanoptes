@@ -174,3 +174,5 @@ After the revision:
 - frontend: 35 passed; ESLint and `tsc` clean.
 
 The change dialog and help text now say who must confirm.
+
+CI run 47669184701 at `2db43eb` passed every job, including end-to-end and accessibility on Chromium and Firefox.
