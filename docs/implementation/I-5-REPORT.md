@@ -6,7 +6,7 @@
 | Branch | `impl/i-5-evidence` (from `main` at `1d99e54`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | Complete; ready for Codex review |
+| Status | **Approved and merged (D-125)** after REV-035 |
 
 ## 1. Work Completed
 
