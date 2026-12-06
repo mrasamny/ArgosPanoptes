@@ -26,6 +26,8 @@ const ProgramPage = lazy(() => import("./curriculum/ProgramPage").then((m) => ({
 const MapPage = lazy(() => import("./curriculum/MapPage").then((m) => ({ default: m.MapPage })));
 const CoursesPage = lazy(() => import("./curriculum/CoursesPage").then((m) => ({ default: m.CoursesPage })));
 const CourseDetailPage = lazy(() => import("./curriculum/CourseDetailPage").then((m) => ({ default: m.CourseDetailPage })));
+const SectionsPage = lazy(() => import("./sections/SectionsPage").then((m) => ({ default: m.SectionsPage })));
+const SectionDetailPage = lazy(() => import("./sections/SectionDetailPage").then((m) => ({ default: m.SectionDetailPage })));
 const ConfirmationsPage = lazy(() => import("./curriculum/ConfirmationsPage").then((m) => ({ default: m.ConfirmationsPage })));
 
 export function makeQueryClient() {
@@ -60,10 +62,11 @@ function AdminOnly() {
   );
 }
 
-/** The Curriculum area: Directors and Administrators (UI design §4.3, S-14 – S-17). */
-function CurriculumOnly() {
+/** An area shown only to sessions whose navigation includes it (UI design §4.1): the
+ * server refuses every call otherwise; this avoids an empty page. */
+function AreaOnly({ area }: { area: string }) {
   const { data: session } = useSession();
-  if (!session?.navigation.includes("curriculum")) return <NotFoundPage />;
+  if (!session?.navigation.includes(area)) return <NotFoundPage />;
   return (
     <Suspense fallback={<p role="status">Loading…</p>}>
       <Outlet />
@@ -91,13 +94,17 @@ export function AppRoutes() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="audit" element={<AuditPage />} />
           </Route>
-          <Route path="/curriculum" element={<CurriculumOnly />}>
+          <Route path="/curriculum" element={<AreaOnly area="curriculum" />}>
             <Route index element={<CurriculumHome />} />
             <Route path="programs/:program" element={<ProgramPage />} />
             <Route path="programs/:program/map" element={<MapPage />} />
             <Route path="courses" element={<CoursesPage />} />
             <Route path="courses/:course" element={<CourseDetailPage />} />
             <Route path="confirmations" element={<ConfirmationsPage />} />
+          </Route>
+          <Route path="/sections" element={<AreaOnly area="sections" />}>
+            <Route index element={<SectionsPage />} />
+            <Route path=":section" element={<SectionDetailPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

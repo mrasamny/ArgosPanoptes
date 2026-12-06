@@ -44,6 +44,14 @@ export const HELP: Record<string, { title: string; body: string[] }> = {
       "Compare the old and new text, then confirm the mapping or end it.",
     ],
   },
+  "/sections": {
+    title: "Sections",
+    body: [
+      "Choose a term, then add sections one at a time or import them from a CSV file read in this browser. Section numbers are kept as typed, so \"01\" stays \"01\".",
+      "Open a section to assign instructors. You can search existing accounts or create an instructor account; its one-time password is shown once, and the account can reach only its assigned sections.",
+      "Progress lists required sections by status. Marking a section's assessment not required removes it from monitoring.",
+    ],
+  },
   "/admin/users": {
     title: "Users and roles",
     body: [

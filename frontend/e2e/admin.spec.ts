@@ -211,3 +211,89 @@ test("an Administrator maintains the curriculum accessibly (I-3)", async ({ page
   await expect(page.getByRole("heading", { name: "Mappings needing confirmation", level: 1 })).toBeVisible();
   await axe(page);
 });
+
+test("an Administrator sets up sections and instructors accessibly (I-4)", async ({ page }) => {
+  const { username, secret } = admin("SECTIONS_");
+  await page.goto("/sign-in");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Six-digit code").fill(totp(secret));
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByRole("heading", { name: /Welcome/, level: 1 })).toBeVisible();
+
+  // Structure through the API: a program, a term and a course in its curriculum.
+  const tag = `${test.info().project.name.slice(0, 2)}${Date.now() % 1_000_000}`;
+  const csrf = (await (await page.request.get("/api/v1/auth/session")).json()).csrf_token as string;
+  const post = async (path: string, data: unknown) => {
+    const r = await page.request.post(path, { data, headers: { "X-CSRF-Token": csrf } });
+    expect(r.status(), await r.text()).toBe(201);
+    return (await r.json()) as { id: number };
+  };
+  const college = await post("/api/v1/org-units", { unit_type: "college", code: `Q${tag}`, name: `College ${tag}` });
+  const dept = await post("/api/v1/org-units", { unit_type: "department", code: `R${tag}`, name: `Dept ${tag}`, parent_id: college.id });
+  const program = await post("/api/v1/programs", { code: `W${tag}`, name: `Program ${tag}`, level: "undergraduate", owning_unit_id: dept.id });
+  const term = await post("/api/v1/terms", {
+    code: `X${tag}`,
+    name: `Term ${tag}`,
+    term_type: "fall",
+    academic_year: "2025-2026",
+    start_date: "2025-08-25",
+    end_date: "2025-12-12",
+    sequence: 400_000_000 + (Date.now() % 1_000_000),
+    submission_deadline: null,
+  });
+  const subject = `Z${tag}`.slice(0, 10).toUpperCase();
+  await post("/api/v1/courses", {
+    subject,
+    number: "201",
+    title: "Synthetic Sections",
+    credits: "3",
+    owning_unit_id: dept.id,
+    first_effective_term_id: term.id,
+    inclusions: [{ program_id: program.id, effective_from_term_id: term.id, requirement: "required" }],
+  });
+  const termLabel = `Term ${tag} (X${tag})`;
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Sections" }).click();
+  await page.getByLabel("Term", { exact: true }).selectOption({ label: termLabel });
+  await axe(page);
+  await page.getByRole("button", { name: "Add section" }).click();
+  const form = page.getByRole("form", { name: "Add section" });
+  await form.getByLabel("Course").selectOption({ label: `${subject} 201 Synthetic Sections` });
+  await form.getByLabel("Section number").fill("01");
+  await axe(page);
+  await form.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("status")).toContainText(`${subject} 201-01 was added`);
+  await axe(page);
+
+  // AC-01.2: create an instructor account from the assign dialog; its password shows once.
+  await page.getByRole("link", { name: `${subject} 201-01` }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(`${subject} 201-01`);
+  await axe(page);
+  await page.getByRole("button", { name: "Assign instructor" }).click();
+  await page.getByRole("button", { name: "Create instructor account" }).click();
+  await page.getByLabel("Display name").fill(`E2E Instructor ${tag}`);
+  await page.getByLabel(/^Username/).fill(`e2e-inst-${tag}`);
+  await axe(page);
+  await page.getByRole("button", { name: "Create and assign" }).click();
+  await expect(page.getByText("One-time password (shown only now):")).toBeVisible();
+  await axe(page);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText(`E2E Instructor ${tag} (e2e-inst-${tag})`)).toBeVisible();
+
+  // AC-11.4: not required, with a reason; AC-11.5: the progress view.
+  await page.getByRole("button", { name: "Mark assessment not required" }).click();
+  await page.getByRole("dialog").getByLabel(/Reason/).fill("Synthetic reason.");
+  await axe(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Mark not required" }).click();
+  await expect(page.getByText("Not required: Synthetic reason.")).toBeVisible();
+
+  for (const tab of ["Groups", "Instructors", "Progress"]) {
+    await page.goto(`/sections?tab=${tab.toLowerCase()}`);
+    await page.getByLabel("Term", { exact: true }).selectOption({ label: termLabel });
+    await expect(page.getByRole("heading", { name: tab, level: 2 })).toBeVisible();
+    await axe(page);
+  }
+  await expect(page.getByRole("heading", { name: "Not required (1)" })).toBeVisible();
+});
