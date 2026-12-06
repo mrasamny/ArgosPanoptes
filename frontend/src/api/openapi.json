@@ -3724,7 +3724,7 @@
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "The change dialog (AC-07.2): correction, revision, replacement or discontinuation.\nA revision flags other programs' mappings \"needs confirmation\" (AC-08.2).",
+        "summary": "The change dialog (AC-07.2): correction, revision, replacement or discontinuation.\nA revision flags every program's mappings except the responsible program's \"needs\nconfirmation\" (AC-08.2, D-121).",
         "tags": [
           "curriculum"
         ]

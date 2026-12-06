@@ -6,7 +6,7 @@
 | Branch | `impl/i-3-curriculum` (from `main` at `aad1449`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | **Revised for REV-032 (§11); ready for Codex follow-up review.** |
+| Status | **Revised for REV-032 and REV-033 (§11); recommended for approval by Codex (REV-033).** |
 
 ## 1. Work Completed
 
@@ -18,7 +18,7 @@
 | Targets and performance categories | Program, PLO and CLO values of the three measures as term-effective versions on the revision clock; each measure resolves separately (outcome, else program, else institution); an empty value clears a level. Performance categories per program, term-effective, checked for contiguity on 0 – 5. Tabs on S-14. |
 | Framework adoption | A Director picks a framework version and ticks outcomes; each becomes a PLO with the framework's code and text and a 1:1 PLO→outcome mapping, with no typing. |
 | CLO→PLO and PLO→outcome mappings | Program-specific, effective-dated, history kept. A CLO is mapped only from a course in the program's curriculum at the term, and only between outcomes in effect. Map on S-15 (`/curriculum/programs/:program/map`); outcome mappings on S-14. |
-| Needs-confirmation | Revising a CLO flags the mappings of programs not owned by the course's owning unit "needs confirmation" from the revision's term; they do not contribute until confirmed. S-17 (`/curriculum/confirmations`) shows the old and new text side by side, with Confirm or End. |
+| Needs-confirmation | Revising a CLO flags the mappings of every program except the course's responsible program (every program while the course is pending assignment), whatever unit owns them, "needs confirmation" from the revision's term (D-121; REV-032 I3-002). This includes later scheduled versions (REV-032 I3-003). Flagged mappings do not contribute until confirmed. S-17 (`/curriculum/confirmations`) shows the old and new text side by side, with Confirm or End. |
 | Curriculum map and gap analysis | For a term: course–program, course–CLO, CLO–PLO and PLO–framework-outcome relationships (matrix and nested lists), and four gap lists: unmapped PLOs, unmapped CLOs, PLOs without contributing courses, PLOs reached by several paths. |
 | Expected evidence | A Director designates the CLOs expected to produce evidence for a term or a period (D-029's minimal model). |
 | Bulk course import | The CSV is read in the browser (nothing is uploaded as a file); a validation table, then "Create N valid rows; M will be skipped"; each row applied atomically on the server; results with reasons and a downloadable list of rejected rows; each import audited with its counts. |
@@ -174,5 +174,7 @@ After the revision:
 - frontend: 35 passed; ESLint and `tsc` clean.
 
 The change dialog and help text now say who must confirm.
+
+**REV-033 follow-up (I3-FU-001, Low, accepted).** The §1 "Needs-confirmation" row still described the I-3 rule (programs of other units). It now states D-121, matching §5 item 2, §11, the decision log, the change dialog and the help text. The API description of the CLO change operation was aligned too. See `docs/reviews/REV-033-RESPONSE.md`.
 
 CI run 47669184701 at `2db43eb` passed every job, including end-to-end and accessibility on Chromium and Firefox.

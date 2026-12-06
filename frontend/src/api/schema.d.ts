@@ -443,7 +443,8 @@ export interface paths {
         put?: never;
         /**
          * The change dialog (AC-07.2): correction, revision, replacement or discontinuation.
-         *     A revision flags other programs' mappings "needs confirmation" (AC-08.2).
+         *     A revision flags every program's mappings except the responsible program's "needs
+         *     confirmation" (AC-08.2, D-121).
          */
         post: {
             parameters: {

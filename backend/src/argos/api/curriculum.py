@@ -663,7 +663,8 @@ def create_clo(body: dict[str, Any], course_id: int) -> dict[str, int]:
 @requires("clo.manage", load=_clo_course)
 def change_clo(body: dict[str, Any], clo_id: int) -> dict[str, Any]:
     """The change dialog (AC-07.2): correction, revision, replacement or discontinuation.
-    A revision flags other programs' mappings "needs confirmation" (AC-08.2)."""
+    A revision flags every program's mappings except the responsible program's "needs
+    confirmation" (AC-08.2, D-121)."""
     return outcomes.change(engine(), _ctx(), "clo", clo_id, body)
 
 
