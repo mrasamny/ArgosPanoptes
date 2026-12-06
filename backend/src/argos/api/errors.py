@@ -35,6 +35,26 @@ class ApiError(Exception):
         self.extra = extra
 
 
+UNKNOWN_FIELD = "Unknown field."
+
+
+def _redact(messages: Any) -> Any:
+    """Validation messages without the names of unknown fields: a field name is part of the
+    request body, which error bodies never echo (an identifier could be sent as a key)."""
+    if not isinstance(messages, dict):
+        return messages
+    out: dict[Any, Any] = {}
+    unknown = 0
+    for key, value in messages.items():
+        if value == [UNKNOWN_FIELD]:
+            unknown += 1
+        else:
+            out[key] = _redact(value)
+    if unknown:
+        out["_unknown"] = [f"{unknown} unknown field(s) are not accepted."]
+    return out
+
+
 def register(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def _api_error(err: ApiError) -> Response:
@@ -50,7 +70,7 @@ def register(app: Flask) -> None:
         extra: dict[str, Any] = {}
         data = getattr(err, "data", None)  # flask-smorest validation errors (422)
         if isinstance(data, dict) and "messages" in data:
-            extra["errors"] = data["messages"]
+            extra["errors"] = _redact(data["messages"])
         detail = None if status >= 500 else err.description
         return problem(status, detail, **extra)
 

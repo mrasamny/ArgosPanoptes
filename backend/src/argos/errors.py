@@ -52,3 +52,9 @@ class Forbidden(ServiceError):
     included in a program outside the user's scope (403)."""
 
     status = 403
+
+
+class Conflict(ServiceError):
+    """The request needs a decision first, or conflicts with the record's state (409)."""
+
+    status = 409

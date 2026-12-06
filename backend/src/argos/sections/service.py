@@ -135,6 +135,20 @@ def group_position(conn: Connection, group_id: int) -> SectionResource | None:
     )
 
 
+def unit_position(conn: Connection, reporting_unit_id: int) -> SectionResource | None:
+    """A reporting unit's position: its section's, or its group's (DB-04). Evidence and the
+    workspace belong to the unit (I-5)."""
+    row = conn.execute(
+        text("SELECT section_id, section_group_id FROM reporting_unit WHERE id = :u"),
+        {"u": reporting_unit_id},
+    ).one_or_none()
+    if row is None:
+        return None
+    if row.section_id is not None:
+        return position(conn, int(row.section_id))
+    return group_position(conn, int(row.section_group_id))
+
+
 def _audit(ctx: Context, conn: Connection, action: str, etype: str, eid: Any, **kw: Any) -> None:
     audit.write(
         conn,

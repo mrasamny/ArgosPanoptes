@@ -114,6 +114,22 @@ def _section_evidence_view(principal: Principal, resource: Any) -> bool:
     return program is not None and covers(principal, program, "director", "manage")
 
 
+@rule("unit.evidence.import")
+def _unit_evidence_import(principal: Principal, resource: Any) -> bool:
+    """Instruments, components and evidence of a reporting unit: its instructors (S), and an
+    Administrator, who may correct assessment records (architecture §7, note 1; spec
+    §5.2.1). Every write is audited. Directors do not import evidence (they return it)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    return principal.is_administrator or principal.user_id in resource.instructor_ids
+
+
+@rule("assessment.list")
+def _assessment_list(principal: Principal, _resource: Any) -> bool:
+    """Every signed-in user may list the units they teach; the list holds only those."""
+    return True
+
+
 # --- Administration (architecture §7; US-01, US-04, US-05, US-09, US-34) --------------------
 # Administrator rights need an MFA-satisfied session (`Principal.is_administrator`).
 

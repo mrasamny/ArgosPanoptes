@@ -15,6 +15,9 @@ def make_engine(url: str) -> Engine:
         pool_recycle=3600,
         # Every connection returned to the pool is rolled back (database design §6.2).
         pool_reset_on_return="rollback",
+        # Statement parameters never appear in exception messages, so an error during an
+        # evidence write cannot put a score into a log or error report (AC-13.7).
+        hide_parameters=True,
     )
 
     @event.listens_for(engine, "connect")
