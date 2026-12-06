@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/requirements/TRACEABILITY_MATRIX.md` |
-| Version | 1.6 (accompanies SRS v1.6); §5 Requirement to Test added in Phase 8 (I-0, 2026-12-02; I-1, 2026-12-03) |
+| Version | 1.6 (accompanies SRS v1.6); §5 Requirement to Test added in Phase 8 (I-0, 2026-12-02; I-1, 2026-12-03; I-2, 2026-12-05) |
 | Date | 2026-11-27 (v0.1); 2026-11-28 (v0.2 – v0.4, v1.0 – v1.4); 2026-11-29 (v1.5, v1.6) |
 | Generated from | `REQUIREMENTS_PRIORITIZATION.md` v0.11 (requirements, classes, sources) and `SRS.md` v1.6 (stories; requirement-to-AC map, Appendix A; NFR verification, §5) |
 
@@ -439,3 +439,40 @@ Paths are under `tests/engine/`. Expected values are hand-derived fractions reco
 | AC-26.6 | Complete | `test_normalization.py`: `test_ac_26_6_half_up_rounding_of_the_exact_value`, `test_ac_26_6_binary_rounding_would_differ` |
 | NFR-TST-001 (ten properties, engine level) | Engine level; completed at I-5, I-7, I-8 | `test_properties.py`: `test_1_…` to `test_10_…` |
 | Methodology §5 Examples 1 – 12; MR-25; MR-26; MR-44 | Complete at engine level | `test_normalization.py`: `test_example_1_normalization`; `test_examples.py`: `test_example_2_…` to `test_example_12_…`, `test_mr_25_…`, category tests; `test_result.py`: `test_mr_26_…`, `test_mr_44_…` |
+
+### 5.3 I-2 Administration and Structure
+
+Backend paths are under `tests/api/` unless stated. "Matrix" is the I-2 slice of the role × scope × access test (architecture §7; NFR-TST-003).
+
+| Criterion | Accepted at I-2 | Tests |
+|---|---|---|
+| AC-01.1 | Complete | `test_users.py`: `test_ac_01_1_create_a_director_scoped_to_one_program`; `frontend/src/admin/admin.test.tsx`: "creates a user and shows the one-time password once"; `frontend/e2e/admin.spec.ts` |
+| AC-01.3 | Complete | `test_users.py`: `test_ac_01_3_director_and_instructor_permissions_both_apply` |
+| AC-01.4 | Complete (local and OIDC) | `test_users.py`: `test_ac_01_4_deactivation_ends_sessions_and_refuses_sign_in`; `test_oidc.py`: `test_a_deactivated_user_is_refused_through_oidc`; `admin.test.tsx`: "confirms deactivation, states its effect and sends the version" |
+| AC-01.5 | Complete | `test_users.py`: `test_ac_01_5_there_is_no_self_registration`; `test_oidc.py`: `test_ac_02_5_an_unlinked_identity_is_denied` |
+| AC-01.6 | Complete | `test_users.py`: `test_ac_01_6_detail_and_role_changes_apply_next_request_and_are_audited`, `test_updates_need_the_current_version` |
+| AC-02.4 | Complete | `test_totp.py`: `test_ac_02_4_admin_without_totp_must_enrol_before_any_access`, `test_ac_02_4_enrolled_admin_verifies_and_the_session_is_replaced`, `test_a_totp_code_cannot_be_replayed`, `test_totp_guessing_is_throttled`, `test_granting_administrator_to_a_signed_in_user_requires_totp_next`; `admin.test.tsx`: "Administrator TOTP (AC-02.4)"; `frontend/e2e/admin.spec.ts` |
+| AC-02.5 | Complete | `test_oidc.py`: `test_ac_02_5_an_unlinked_identity_is_denied`, `test_ac_02_5_a_verified_email_matching_one_active_user_is_linked_and_audited`, `test_ac_02_5_ambiguous_or_unverified_email_is_denied` (two users, unverified, no match) |
+| AC-02.6 | Complete | `test_users.py`: `test_ac_02_6_reset_issues_a_one_time_password_that_must_be_changed` |
+| AC-02.7 | Complete | `test_totp.py`: `test_ac_02_7_global_disablement_leaves_only_break_glass`; `admin.test.tsx`: "keeps local sign-in behind a break-glass disclosure" |
+| AC-02.8 | Completed for deactivation and method disablement (I-0 accepted password change) | `test_users.py`: `test_ac_01_4_…`, `test_ac_02_9_and_02_10_…`, `test_ac_02_6_…` |
+| AC-02.9, AC-02.10 | Complete | `test_users.py`: `test_ac_02_9_and_02_10_disabling_one_method_ends_only_its_sessions` (both methods); `test_oidc.py`: `test_ac_02_10_oidc_disabled_for_one_user`; `admin.test.tsx`: "states that turning off one sign-in method ends only its sessions" |
+| AC-02.11 | Complete | `test_users.py`: `test_ac_02_11_link_and_unlink_an_identity`; `test_oidc.py`: `test_a_linked_identity_signs_in` |
+| AC-02.12 | Part: the application's claim check against a test provider; the provider demonstration is I-12 | `test_oidc.py`: `test_ac_02_12_admin_token_must_assert_a_second_factor` (amr `pwd`, none, Authentik's default acr, amr `mfa`), `test_ac_02_12_an_allow_listed_acr_is_accepted`, `test_ac_02_12_a_director_without_mfa_is_unaffected`, `test_ac_02_12_authentik_default_acr_cannot_be_allow_listed`, `test_a_token_failing_verification_is_refused` (key, audience, issuer, expiry, state, PKCE) |
+| AC-03.3 | Complete for every state-changing endpoint so far | `test_admin_reference.py`: `test_ac_03_3_only_administrators_change_administration_data` (Director manage and read, stakeholder, instructor) |
+| AC-03.4 | Re-run for every I-2 operation; the decision now precedes request parsing | `test_authorization.py`: `test_every_operation_declares_a_known_action`, `test_unauthenticated_requests_are_refused_everywhere_but_public`; `test_admin_reference.py`: `test_read_matrix` |
+| AC-03.5 | Complete | `test_users.py`: `test_ac_03_5_department_scope_covers_a_program_added_later`; `test_authorization.py`: `test_program_added_to_department_later_is_covered` |
+| AC-04.1 | Complete | `test_admin_reference.py`: `test_ac_04_4_and_04_1_colleges_departments_and_programs` |
+| AC-04.2 | Part: rename and discontinuation keep their audited history; the finalized report is I-8 | `test_admin_reference.py`: `test_ac_04_2_rename_and_discontinue_keep_their_history` |
+| AC-04.3 | Complete (inspection, automated) | `tests/db/test_schema.py`: `test_no_student_concept_in_schema`, `test_column_catalogue_matches_schema` |
+| AC-04.4 | Complete | `test_admin_reference.py`: `test_ac_04_4_and_04_1_colleges_departments_and_programs`; `frontend/e2e/admin.spec.ts` |
+| AC-05.1 | Complete | `test_admin_reference.py`: `test_ac_05_1_sessions_inherit_the_term_sequence_and_its_versions` |
+| AC-05.3 | Complete | `test_admin_reference.py`: `test_ac_05_3_a_session_cannot_have_sessions`; `tests/db/test_triggers.py` (session parent trigger) |
+| AC-05.4 | Complete | `test_admin_reference.py`: `test_ac_05_4_term_lifecycle_is_audited_and_ordered_by_sequence` |
+| AC-05.5 | Complete | `test_admin_reference.py`: `test_ac_05_5_a_term_records_its_attributes`; `frontend/e2e/admin.spec.ts` |
+| AC-09.1 | Complete | `test_admin_reference.py`: `test_ac_09_1_agency_framework_version_and_outcomes` |
+| AC-24.4 | Part: threshold changes audited (I-1: inputs and recorded values); the snapshot is I-8 | `test_admin_reference.py`: `test_ac_25_5_and_24_4_threshold_changes_are_audited_and_never_change_attainment` |
+| AC-25.5 | Complete | `test_admin_reference.py`: `test_ac_25_5_and_24_4_…` (flag at 50%, none at 95%, attainment 215/55 unchanged, change audited); `admin.test.tsx`: "changes a setting from a chosen term" |
+| AC-34.1 | Part: every I-2 action (user, role, identity, sign-in control, reset, TOTP, OIDC sign-in and refusal, unit, program, term, period, framework, setting) | Audit assertions in `test_users.py`, `test_totp.py`, `test_oidc.py`, `test_admin_reference.py` |
+| AC-34.3 | Complete | `test_admin_reference.py`: `test_ac_34_3_administrators_search_the_audit_log`; `frontend/e2e/admin.spec.ts` (audit screen) |
+| NFR-USA-004 (I-2 screens) | axe-core: no violations | `frontend/e2e/admin.spec.ts` (TOTP, Admin home, organization, terms, users, user detail, frameworks, settings, audit) |
