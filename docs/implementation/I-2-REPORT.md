@@ -6,7 +6,7 @@
 | Branch | `impl/i-2-administration` (from `main` at `0540d7a`; commits `2688f5c`, `e2f7973`, `1bdf865` and the REV-031 revision, §11) |
 | Date | 2026-12-05 |
 | Author | Claude Code (development agent) |
-| Status | **Revised for REV-031 (§11); ready for Codex follow-up review.** |
+| Status | **Approved by the owner and merged into `main` (D-119)**, after REV-031 (§11). |
 
 ## 1. Work Completed
 
