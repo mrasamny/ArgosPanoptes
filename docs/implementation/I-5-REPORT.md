@@ -85,8 +85,8 @@
 | Frontend: Vitest | **52 passed** (13 new) |
 | Frontend: ESLint, `tsc`, production build | Clean. The main bundle is 497.3 kB; the workspace loads on first use (29.4 kB). |
 | End-to-end on Chromium, with axe-core on every I-5 screen | **11 passed** (3 new) |
-| End-to-end on Firefox | Firefox does not start on this machine; it runs in CI (§10) |
-| CI | See §10 |
+| End-to-end on Firefox | Passed in CI (§10); Firefox does not start on this machine |
+| CI | Passed: run 47688287642 (§10) |
 
 ## 5. Decisions and Clarifications (plan §11.3)
 
@@ -143,4 +143,7 @@ None of these changes approved behaviour. Items 1 – 3 interpret the architectu
 
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
-| (pending) | | | | |
+| 47687695701 | `4df87cd`* | Passed | Passed | Passed |
+| 47688287642 | `9e819d4` | Passed | Passed | Passed |
+
+\* The commit before the AC-17.4 classifier and the documentation. Every job of the final commit passed, including the three evidence end-to-end tests with axe on Chromium and Firefox.
