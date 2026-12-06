@@ -62,7 +62,7 @@ No migration: the mapping tables exist since I-0.
 | Frontend: Vitest | **59 passed** (6 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium, with axe-core on every new screen and dialog | **12 passed** (1 new) |
-| End-to-end on Firefox | In CI (§10) |
+| End-to-end on Firefox | Passed in CI (§10) |
 
 The preview test uses hand-computed values. CLO 1 is reached by an exam total (6 × 4.00 and 4 × 3.00) and a quiz question (5 × 5.00 and 5 × 2.50). Its attainment is therefore 73.5/20 = 147/40, shown as 3.68, with 15 of 20 observations at or above 3.00. An indirect instrument mapped to the same CLO is not counted. A CLO whose only evidence has no valid scores is "insufficient evidence", and an unmapped CLO is "not assessed", never 0.
 
@@ -104,4 +104,6 @@ None of these changes approved behaviour.
 
 ## 10. End-to-End and CI Results
 
-Recorded after the push.
+| Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
+|---|---|---|---|---|
+| 47706309079 | `566eaab` | Passed | Passed | Passed |
