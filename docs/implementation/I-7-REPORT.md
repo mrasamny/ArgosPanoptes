@@ -56,7 +56,7 @@ No migration.
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **402 passed** (13 new; 3 added after REV-037, 1 after REV-038) |
+| Backend: pytest against MySQL 8.4 | **403 passed** (14 new; 3 added after REV-037, 1 after REV-038, 1 after REV-039) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **63 passed** (3 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
@@ -90,6 +90,7 @@ None of these changes approved behaviour.
 7. **The diagnostic's CLO list (m)** contains the CLOs the program maps to the PLO at the term (active, confirmed, course in the curriculum), plus any CLO actually reached. Each CLO's pool holds only evidence whose unit's path reaches the PLO (REV-037 I7-002).
 8. **The report revision** (REV-037 I7-003). Official reports read their metadata (CLOs, PLOs, curriculum, codes, sharing) at the latest finalization revision among their units, and always report a CLO or PLO the evidence reaches, so a later curriculum edit cannot change an official report. Preliminary reports read the current revision.
 9. **The diagnostic and suppression** (REV-037, REV-038 I7-001). One rule decides which of a course's CLOs a restricted viewer may not see (below 5, plus a complement), and the course report, the trace and the diagnostic all apply it. When exactly one assessed diagnostic CLO is unknown to the viewer across the course and program reports, the diagnostic's value, difference and flag are withheld.
+10. **Consistent suppression per viewer** (D-129; REV-039 I7-004). A course hidden in any report a restricted viewer may read for the scope is hidden in all of them, including its course report; complements are re-checked across the viewer's program reports until stable.
 
 ## 6. Assumptions
 
@@ -101,12 +102,14 @@ None of these changes approved behaviour.
 - **No finalization yet** (I-8). Official results are tested by setting the finalized state directly. Snapshots, manifests (including the mapping versions each result used, AC-22.4) and program-report finalization are I-8.
 - **Export** (Markdown and CSV) is I-9. The filter is already the single function those serializers will use.
 - **A small restricted course derivable from a PLO total** by a viewer full-detail for every other course (D-128).
+- **Report cost for restricted viewers** (D-129): each course or program report request builds every program report the viewer may read for the scope; measured by the I-12 load test.
 - **Charts** are horizontal bars in HTML with hover titles, value labels and a table. They have no interactive crosshair, and none is needed for bars.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
 - **REV-037** (`docs/reviews/REV-037-RESPONSE.md`): all three findings corrected; no owner decision needed.
 - **REV-038** (`docs/reviews/REV-038-RESPONSE.md`): I7-001 completed across reports; no owner decision needed.
+- **REV-039** (`docs/reviews/REV-039-RESPONSE.md`): I7-004 corrected under the owner's decision D-129.
 
 - **Clarification 3 (privacy edge case):** decided by the owner (D-128). The PLO total stays visible, and a small restricted course that can be derived from it by a viewer full-detail for every other course is a documented limitation.
 - Optional confirmation of clarifications 2 and 5.
@@ -125,3 +128,4 @@ None of these changes approved behaviour.
 | 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
 | 47735180365 | `cb37552` (REV-037 corrections) | Passed | Passed | Passed |
 | 47737293007 | `b702b41` (REV-038 correction) | Passed | Passed | Passed |
+| (REV-039) | pending | | | |

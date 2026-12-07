@@ -614,6 +614,7 @@ Backend paths are under `tests/api/`; `test_reports.py` is abbreviated **R**. "U
 | AC-25.3, AC-24.3, AC-26.3 – AC-26.5, AC-29.2, AC-29.3 | Complete | Unit: all three tests (CLOs listed without shares; diagnostic labelled; "observations"; limitations; filters; four charts each with a table); e2e: journey |
 | AC-03.4 | Re-run for every I-7 route | R: `test_report_access` (instructors have no program report; a stranger has no course or section report; the scope lists only what the caller may see) |
 | REV-037/REV-038 I7-001 (BR-R09: the diagnostic, across reports) | Complete | R: `test_i7_001_the_diagnostic_never_reveals_a_suppressed_clo` (both endpoints as the restricted Director), `test_i7_001_course_and_program_hide_the_same_clos` |
+| REV-039 I7-004 / D-129 (BR-R09, AC-31.1 across reports) | Complete | R: `test_ac_15_4_31_1_31_2_and_22_3_…` (program and course reports as the restricted Director), `test_d_129_consistent_suppression_cascades_across_programs` |
 | REV-037 I7-002 (MR-39: the diagnostic's evidence) | Complete | R: `test_i7_002_the_diagnostic_uses_only_evidence_that_reaches_the_plo` |
 | REV-037 I7-003 (BR-R05: official reports are stable) | Complete | R: `test_i7_003_a_later_discontinuation_does_not_change_an_official_report` |
 | NFR-USA-004 (I-7 screens) | axe-core: no violations | e2e: reports page, course report, expanded charts and tables |

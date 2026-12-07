@@ -243,6 +243,32 @@ def test_ac_15_4_31_1_31_2_and_22_3_official_results_and_suppression(
     body = str(restricted)
     assert "201-01" not in body and "320-01" not in body and "Exam" not in body
 
+    # REV-039 / D-129: the same Director may open each course's report. CSC 310, hidden as
+    # the complement in the program report, is hidden in its course report too; CSC 320 is
+    # hidden; CSC 201 is shown. So (206 − 160)/(56 − 40) = 46/16 = 2.88 is all that can be
+    # derived for CSC 310 and CSC 320 together, never CSC 320 alone.
+    by_number = {
+        n: _ok(_report(reader, "courses", c, fall, basis="official"), 200)
+        for n, c in (
+            ("201", trace["201"]["course_id"]),
+            ("310", trace["310"]["course_id"]),
+            ("320", trace["320"]["course_id"]),
+        )
+    }
+    cards = {n: r["clos"][0]["card"] for n, r in by_number.items()}
+    assert (cards["201"]["attainment"], cards["201"]["n"]) == ("4", 40)
+    assert (cards["310"]["attainment"], cards["310"]["suppressed"]) == (
+        None,
+        "Suppressed to protect a small group",
+    )
+    assert (cards["320"]["attainment"], cards["320"]["suppressed"]) == (
+        None,
+        "Suppressed (fewer than 5 observations)",
+    )
+    # The Administrator's course report of CSC 310 is unaffected.
+    admin_310 = _ok(_report(w.admin, "courses", trace["310"]["course_id"], fall), 200)
+    assert admin_310["clos"][0]["card"]["attainment"] == "3"
+
 
 def test_ac_05_2_sessions(world: World, app: Flask, make_user: Any, app_engine: Engine) -> None:
     """R-04: CSC 201-01 (N 30, T 120) in Fall; -80 (N 15, T 45) and -81 (N 12, T 42) in its
@@ -809,3 +835,37 @@ def test_i7_001_course_and_program_hide_the_same_clos(
         "diagnostic"
     ]
     assert diag["value"] is None and diag["suppressed"] == "Suppressed to protect a small group"
+
+
+def test_d_129_consistent_suppression_cascades_across_programs() -> None:
+    """D-129: a course hidden in one program's PLO is hidden in every report, and a PLO left
+    with exactly one hidden restricted course hides its smallest other one, until stable."""
+    from argos.reporting import visibility
+
+    def program(*plos: dict[int, int]) -> dict[str, Any]:
+        return {
+            "plos": [
+                {
+                    "card": {
+                        "contribution": {
+                            "courses": [{"course_id": c, "n": n} for c, n in plo.items()]
+                        }
+                    }
+                }
+                for plo in plos
+            ]
+        }
+
+    viewer = visibility.Viewer(full_courses=frozenset({9}))
+    # Program A: X (4) is small, so Y (12) is its complement. Program B: Y, now hidden, is
+    # alone there, so W (20) is hidden too; the full-detail course 9 is never a candidate.
+    x, y, z, w = 1, 2, 3, 4
+    hidden = visibility.consistent_hidden(
+        [program({x: 4, y: 12, z: 40}), program({y: 12, w: 20, 9: 3})], viewer
+    )
+    assert hidden == {
+        x: visibility.SUPPRESSED,
+        y: visibility.COMPLEMENTARY,
+        w: visibility.COMPLEMENTARY,
+    }
+    assert visibility.consistent_hidden([program({z: 40, w: 20})], viewer) == {}

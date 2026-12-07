@@ -76,7 +76,7 @@ def _suppress(siblings: list[dict[str, Any]]) -> None:
             _hide(rest[0], COMPLEMENTARY)
 
 
-def _card(card: dict[str, Any], restricted_courses: set[int]) -> None:
+def _card(card: dict[str, Any], restricted_courses: set[int], everywhere: dict[int, str]) -> None:
     """Contribution detail of a result card (UI design §11.5)."""
     if restricted_courses:
         card["evidence_version_ids"] = None
@@ -97,6 +97,9 @@ def _card(card: dict[str, Any], restricted_courses: set[int]) -> None:
                 kept.append(row)
         contrib["instruments"] = kept
         restricted_rows = [c for c in contrib["courses"] if c["course_id"] in restricted_courses]
+        for row in restricted_rows:
+            if row["course_id"] in everywhere and (row.get("n") or 0) > 0:
+                _hide(row, everywhere[row["course_id"]])
         _suppress(restricted_rows)
         contrib["course_lines"] = [
             {
@@ -154,6 +157,47 @@ def _diagnostic(card: dict[str, Any], hidden: dict[int, str], unknown: set[int])
         diag["suppressed"] = COMPLEMENTARY
 
 
+def consistent_hidden(models: list[dict[str, Any]], viewer: Viewer) -> dict[int, str]:
+    """The restricted courses one viewer may not see in **any** report for a scope, given
+    every unfiltered program report they may read (owner decision D-129; REV-039 I7-004).
+
+    Each PLO's restricted course units are disjoint siblings under a visible total
+    (AC-31.1). A course below 5 observations in any of them is hidden; then, until nothing
+    changes, any PLO with exactly one hidden restricted course hides its smallest other
+    restricted course with observations. A course hidden anywhere is hidden everywhere: in
+    every program report and in its course report. So no single hidden course can be
+    recovered by combining the responses the viewer may request."""
+    groups: list[list[tuple[int, int]]] = []
+    for model in models:
+        for plo in model["plos"]:
+            contrib = plo["card"].get("contribution")
+            if not contrib:
+                continue
+            groups.append(
+                [
+                    (int(c["course_id"]), int(c["n"] or 0))
+                    for c in contrib["courses"]
+                    if not viewer.full(int(c["course_id"]))
+                ]
+            )
+    hidden: dict[int, str] = {}
+    for group in groups:
+        for course, n in group:
+            if _small(n):
+                hidden[course] = SUPPRESSED
+    changed = True
+    while changed:
+        changed = False
+        for group in groups:
+            if sum(1 for c, _ in group if c in hidden) != 1:
+                continue
+            rest = sorted((n, c) for c, n in group if c not in hidden and n > 0)
+            if rest:
+                hidden[rest[0][1]] = COMPLEMENTARY
+                changed = True
+    return hidden
+
+
 def hidden_clos(clo_ns: dict[int, int]) -> dict[int, str]:
     """The CLOs of one course a restricted viewer may not see, from their course-level N:
     those below 5 observations and, when exactly one is, the smallest other CLO with
@@ -179,9 +223,14 @@ def _hide_card(card: dict[str, Any], reason: str = SUPPRESSED) -> None:
     card["categories"] = []
 
 
-def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
+def program(
+    report: dict[str, Any], viewer: Viewer, hidden: dict[int, str] | None = None
+) -> dict[str, Any]:
+    """`hidden`: the restricted courses hidden for this viewer across all their reports
+    (`consistent_hidden`)."""
     out = copy.deepcopy(report)
     clo_n: dict[int, dict[int, int]] = out.pop("course_clo_n", {})
+    everywhere = hidden or {}
     for plo in out["plos"]:
         restricted = {t["course_id"] for t in plo["trace"] if not viewer.full(t["course_id"])}
         if plo["card"]["contribution"]:
@@ -190,7 +239,7 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
                 for c in plo["card"]["contribution"]["courses"]
                 if not viewer.full(c["course_id"])
             }
-        _card(plo["card"], restricted)
+        _card(plo["card"], restricted, everywhere)
         hidden_courses = {
             c["course_id"]
             for c in (plo["card"]["contribution"] or {}).get("courses", [])
@@ -212,7 +261,11 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
         # A CLO is unknown to the viewer when neither this report nor the course report shows
         # it: hidden by the course rule, or below 5 observations on this PLO's paths.
         small_here = {t["clo_id"] for t in nodes if (t.get("n") or 0) and _small(t.get("n"))}
-        unknown = set(course_hidden) | small_here
+        unknown = (
+            set(course_hidden)
+            | small_here
+            | {t["clo_id"] for t in nodes if t["course_id"] in hidden_courses}
+        )
         _diagnostic(
             plo["card"],
             {t["clo_id"]: t["suppressed"] for t in nodes if t.get("suppressed")},
@@ -234,7 +287,9 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
     return out
 
 
-def course(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
+def course(
+    report: dict[str, Any], viewer: Viewer, hidden: dict[int, str] | None = None
+) -> dict[str, Any]:
     """Course report. Full-detail: everything, with badges. Restricted: course-level
     aggregates; an instructor also sees their own units and anonymized other units."""
     out = copy.deepcopy(report)
@@ -285,9 +340,15 @@ def course(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
                 else []
             )
         card["evidence_version_ids"] = None
-    hidden = hidden_clos({c["clo_id"]: c["card"]["n"] or 0 for c in out["clos"]})
+    # A course hidden in any report this viewer may read is hidden here too (D-129).
+    whole = (hidden or {}).get(cid)
+    concealed = (
+        {c["clo_id"]: SUPPRESSED if _small(c["card"]["n"]) else COMPLEMENTARY for c in out["clos"]}
+        if whole
+        else hidden_clos({c["clo_id"]: c["card"]["n"] or 0 for c in out["clos"]})
+    )
     for clo in out["clos"]:
-        if clo["clo_id"] in hidden:
-            _hide_card(clo["card"], hidden[clo["clo_id"]])
+        if clo["clo_id"] in concealed:
+            _hide_card(clo["card"], concealed[clo["clo_id"]])
             clo["units"] = []
     return out

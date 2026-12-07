@@ -443,6 +443,38 @@ def _course_resource(conn: Connection, course_id: int, term_id: int) -> CourseRe
 # --- Routes ---------------------------------------------------------------------------------
 
 
+def _hidden_courses(
+    conn: Connection,
+    viewer: visibility.Viewer,
+    query: dict[str, Any],
+    known: dict[int, dict[str, Any]] | None = None,
+) -> dict[int, str]:
+    """The restricted courses hidden for this viewer in every report for the scope (D-129):
+    computed over every program report the viewer may read. Administrators see everything,
+    so nothing is computed for them."""
+    if viewer.all_courses:
+        return {}
+    models = dict(known or {})
+    for r in conn.execute(text("SELECT id FROM program WHERE status = 'active'")).all():
+        pid = int(r.id)
+        if pid in models:
+            continue
+        if authorize(g.principal, "report.program.view", positions.program(conn, pid)):
+            models[pid] = reports.program_report(
+                conn, pid, query["term"], query["sessions"], query["basis"]
+            )
+    # Classify the viewer for every course these reports contain, not only the one asked.
+    courses = sorted(
+        {
+            int(c["course_id"])
+            for m in models.values()
+            for p in m["plos"]
+            for c in (p["card"].get("contribution") or {}).get("courses", [])
+        }
+    )
+    return visibility.consistent_hidden(list(models.values()), _viewer(conn, courses))
+
+
 @blp.route("/reports/scope", methods=["GET"])
 @blp.arguments(TermQuery, location="query")
 @blp.response(200, ReportScope)
@@ -511,7 +543,9 @@ def get_course_report(query: dict[str, Any], course_id: int) -> dict[str, Any]:
         model = reports.course_report(
             conn, course_id, query["term"], query["sessions"], query["basis"]
         )
-        return visibility.course(model, _viewer(conn, [course_id]))
+        viewer = _viewer(conn, [course_id])
+        hidden = {} if viewer.full(course_id) else _hidden_courses(conn, viewer, query)
+        return visibility.course(model, viewer, hidden)
 
 
 @blp.route("/reports/programs/<int:program_id>", methods=["GET"])
@@ -531,4 +565,6 @@ def get_program_report(query: dict[str, Any], program_id: int) -> dict[str, Any]
             {t["course_id"] for p in model["plos"] for t in p["trace"]}
             | {u["course_id"] for u in model["units"]}
         )
-        return visibility.program(model, _viewer(conn, courses))
+        viewer = _viewer(conn, courses)
+        hidden = _hidden_courses(conn, viewer, query, {program_id: model})
+        return visibility.program(model, viewer, hidden)
