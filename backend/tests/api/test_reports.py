@@ -24,7 +24,9 @@ class Lab:
         self.w, self.app, self.make_user, self.engine = w, app, make_user, engine
         self.teacher, self.h, self.teacher_id = _teacher(app, make_user)
 
-    def course(self, number: str, programs: tuple[int, ...] | None = None) -> int:
+    def course(
+        self, number: str, programs: tuple[int, ...] | None = None, responsible: int | None = None
+    ) -> int:
         w = self.w
         if number == "201":
             course = w.course
@@ -57,7 +59,7 @@ class Lab:
             _ok(
                 w.admin.put(
                     f"/api/v1/courses/{course}/responsible-program",
-                    json={"program_id": w.cs},
+                    json={"program_id": responsible or w.cs},
                     headers={**w.h, "If-Match": str(current["version"])},
                     base_url=HTTPS,
                 ),
@@ -621,3 +623,133 @@ def test_ac_09_3_plo_reports_carry_framework_outcome_codes(
     assert _plo_named(report, "PLO 2")["outcome_codes"] == ["SO 2"]
     # No ABET-organized calculation exists (AC-09.3): only the code is carried.
     assert _plo_named(report, "PLO 2")["card"]["status"] == "not_assessed"
+
+
+def _discontinue(lab: Lab, kind: str, ident: int) -> None:
+    _ok(
+        _post(
+            lab.w.admin,
+            f"/api/v1/{kind}/{ident}/changes",
+            {"change_class": "discontinuation", "effective_from_term_id": lab.w.fall["id"]},
+            lab.w.h,
+        )
+    )
+
+
+def test_i7_001_the_diagnostic_never_reveals_a_suppressed_clo(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """REV-037 I7-001. A CS Director is full-detail for CSC 201 (responsible: CS) and
+    restricted for CSC 330 (responsible: Mathematics, in both curricula). CSC 330's CLO has 4
+    observations: with no other restricted CLO to hide with it, the diagnostic (4.00 + 2.00)/2
+    would reveal it, so the diagnostic is withheld too. When two restricted CLOs are hidden,
+    only their combined mean could be derived, and the diagnostic stays."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    plo = lab.plo("PLO 1")
+    own = lab.course("201")
+    shared = lab.course("330", programs=(w.cs, w.math), responsible=w.math)
+    for course, freqs in ((own, {"4": 10}), (shared, {"2": 4})):
+        clo = lab.clo("CLO 1", course)
+        lab.link(clo, plo)
+        unit = lab.section(course, "01")
+        lab.evidence(unit, 10, instr("Exam", comp("Total", freqs, max_score="5")))
+        lab.map(unit, "Exam", "Total", clo)
+        lab.finalize(unit)
+    full = _plo_named(_ok(_report(w.admin, "programs", w.cs, w.fall["id"]), 200), "PLO 1")
+    assert full["card"]["diagnostic"]["value_display"] == "3.00"
+    director, _ = w.director(app, sign_in_as, w.cs)
+    plo_view = _plo_named(_ok(_report(director, "programs", w.cs, w.fall["id"]), 200), "PLO 1")
+    diag = plo_view["card"]["diagnostic"]
+    assert (diag["value"], diag["value_display"], diag["difference_display"], diag["flagged"]) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    rows = {r["clo"].split(" ")[1]: r for r in diag["clos"]}
+    assert (rows["201"]["attainment_display"], rows["330"]["attainment_display"]) == ("4.00", None)
+    node = next(t for t in plo_view["trace"] if t["course"].endswith("330"))
+    assert (node["attainment"], node["suppressed"]) == (
+        None,
+        "Suppressed (fewer than 5 observations)",
+    )
+    # The PLO total and pooled distribution stay visible (AC-31.1); that a viewer full-detail
+    # for every other course can subtract them is the accepted D-128 limitation.
+
+    # Two hidden restricted CLOs (one small, one its complement): the diagnostic remains, and
+    # neither row can be recovered from it alone.
+    second = lab.clo("CLO 2", shared)
+    lab.link(second, plo)
+    unit = lab.section(shared, "02")
+    lab.evidence(unit, 10, instr("Lab", comp("Total", {"3": 10}, max_score="5")))
+    lab.map(unit, "Lab", "Total", second)
+    lab.finalize(unit)
+    plo_view = _plo_named(_ok(_report(director, "programs", w.cs, w.fall["id"]), 200), "PLO 1")
+    diag = plo_view["card"]["diagnostic"]
+    hidden = [r for r in diag["clos"] if r.get("suppressed")]
+    assert len(hidden) == 2 and all(r["attainment_display"] is None for r in hidden)
+    assert diag["value_display"] == "3.00"
+
+
+def test_i7_002_the_diagnostic_uses_only_evidence_that_reaches_the_plo(
+    world: World, app: Flask, make_user: Any, app_engine: Engine
+) -> None:
+    """REV-037 I7-002. Section 02 (mean 1.00) is finalized before CLO 1 is mapped to PLO 1, so
+    it does not reach PLO 1; section 01 (mean 5.00) is finalized after. Official attainment,
+    the diagnostic and coverage all use section 01 only."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    course = lab.course("201")
+    plo = lab.plo("PLO 1")
+    clo = lab.clo("CLO 1", course)
+    early, late = lab.section(course, "02"), lab.section(course, "01")
+    lab.evidence(early, 10, instr("Exam", comp("Total", {"1": 10}, max_score="5")))
+    lab.map(early, "Exam", "Total", clo)
+    lab.finalize(early)
+    lab.link(clo, plo)
+    lab.evidence(late, 10, instr("Exam", comp("Total", {"5": 10}, max_score="5")))
+    lab.map(late, "Exam", "Total", clo)
+    lab.finalize(late)
+    report = _ok(_report(w.admin, "programs", w.cs, w.fall["id"]), 200)
+    card = _plo_named(report, "PLO 1")["card"]
+    assert (card["attainment"], card["n"]) == ("5", 10)
+    assert (card["diagnostic"]["value"], card["diagnostic"]["difference_display"]) == ("5", "0.00")
+    assert card["diagnostic"]["clos"][0]["n"] == 10
+    assert card["coverage"]["assessed"] == card["coverage"]["mapped"] == 1
+
+
+def test_i7_003_a_later_discontinuation_does_not_change_an_official_report(
+    world: World, app: Flask, make_user: Any, app_engine: Engine
+) -> None:
+    """REV-037 I7-003. After finalization, the CLO and the PLO are discontinued from the same
+    term: the official section, course and program reports keep the finalized result."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    course = lab.course("201")
+    plo = lab.plo("PLO 1")
+    clo = lab.clo("CLO 1", course)
+    lab.link(clo, plo)
+    unit = lab.section(course, "01")
+    lab.evidence(unit, 10, instr("Exam", comp("Total", {"4": 10}, max_score="5")))
+    lab.map(unit, "Exam", "Total", clo)
+    lab.finalize(unit)
+
+    def results() -> tuple[Any, Any, Any]:
+        section = _ok(_get(w.admin, f"/api/v1/reports/units/{unit}?basis=official"), 200)
+        course_report = _ok(_report(w.admin, "courses", course, w.fall["id"]), 200)
+        program = _ok(_report(w.admin, "programs", w.cs, w.fall["id"]), 200)
+        return (
+            [(c["code"], c["card"]["attainment"]) for c in section["clos"]],
+            [(c["code"], c["card"]["attainment"]) for c in course_report["clos"]],
+            [(p["code"], p["card"]["attainment"]) for p in program["plos"]],
+        )
+
+    before = results()
+    assert before == ([("CLO 1", "4")], [("CLO 1", "4")], [("PLO 1", "4")])
+    _discontinue(lab, "clos", clo)
+    _discontinue(lab, "plos", plo)
+    assert results() == before
+    # The preliminary view follows the curriculum as it is now.
+    prelim = _ok(_report(w.admin, "courses", course, w.fall["id"], basis="preliminary"), 200)
+    assert prelim["clos"] == []

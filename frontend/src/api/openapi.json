@@ -6488,10 +6488,16 @@
             "type": "string"
           },
           "flagged": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "low_n_threshold": {
             "type": "integer"
+          },
+          "suppressed": {
+            "type": "string"
           },
           "value": {
             "type": [

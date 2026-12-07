@@ -76,10 +76,8 @@ def _suppress(siblings: list[dict[str, Any]]) -> None:
             _hide(rest[0], COMPLEMENTARY)
 
 
-def _card(
-    card: dict[str, Any], restricted_courses: set[int], course_of_clo: dict[int, int]
-) -> None:
-    """Contribution and diagnostic detail of a result card (UI design §11.5)."""
+def _card(card: dict[str, Any], restricted_courses: set[int]) -> None:
+    """Contribution detail of a result card (UI design §11.5)."""
     if restricted_courses:
         card["evidence_version_ids"] = None
     contrib = card.get("contribution")
@@ -113,14 +111,44 @@ def _card(
             for cid, line in summaries.items()
         ]
         contrib["instrument_warning_unattributed"] = unattributed
+
+
+def _suppress_set(nodes: list[dict[str, Any]]) -> None:
+    """Primary suppression below 5 observations, then, when exactly one node is hidden in
+    all, the smallest other restricted node with observations (complementary)."""
+    for t in nodes:
+        if not t.get("suppressed") and _small(t.get("n")):
+            _hide(t, SUPPRESSED)
+    if sum(1 for t in nodes if t.get("suppressed")) == 1:
+        rest = sorted(
+            (t for t in nodes if not t.get("suppressed") and (t.get("n") or 0) > 0),
+            key=lambda t: t["n"],
+        )
+        if rest:
+            _hide(rest[0], COMPLEMENTARY)
+
+
+def _diagnostic(card: dict[str, Any], hidden: dict[int, str]) -> None:
+    """The diagnostic is the unweighted mean of its CLO rows, so a hidden CLO must be hidden
+    there too, the same CLOs as in the trace; and when only one assessed CLO is hidden, the
+    diagnostic itself would reveal it (2 × mean − the others), so its value, difference and
+    flag are withheld as well (REV-037 I7-001)."""
     diag = card.get("diagnostic")
-    if diag:
-        rows = [c for c in diag["clos"] if course_of_clo.get(c["clo_id"]) in restricted_courses]
-        for row in rows:
-            if _small(row["n"]):
-                row["n"] = None
-                row["attainment_display"] = None
-                row["suppressed"] = SUPPRESSED
+    if not diag:
+        return
+    assessed_hidden = 0
+    for row in diag["clos"]:
+        if row["clo_id"] in hidden:
+            assessed_hidden += 1 if (row["n"] or 0) > 0 else 0
+            row["n"] = None
+            row["attainment_display"] = None
+            row["suppressed"] = hidden[row["clo_id"]]
+    if assessed_hidden == 1:
+        diag["value"] = None
+        diag["value_display"] = None
+        diag["difference_display"] = None
+        diag["flagged"] = None
+        diag["suppressed"] = COMPLEMENTARY
 
 
 def _hide_card(card: dict[str, Any]) -> None:
@@ -139,7 +167,6 @@ def _hide_card(card: dict[str, Any]) -> None:
 def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
     out = copy.deepcopy(report)
     for plo in out["plos"]:
-        course_of_clo = {t["clo_id"]: t["course_id"] for t in plo["trace"]}
         restricted = {t["course_id"] for t in plo["trace"] if not viewer.full(t["course_id"])}
         if plo["card"]["contribution"]:
             restricted |= {
@@ -147,7 +174,7 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
                 for c in plo["card"]["contribution"]["courses"]
                 if not viewer.full(c["course_id"])
             }
-        _card(plo["card"], restricted, course_of_clo)
+        _card(plo["card"], restricted)
         hidden_courses = {
             c["course_id"]
             for c in (plo["card"]["contribution"] or {}).get("courses", [])
@@ -158,8 +185,11 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
             t["sections"] = []
             t["restricted"] = True
             if t["course_id"] in hidden_courses:
-                _hide(t, COMPLEMENTARY if not _small(t.get("n")) else SUPPRESSED)
-        _suppress([t for t in nodes if not t.get("suppressed")])
+                _hide(t, SUPPRESSED if _small(t.get("n")) else COMPLEMENTARY)
+        _suppress_set(nodes)
+        _diagnostic(
+            plo["card"], {t["clo_id"]: t["suppressed"] for t in nodes if t.get("suppressed")}
+        )
     units = []
     counts: dict[int, dict[str, Any]] = {}
     for u in out["units"]:

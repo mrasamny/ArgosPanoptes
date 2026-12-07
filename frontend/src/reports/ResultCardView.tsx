@@ -70,6 +70,7 @@ export function ResultCardView({
           {card.coverage.expected !== null && card.coverage.expected !== undefined && ` · ${card.coverage.expected_assessed} of ${card.coverage.expected} expected`}
         </p>
       )}
+      {card.diagnostic?.suppressed && <p className={styles.diagnostic}>Diagnostic (equal-weighted CLOs): {card.diagnostic.suppressed}</p>}
       {card.diagnostic && card.diagnostic.value_display && (
         <p className={styles.diagnostic}>
           Diagnostic (equal-weighted CLOs): {card.diagnostic.value_display} · difference {card.diagnostic.difference_display}

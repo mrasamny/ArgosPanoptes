@@ -5949,8 +5949,9 @@ export interface components {
             clos: components["schemas"]["_DiagnosticClo"][];
             difference_display: string | null;
             difference_threshold: string;
-            flagged: boolean;
+            flagged: boolean | null;
             low_n_threshold: number;
+            suppressed?: string;
             value: string | null;
             value_display: string | null;
         };

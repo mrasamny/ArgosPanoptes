@@ -50,11 +50,26 @@ def _scope(conn: Connection, term_id: int, sessions: bool, basis: str) -> dict[s
     }
 
 
-def _clos(conn: Connection, course_ids: list[int], term_id: int) -> dict[int, Any]:
+def _rev(conn: Connection, rev: int | None) -> int:
+    return current_revision(conn) if rev is None else rev
+
+
+def report_revision(conn: Connection, units: list[Unit]) -> int:
+    """The revision a report's descriptive metadata (CLOs, PLOs, the curriculum, codes) is
+    read at: for official results, the latest finalization revision among the contributing
+    units, so a curriculum edit after finalization cannot change an official report
+    (REV-037 I7-003); for preliminary results, the current revision."""
+    official = [u.asof for u in units if u.status == "finalized"]
+    return max(official) if official else current_revision(conn)
+
+
+def _clos(
+    conn: Connection, course_ids: list[int], term_id: int, rev: int | None = None
+) -> dict[int, Any]:
     """CLO identities of the courses with their version in effect at the term (any status)."""
     if not course_ids:
         return {}
-    params = {"seq": term_sequence(conn, term_id), "rev": current_revision(conn)}
+    params = {"seq": term_sequence(conn, term_id), "rev": _rev(conn, rev)}
     rows = conn.execute(
         text(
             "SELECT c.id, c.course_id, v.code, v.description, v.status,"  # noqa: S608
@@ -163,11 +178,13 @@ def section_report(conn: Connection, unit_id: int, basis: str) -> dict[str, Any]
     units = [] if unit is None else [unit]
     reached, data, by_id = _evidence(conn, units)
     program_id = _responsible(conn, int(row.course_id))
-    clos = _clos(conn, [int(row.course_id)], term_id)
+    clos = _clos(conn, [int(row.course_id)], term_id, report_revision(conn, units))
     names = _names(reached, by_id, clos)
     out = []
+    reached_clos = {r.clo_id for r in reached}
     for clo_id, c in clos.items():
-        if c.status != "active":
+        # A CLO the read evidence reaches is reported even if discontinued since (I7-003).
+        if c.status != "active" and clo_id not in reached_clos:
             continue
         ids = sorted({r.evidence_version_id for r in reached if r.clo_id == clo_id})
         result = calc.outcome_result(
@@ -222,9 +239,10 @@ def course_report(
     terms = resolution.term_ids(conn, term_id, sessions)
     units = resolution.units(conn, terms, basis, course_ids=[course_id])
     reached, data, by_id = _evidence(conn, units)
-    clos = _clos(conn, [course_id], term_id)
+    clos = _clos(conn, [course_id], term_id, report_revision(conn, units))
     names = _names(reached, by_id, clos)
     program_id = _responsible(conn, course_id)
+    reached_clos = {r.clo_id for r in reached}
 
     unit_rows = []
     instrument_sets = []
@@ -249,7 +267,7 @@ def course_report(
         )
     out = []
     for clo_id, c in clos.items():
-        if c.status != "active":
+        if c.status != "active" and clo_id not in reached_clos:
             continue
         ids = sorted({r.evidence_version_id for r in reached if r.clo_id == clo_id})
         cfg = model.configuration(conn, term_id, clo_id=clo_id, program_id=program_id)
@@ -316,9 +334,11 @@ def _program(conn: Connection, program_id: int) -> Any:
     return row
 
 
-def _curriculum(conn: Connection, program_id: int, term_id: int) -> list[int]:
+def _curriculum(
+    conn: Connection, program_id: int, term_id: int, rev: int | None = None
+) -> list[int]:
     """Courses in the program's curriculum at the term."""
-    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": current_revision(conn)}
+    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": _rev(conn, rev)}
     return [
         int(r.course_id)
         for r in conn.execute(
@@ -333,24 +353,27 @@ def _curriculum(conn: Connection, program_id: int, term_id: int) -> list[int]:
     ]
 
 
-def _plos(conn: Connection, program_id: int, term_id: int) -> list[Any]:
-    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": current_revision(conn)}
+def _plos(conn: Connection, program_id: int, term_id: int, rev: int | None = None) -> list[Any]:
+    """The program's PLOs with their version in effect at the term (any status)."""
+    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": _rev(conn, rev)}
     return list(
         conn.execute(
             text(
-                "SELECT p.id, v.code, v.title FROM plo p JOIN plo_version v ON v.id = "  # noqa: S608
+                "SELECT p.id, v.code, v.title, v.status FROM plo p JOIN plo_version v ON v.id = "  # noqa: S608
                 + in_effect_sql("plo_version", "x", "p.id")
-                + " WHERE p.program_id = :p AND v.status = 'active' ORDER BY v.code, p.id"
+                + " WHERE p.program_id = :p ORDER BY v.code, p.id"
             ),
             params,
         ).all()
     )
 
 
-def _mapped_clos(conn: Connection, program_id: int, term_id: int) -> dict[int, set[int]]:
+def _mapped_clos(
+    conn: Connection, program_id: int, term_id: int, rev: int | None = None
+) -> dict[int, set[int]]:
     """For each PLO, the CLOs the program maps to it at the term (active, confirmed, the CLO
     active and its course in the curriculum): m in "n of m mapped" (MR-26, MR-39)."""
-    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": current_revision(conn)}
+    params = {"p": program_id, "seq": term_sequence(conn, term_id), "rev": _rev(conn, rev)}
     out: dict[int, set[int]] = defaultdict(set)
     for r in conn.execute(
         text(
@@ -382,9 +405,11 @@ def _expected(conn: Connection, program_id: int, term_id: int) -> set[int]:
     }
 
 
-def _outcome_codes(conn: Connection, plo_id: int, term_id: int) -> list[str]:
+def _outcome_codes(
+    conn: Connection, plo_id: int, term_id: int, rev: int | None = None
+) -> list[str]:
     """The framework outcome codes the PLO is mapped to at the term (AC-09.3)."""
-    params = {"plo": plo_id, "seq": term_sequence(conn, term_id), "rev": current_revision(conn)}
+    params = {"plo": plo_id, "seq": term_sequence(conn, term_id), "rev": _rev(conn, rev)}
     return [
         r.code
         for r in conn.execute(
@@ -401,12 +426,12 @@ def _outcome_codes(conn: Connection, plo_id: int, term_id: int) -> list[str]:
 
 
 def _sharing(
-    conn: Connection, course_ids: list[int], term_id: int, program_id: int
+    conn: Connection, course_ids: list[int], term_id: int, program_id: int, rev: int | None = None
 ) -> dict[int, list[str]]:
     """For each course, the other programs whose curriculum includes it at the term (AC-30.3)."""
     if not course_ids:
         return {}
-    params = {"seq": term_sequence(conn, term_id), "rev": current_revision(conn), "p": program_id}
+    params = {"seq": term_sequence(conn, term_id), "rev": _rev(conn, rev), "p": program_id}
     out: dict[int, list[str]] = defaultdict(list)
     for r in conn.execute(
         text(
@@ -434,30 +459,41 @@ def program_report(
     scope = _scope(conn, term_id, sessions, basis)
     program = _program(conn, program_id)
     terms = resolution.term_ids(conn, term_id, sessions)
-    courses = _curriculum(conn, program_id, term_id)
-    units = resolution.units(conn, terms, basis, course_ids=courses)
+    # Units are kept when the program reaches them at their own revision, so a curriculum
+    # edit after finalization changes no official result (BR-R05; REV-037 I7-003); the
+    # report's metadata is read at the report revision, plus whatever the evidence reaches.
+    candidates = resolution.units(conn, terms, basis)
+    rev = report_revision(conn, candidates)
+    courses = _curriculum(conn, program_id, term_id, rev)
+    all_paths = {u.unit_id: resolution.program_paths(conn, program_id, u) for u in candidates}
+    units = [u for u in candidates if u.course_id in courses or all_paths[u.unit_id]]
+    courses = sorted(set(courses) | {u.course_id for u in units})
     reached, data, by_id = _evidence(conn, units)
-    clos = _clos(conn, courses, term_id)
+    clos = _clos(conn, courses, term_id, rev)
     names = _names(reached, by_id, clos)
-    paths = {u.unit_id: resolution.program_paths(conn, program_id, u) for u in units}
-    mapped = _mapped_clos(conn, program_id, term_id)
+    paths = {u.unit_id: all_paths[u.unit_id] for u in units}
+    mapped = _mapped_clos(conn, program_id, term_id, rev)
     expected = _expected(conn, program_id, term_id)
-    shared = _sharing(conn, courses, term_id, program_id)
+    shared = _sharing(conn, courses, term_id, program_id, rev)
     all_units = _all_units(conn, terms, courses)
     all_ids = [int(r.id) for r in all_units]
     withheld = _withheld(conn, all_ids)
     with_evidence = _has_evidence(conn, all_ids)
 
-    # Course-level E(CLO) over the scope: each CLO belongs to one course (MR-39).
-    clo_sets: dict[int, set[int]] = defaultdict(set)
-    for r in reached:
-        clo_sets[r.clo_id].add(r.evidence_version_id)
-
     plos = []
     collected: set[tuple[int, int]] = set()
-    for plo in _plos(conn, program_id, term_id):
+    reached_plos = {plo for p in paths.values() for _, plo in p}
+    for plo in _plos(conn, program_id, term_id, rev):
         pid = int(plo.id)
+        if plo.status != "active" and pid not in reached_plos:
+            continue
         reaching = [r for r in reached if (r.clo_id, pid) in paths[r.unit_id]]
+        # Each CLO's course-level pool for the diagnostic and coverage holds only evidence
+        # whose own unit's path reaches this PLO: the same evidence as the official result
+        # (MR-39; REV-037 I7-002).
+        clo_sets: dict[int, set[int]] = defaultdict(set)
+        for r in reaching:
+            clo_sets[r.clo_id].add(r.evidence_version_id)
         ids = sorted({r.evidence_version_id for r in reaching})
         plo_clos = sorted(mapped.get(pid, set()) | {r.clo_id for r in reaching})
         mapped_pools = {
@@ -551,7 +587,7 @@ def program_report(
                 "plo_id": pid,
                 "code": plo.code,
                 "title": plo.title,
-                "outcome_codes": _outcome_codes(conn, pid, term_id),
+                "outcome_codes": _outcome_codes(conn, pid, term_id, rev),
                 "card": model.card(result, names),
                 "sections": len(plo_units),
                 "withheld_sections": sum(

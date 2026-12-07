@@ -56,7 +56,7 @@ No migration.
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **398 passed** (9 new) |
+| Backend: pytest against MySQL 8.4 | **401 passed** (12 new; 3 added after REV-037) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **63 passed** (3 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
@@ -87,7 +87,9 @@ None of these changes approved behaviour.
 4. **Trace nodes** below course level follow the course's suppression: a CLO-of-course node below 5 observations is suppressed for restricted viewers, with the same complementary rule among restricted nodes.
 5. **An instructor's anonymized comparison** (AC-29.4; UI design §6.7) labels other units "Another section", orders them by observation count rather than by result, and applies primary and complementary suppression. With exactly one other unit, its figures equal the course total minus the instructor's own; that is inherent in showing the course aggregate (AC-29.4) and is noted here.
 6. **"Sections" on a PLO card** counts the reporting units contributing evidence; withheld sections are counted separately, among courses with a CLO mapped to the PLO.
-7. **The diagnostic's CLO list (m)** contains the CLOs the program maps to the PLO at the term (active, confirmed, course in the curriculum), plus any CLO actually reached, read at the current revision. I-8 will bind it to the snapshot revision.
+7. **The diagnostic's CLO list (m)** contains the CLOs the program maps to the PLO at the term (active, confirmed, course in the curriculum), plus any CLO actually reached. Each CLO's pool holds only evidence whose unit's path reaches the PLO (REV-037 I7-002).
+8. **The report revision** (REV-037 I7-003). Official reports read their metadata (CLOs, PLOs, curriculum, codes, sharing) at the latest finalization revision among their units, and always report a CLO or PLO the evidence reaches, so a later curriculum edit cannot change an official report. Preliminary reports read the current revision.
+9. **The diagnostic and suppression** (REV-037 I7-001). The trace and the diagnostic hide the same CLOs; when a single assessed CLO is hidden, the diagnostic's value, difference and flag are withheld too.
 
 ## 6. Assumptions
 
@@ -102,6 +104,8 @@ None of these changes approved behaviour.
 - **Charts** are horizontal bars in HTML with hover titles, value labels and a table. They have no interactive crosshair, and none is needed for bars.
 
 ## 8. Outstanding Questions and Actions for the Owner
+
+- **REV-037** (`docs/reviews/REV-037-RESPONSE.md`): all three findings corrected; no owner decision needed.
 
 - **Clarification 3 (privacy edge case):** decided by the owner (D-128). The PLO total stays visible, and a small restricted course that can be derived from it by a viewer full-detail for every other course is a documented limitation.
 - Optional confirmation of clarifications 2 and 5.
@@ -118,3 +122,4 @@ None of these changes approved behaviour.
 |---|---|---|---|---|
 | 47713918310 | `602884b` | Passed | Passed | **Failed:** the reports journey read the section's heading before it had loaded (Firefox) |
 | 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
+| (REV-037) | pending | | | |
