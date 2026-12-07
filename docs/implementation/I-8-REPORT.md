@@ -96,7 +96,7 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 | Frontend: Vitest | **70 passed** (7 new; 2 existing tests updated) |
 | Frontend: ESLint, `tsc` | Clean |
 | End-to-end, Chromium | **14 passed**, including the new workflow journey with axe on Home, the submit dialog, the submitted workspace, the review queue, the finalize dialog and the history |
-| End-to-end, Firefox | Runs in CI (§10). Firefox does not launch on this workstation. |
+| End-to-end, Firefox | Passed in CI (run 47833239019). Firefox does not launch on this workstation. |
 
 **Worked checks in `test_workflow.py`:**
 
@@ -162,4 +162,4 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
-| (pending) | `c49cf63` | | | |
+| 47833239019 | `08ffd3e` | Passed | Passed | Passed |
