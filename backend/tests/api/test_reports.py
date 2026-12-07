@@ -269,6 +269,33 @@ def test_ac_15_4_31_1_31_2_and_22_3_official_results_and_suppression(
     admin_310 = _ok(_report(w.admin, "courses", trace["310"]["course_id"], fall), 200)
     assert admin_310["clos"][0]["card"]["attainment"] == "3"
 
+    # REV-040 (I7-005): discontinuing the program afterwards must not undo D-129. Its report
+    # stays readable, so CSC 310 stays hidden in its course report; otherwise
+    # (206 − 160 − 36)/(56 − 40 − 12) = 2.50 would reveal CSC 320.
+    version = next(p for p in _ok(_get(w.admin, "/api/v1/programs"), 200) if p["id"] == w.cs)[
+        "version"
+    ]
+    r = w.admin.patch(
+        f"/api/v1/programs/{w.cs}",
+        json={"status": "discontinued"},
+        headers={**w.h, "If-Match": str(version)},
+        base_url=HTTPS,
+    )
+    assert _ok(r, 200)["status"] == "discontinued"
+    after = _ok(_report(reader, "programs", w.cs, fall, basis="official"), 200)
+    assert (
+        _plo_named(after, "PLO 2")["card"]["attainment_display"],
+        _plo_named(after, "PLO 2")["card"]["n"],
+    ) == ("3.68", 56)
+    for n, suppressed in (
+        ("310", "Suppressed to protect a small group"),
+        ("320", "Suppressed (fewer than 5 observations)"),
+    ):
+        card = _ok(_report(reader, "courses", trace[n]["course_id"], fall, basis="official"), 200)[
+            "clos"
+        ][0]["card"]
+        assert (card["attainment"], card.get("suppressed")) == (None, suppressed)
+
 
 def test_ac_05_2_sessions(world: World, app: Flask, make_user: Any, app_engine: Engine) -> None:
     """R-04: CSC 201-01 (N 30, T 120) in Fall; -80 (N 15, T 45) and -81 (N 12, T 42) in its

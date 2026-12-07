@@ -450,12 +450,13 @@ def _hidden_courses(
     known: dict[int, dict[str, Any]] | None = None,
 ) -> dict[int, str]:
     """The restricted courses hidden for this viewer in every report for the scope (D-129):
-    computed over every program report the viewer may read. Administrators see everything,
-    so nothing is computed for them."""
+    computed over every program report the viewer may read, whatever the program's current
+    status: a discontinued program's report stays readable (REV-040). Administrators see
+    everything, so nothing is computed for them."""
     if viewer.all_courses:
         return {}
     models = dict(known or {})
-    for r in conn.execute(text("SELECT id FROM program WHERE status = 'active'")).all():
+    for r in conn.execute(text("SELECT id FROM program")).all():
         pid = int(r.id)
         if pid in models:
             continue
