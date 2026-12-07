@@ -654,3 +654,4 @@ Backend paths are under `tests/api/`; `test_workflow.py` is abbreviated **W**. "
 | REV-041 I8-001 (AC-28.2: reproduction after a period edit) | Complete | W: `test_i8_001_reproduction_uses_the_recorded_scope_after_the_period_changes` |
 | REV-041 I8-002 (BR-R09, D-129: snapshots and live reports) | Complete | W: `test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses` |
 | REV-041 I8-003 (AC-28.3: replacements and combined versions) | Complete | W: `test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled` |
+| REV-042 I8-004 (AC-28.1: period name as finalized) | Complete | W: `test_i8_004_a_renamed_period_keeps_the_finalized_name` |

@@ -435,11 +435,14 @@ def finalize(engine: Engine, ctx: Context, program_id: int, period_id: int) -> i
 
 
 _SNAPSHOTS = (
-    "SELECT s.id, s.program_id, s.period_id, p.name AS period, s.finalized_at,"
+    # The period's name as finalized, from the manifest: a later rename of the period must
+    # not relabel an immutable report (AC-28.1; REV-042 I8-004).
+    "SELECT s.id, s.program_id, s.period_id,"
+    " JSON_UNQUOTE(JSON_EXTRACT(s.manifest, '$.period.name')) AS period, s.finalized_at,"
     " u.display_name AS finalized_by, m.code AS methodology_version,"
     " s.reissue_of_finalized_at, s.reissue_note, HEX(s.content_sha256) AS sha256,"
     " (SELECT COUNT(*) FROM snapshot_reporting_unit x WHERE x.snapshot_id = s.id) AS units"
-    " FROM program_report_snapshot s JOIN period p ON p.id = s.period_id"
+    " FROM program_report_snapshot s"
     " JOIN user_account u ON u.id = s.finalized_by"
     " JOIN methodology_version m ON m.id = s.methodology_version_id"
 )

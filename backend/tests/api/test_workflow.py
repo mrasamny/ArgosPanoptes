@@ -1002,6 +1002,42 @@ def test_i8_001_reproduction_uses_the_recorded_scope_after_the_period_changes(
         }
 
 
+def test_i8_004_a_renamed_period_keeps_the_finalized_name(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """A snapshot's list entry and page show the period's name as finalized, not its
+    current name (AC-28.1; REV-042 I8-004)."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    course = lab.course("201")
+    clo = lab.clo("CLO 1", course)
+    lab.link(clo, lab.plo("PLO 1"))
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    unit = lab.section(course, "01", w.fall["id"])
+    _ready(lab, unit, clo, {"4": 10})
+    _ok(_act(lab.teacher, lab.h, unit, "submit"), 200)
+    _ok(_act(director, dh, unit, "finalize"), 200)
+    period = _period(w)
+    snap = _finalize_report(director, dh, w.cs, period)
+    finalized = f"Fall {w.tag}"
+    assert snap["period"] == finalized
+
+    current = next(p for p in _ok(_get(w.admin, "/api/v1/periods"), 200) if p["id"] == period)
+    _ok(
+        w.admin.patch(
+            f"/api/v1/periods/{period}",
+            json={"name": f"Renamed {w.tag}"},
+            headers={**w.h, "If-Match": str(current["version"])},
+            base_url=HTTPS,
+        ),
+        200,
+    )
+    listed = _ok(_get(director, f"/api/v1/reports/programs/{w.cs}/snapshots"), 200)
+    assert next(s for s in listed if s["id"] == snap["id"])["period"] == finalized
+    page = _ok(_get(director, f"/api/v1/reports/snapshots/{snap['id']}"), 200)
+    assert page["period"] == finalized
+
+
 def test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses(
     world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
 ) -> None:

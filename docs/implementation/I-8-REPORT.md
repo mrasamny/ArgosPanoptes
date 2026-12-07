@@ -6,7 +6,7 @@
 | Branch | `impl/i-8-workflow` (from `main` at `53a5f23`) |
 | Date | 2026-12-07 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-041; ready for follow-up review |
+| Status | Revised after REV-042; Codex recommends approval; awaiting owner approval |
 
 ## 1. Work Completed
 
@@ -91,7 +91,7 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **419 passed** (13 new; 3 added after REV-041) |
+| Backend: pytest against MySQL 8.4 | **420 passed** (14 new; 3 added after REV-041, 1 after REV-042) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **70 passed** (7 new; 2 existing tests updated) |
 | Frontend: ESLint, `tsc` | Clean |
@@ -154,14 +154,15 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
   - Suppression covers the viewer's readable snapshots of the term (I8-002).
   - Definitions are compared over complete PLO sets, CLO versions and replacements, and a report combining CLO versions is labelled (I8-003).
 
+- **REV-042** (`docs/reviews/REV-042-RESPONSE.md`): Codex confirmed the REV-041 corrections and recommended approval. Its one Low finding is corrected: a finalized report shows the period name recorded when it was finalized (I8-004).
+
 - **Return during the fallback (clarification, not blocking).** When no Director of the responsible program can act, an Administrator may finalize but, under the matrix, not return the assessment for revision. If you want the Administrator to be able to return it in that case, it is a one-line rule change. As built, the matrix applies.
 - Confirmation of the clarifications in §5, particularly item 1 (reassignment) and item 5 (single-term periods).
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** independent review of I-8.
-2. **Owner:** approve I-8 and its merge into `main`.
-3. **Development agent:** I-9 (findings and export) once I-8 is approved.
+1. **Owner:** approve I-8 and its merge into `main`.
+2. **Development agent:** I-9 (findings and export) once I-8 is approved.
 
 ## 10. End-to-End and CI Results
 
