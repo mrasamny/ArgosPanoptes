@@ -188,7 +188,7 @@ class CloStatistics(Schema):
     maximum = fields.String(required=True)
 
 
-class CloTargets(Schema):
+class PreviewTargets(Schema):
     mean_target = fields.String(required=True)
     mean_met = fields.Boolean(required=True)
     observation_threshold = fields.String(required=True)
@@ -231,7 +231,7 @@ class CloResult(Schema):
     datasets = fields.Integer(required=True)
     low_n = fields.Boolean(required=True)
     statistics = fields.Nested(CloStatistics, allow_none=True, required=True)
-    targets = fields.Nested(CloTargets, allow_none=True, required=True)
+    targets = fields.Nested(PreviewTargets, allow_none=True, required=True)
     categories = fields.List(fields.Nested(CategoryCount), required=True)
     distribution = fields.List(fields.Nested(NormalizedCount), required=True)
     contribution = fields.List(fields.Nested(InstrumentContribution), required=True)

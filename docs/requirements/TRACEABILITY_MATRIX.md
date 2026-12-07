@@ -593,3 +593,29 @@ Backend paths are under `tests/api/`; `test_mapping.py` is abbreviated **M**. "U
 | AC-03.1, AC-03.4 | Re-run for every I-6 operation | M: `test_access_to_mapping_and_preview` (403 matching a unit that does not exist; Director R reads the preview, does not map; Administrator corrects) |
 | AC-34.1 | Part: every I-6 action (mapping changed, mode changed, mappings copied, mappings removed by a retirement) | Audit assertions in M |
 | NFR-USA-004 (I-6 screens) | axe-core: no violations | e2e: mapping grid, mode dialog, review, submit, copy dialog |
+
+### 5.8 I-7 Resolution and Reports
+
+Backend paths are under `tests/api/`; `test_reports.py` is abbreviated **R**. "Unit" is `frontend/src/reports/reports.test.tsx`; "e2e" is `frontend/e2e/reports.spec.ts`. Official results are tested by setting the finalized state directly; finalization itself is I-8.
+
+| Criterion | Accepted at I-7 | Tests |
+|---|---|---|
+| AC-05.2 | Complete | R: `test_ac_05_2_sessions` (207/57 = 69/19 with sessions; 4.00 without; a session alone refused) |
+| AC-15.4 | Complete | R: `test_ac_15_4_31_1_31_2_and_22_3_…` (103/28, 3.68, N 56; 3 sections, 1 withheld) |
+| AC-31.1, AC-31.2 | Complete | R: as above (restricted: CSC 320 suppressed, CSC 310 complementary, total shown, no section or instrument detail; full detail: 2.50, N 4, badge); Unit: "renders a filtered PLO card …" |
+| AC-22.1, AC-18.4 | Complete | R: `test_ac_22_1_and_18_4_a_dataset_counts_once` (7/2) |
+| AC-21.2 | Complete | R: `test_ac_22_1_…` (section report per CLO) |
+| AC-21.3, AC-29.5, AC-29.6, AC-03.2, AC-29.4 | Complete | R: `test_ac_21_3_29_4_29_6_03_2_course_report` (169/49 pooled; the note; restricted Director: aggregates only; instructor: own section and anonymized others with suppression) |
+| AC-24.1, AC-18.5, AC-25.1, AC-25.2, AC-25.4 | Complete | R: `test_ac_24_1_18_5_25_1_25_2_25_4_items_mode` (47/11, diagnostic 13/4, difference 1.02, coverage 2 of 2, 90.91% share, group-graded flag), `test_ac_18_5_total_mode` (13/4; 50.00%) |
+| AC-22.2, AC-30.3, AC-06.3, AC-23.1 – AC-23.3, AC-10.3, AC-10.4, AC-30.4 | Complete | R: `test_ac_22_2_30_3_shared_course_and_coverage` |
+| AC-09.3 | Complete | R: `test_ac_09_3_plo_reports_carry_framework_outcome_codes` |
+| AC-22.3, AC-29.1 | Part: official = finalized only; preliminary labelled | R: `test_ac_15_4_…` (official "not assessed" before finalization; preliminary 103/28); Unit: "filters by PLO and labels preliminary results" |
+| AC-21.5, AC-22.4 | Complete (mapping versions in the I-8 manifest) | Every report calls `outcome_result`; cards record methodology, configured values and evidence versions (R: `test_ac_24_1_…`, `test_ac_15_4_…`) |
+| AC-25.3, AC-24.3, AC-26.3 – AC-26.5, AC-29.2, AC-29.3 | Complete | Unit: all three tests (CLOs listed without shares; diagnostic labelled; "observations"; limitations; filters; four charts each with a table); e2e: journey |
+| AC-03.4 | Re-run for every I-7 route | R: `test_report_access` (instructors have no program report; a stranger has no course or section report; the scope lists only what the caller may see) |
+| REV-037/REV-038 I7-001 (BR-R09: the diagnostic, across reports) | Complete | R: `test_i7_001_the_diagnostic_never_reveals_a_suppressed_clo` (both endpoints as the restricted Director), `test_i7_001_course_and_program_hide_the_same_clos` |
+| REV-039 I7-004 / D-129 (BR-R09, AC-31.1 across reports) | Complete | R: `test_ac_15_4_31_1_31_2_and_22_3_…` (program and course reports as the restricted Director), `test_d_129_consistent_suppression_cascades_across_programs` |
+| REV-040 I7-005 / D-129 (consistency includes discontinued programs) | Complete | R: `test_ac_15_4_31_1_31_2_and_22_3_…` (the program is discontinued; its report and the course reports keep CSC 310 and CSC 320 hidden) |
+| REV-037 I7-002 (MR-39: the diagnostic's evidence) | Complete | R: `test_i7_002_the_diagnostic_uses_only_evidence_that_reaches_the_plo` |
+| REV-037 I7-003 (BR-R05: official reports are stable) | Complete | R: `test_i7_003_a_later_discontinuation_does_not_change_an_official_report` |
+| NFR-USA-004 (I-7 screens) | axe-core: no violations | e2e: reports page, course report, expanded charts and tables |

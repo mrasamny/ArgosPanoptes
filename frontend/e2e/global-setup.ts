@@ -27,5 +27,7 @@ export default function globalSetup() {
     process.env[`E2E_EVIDENCE_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
     // A separate course for the mapping journey (I-6), so the journeys can run in parallel.
     process.env[`E2E_MAPPING_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
+    // And one for the reports journey (I-7).
+    process.env[`E2E_REPORTS_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
   }
 }

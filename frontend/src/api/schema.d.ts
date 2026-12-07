@@ -2304,6 +2304,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The course report (AC-21.3, AC-29.5, AC-29.6), filtered for the caller (BR-R09):
+         *     full detail, an instructor's view (aggregates, their sections and anonymized others,
+         *     AC-29.4), or course-level aggregates only (AC-03.2).
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description A term (not a session) */
+                    term: number;
+                    /** @description Include its sessions */
+                    sessions?: boolean;
+                    /** @description official (finalized only) or preliminary */
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CourseReport"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/programs/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The program report (AC-30.1 – AC-30.4), filtered course by course for the caller
+         *     (BR-R09; UI design §11.4, §11.5).
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description A term (not a session) */
+                    term: number;
+                    /** @description Include its sessions */
+                    sessions?: boolean;
+                    /** @description official (finalized only) or preliminary */
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProgramReport"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/scope": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The programs, courses and sections the caller may report on for the term (the
+         *     report filter bar, UI design §11.1).
+         */
+        get: {
+            parameters: {
+                query: {
+                    term: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReportScope"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /** The section report (AC-29.5): full-detail viewers of the section only (BR-R09). */
+        get: {
+            parameters: {
+                query?: {
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SectionReport"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/section-groups": {
         parameters: {
             query?: never;
@@ -4329,7 +4521,7 @@ export interface components {
             n: number;
             statistics: components["schemas"]["CloStatistics"] | null;
             status: string;
-            targets: components["schemas"]["CloTargets1"] | null;
+            targets: components["schemas"]["PreviewTargets"] | null;
         };
         CloStatistics: {
             maximum: string;
@@ -4342,14 +4534,6 @@ export interface components {
         CloTargets: {
             history: components["schemas"]["TargetHistory"][];
             targets: components["schemas"]["Targets"];
-        };
-        CloTargets1: {
-            at_or_above_share: string;
-            mean_met: boolean;
-            mean_target: string;
-            observation_threshold: string;
-            percentage_met: boolean;
-            percentage_target: string;
         };
         CloText: {
             code: string;
@@ -4509,6 +4693,24 @@ export interface components {
             subject: string;
             title: string;
             version: number;
+        };
+        CourseReport: {
+            basis: string;
+            clos: components["schemas"]["_CourseClo"][];
+            course: string;
+            course_id: number;
+            like_for_like: boolean;
+            limitations: string;
+            methodology_version: string;
+            note: string | null;
+            sessions: boolean;
+            term: string;
+            term_id: number;
+            title: string;
+            units: components["schemas"]["_CourseUnit"][];
+            /** @description full, instructor or restricted */
+            viewer: string;
+            withheld: components["schemas"]["_Withheld"][];
         };
         CourseUpdate: {
             credits?: string;
@@ -5100,6 +5302,14 @@ export interface components {
             rescaled: string[];
             rescored: string[];
         };
+        PreviewTargets: {
+            at_or_above_share: string;
+            mean_met: boolean;
+            mean_target: string;
+            observation_threshold: string;
+            percentage_met: boolean;
+            percentage_target: string;
+        };
         Program: {
             code: string;
             id: number;
@@ -5120,6 +5330,23 @@ export interface components {
         ProgramRef: {
             code: string;
             id: number;
+        };
+        ProgramReport: {
+            basis: string;
+            caution: string;
+            contributing_courses: components["schemas"]["_ContributingCourse"][];
+            coverage_map: components["schemas"]["_MapCell"][];
+            limitations: string;
+            methodology_version: string;
+            plos: components["schemas"]["_Plo"][];
+            program: string;
+            program_id: number;
+            program_name: string;
+            sessions: boolean;
+            term: string;
+            term_id: number;
+            unit_counts: components["schemas"]["_UnitCount"][];
+            units: components["schemas"]["_UnitState"][];
         };
         ProgramSummary: {
             can_manage: boolean;
@@ -5166,6 +5393,11 @@ export interface components {
             count: number;
             reason: string;
         };
+        ReportScope: {
+            courses: components["schemas"]["_Option"][];
+            programs: components["schemas"]["_Option"][];
+            units: components["schemas"]["_Option"][];
+        };
         RequiredInput: {
             /**
              * @description Required when marking not required; do not include student information
@@ -5176,6 +5408,28 @@ export interface components {
         };
         ResponsibleInput: {
             program_id: number | null;
+        };
+        ResultCard: {
+            attainment: string | null;
+            attainment_display: string | null;
+            categories: components["schemas"]["_Share"][];
+            configuration: components["schemas"]["_Configuration"];
+            contribution: components["schemas"]["_Contribution"] | null;
+            coverage: components["schemas"]["_Coverage"] | null;
+            datasets: number | null;
+            diagnostic: components["schemas"]["_Diagnostic"] | null;
+            distribution: components["schemas"]["_Value"][];
+            /** @description The evidence versions pooled; full-detail viewers only */
+            evidence_version_ids: number[] | null;
+            low_n: boolean | null;
+            /** @description Observations */
+            n: number | null;
+            small_population: boolean | null;
+            statistics: components["schemas"]["_Stats"] | null;
+            /** @description calculated, incomplete_coverage, insufficient_evidence, not_assessed or suppressed */
+            status: string;
+            suppressed?: string;
+            targets: components["schemas"]["_Targets"] | null;
         };
         ReviewInput: {
             clo_id: number;
@@ -5286,6 +5540,19 @@ export interface components {
             label: string;
             preliminary: boolean;
             unit_id: number;
+        };
+        SectionReport: {
+            basis: string;
+            clos: components["schemas"]["_SectionClo"][];
+            course_id: number;
+            /** @description False when the basis excludes the unit */
+            included: boolean;
+            label: string;
+            limitations: string;
+            methodology_version: string;
+            status: string;
+            unit_id: number;
+            withheld: boolean;
         };
         SectionUpdate: {
             canvas_section_id?: string | null;
@@ -5596,6 +5863,229 @@ export interface components {
         };
         WithheldInput: {
             instrument_names: string[];
+        };
+        _Breakdown: {
+            attainment: string | null;
+            attainment_display: string | null;
+            label: string;
+            n: number | null;
+            small_population: boolean;
+            status: string;
+            suppressed?: string;
+            unit_id: number | null;
+        };
+        _Category: {
+            label: string;
+            lower_bound: string;
+        };
+        _Configuration: {
+            categories: components["schemas"]["_Category"][];
+            course_share_threshold: string;
+            diagnostic_difference_threshold: string;
+            instrument_share_threshold: string;
+            low_n_threshold: number;
+            mean_target: string;
+            methodology_version: string;
+            observation_threshold: string;
+            percentage_target: string;
+        };
+        _ContributingCourse: {
+            course: string;
+            course_id: number;
+            shared_with: string[];
+        };
+        _Contribution: {
+            clos: string[];
+            course_lines?: components["schemas"]["_CourseLine"][];
+            course_threshold: string;
+            courses: components["schemas"]["_CourseShare"][];
+            dichotomous_share: string | null;
+            instrument_threshold: string;
+            instrument_warning_unattributed?: boolean;
+            instruments: components["schemas"]["_InstrumentShare"][];
+        };
+        _CourseClo: {
+            card: components["schemas"]["ResultCard"];
+            clo_id: number;
+            code: string;
+            description: string;
+            units: components["schemas"]["_Breakdown"][];
+        };
+        _CourseLine: {
+            course: string;
+            course_id: number;
+            group_graded: boolean;
+            n: number | null;
+            share: string | null;
+            summary: string;
+        };
+        _CourseShare: {
+            course: string;
+            course_id: number;
+            n: number | null;
+            share: string | null;
+            suppressed?: string;
+            warning: boolean;
+        };
+        _CourseUnit: {
+            instruments: components["schemas"]["_UnitInstrument"][];
+            label: string;
+            n: number;
+            status: string;
+            unit_id: number;
+        };
+        _Coverage: {
+            assessed: number;
+            expected: number | null;
+            expected_assessed: number | null;
+            mapped: number;
+        };
+        _Dataset: {
+            component: string;
+            mean_display: string | null;
+            n: number;
+        };
+        _Diagnostic: {
+            clos: components["schemas"]["_DiagnosticClo"][];
+            difference_display: string | null;
+            difference_threshold: string;
+            flagged: boolean | null;
+            low_n_threshold: number;
+            suppressed?: string;
+            value: string | null;
+            value_display: string | null;
+        };
+        _DiagnosticClo: {
+            attainment_display: string | null;
+            clo: string;
+            clo_id: number;
+            low_n: boolean;
+            n: number | null;
+            suppressed?: string;
+        };
+        _InstrumentShare: {
+            components: number;
+            course: string;
+            course_id: number;
+            group_graded: boolean;
+            n: number;
+            name: string;
+            selection_mode: string | null;
+            share: string | null;
+            unit: string;
+            unit_id: number;
+            warning: boolean;
+        };
+        _MapCell: {
+            addressed: boolean;
+            clo: string;
+            clo_id: number;
+            course_id: number;
+            evidence_collected: boolean;
+            expected: boolean;
+            plo_id: number;
+        };
+        _Option: {
+            id: number;
+            label: string;
+        };
+        _Plo: {
+            card: components["schemas"]["ResultCard"];
+            code: string;
+            outcome_codes: string[];
+            plo_id: number;
+            /** @description Units contributing */
+            sections: number;
+            title: string;
+            trace: components["schemas"]["_TraceClo"][];
+            withheld_sections: number;
+        };
+        _SectionClo: {
+            card: components["schemas"]["ResultCard"];
+            clo_id: number;
+            code: string;
+            description: string;
+            exclusions: {
+                [key: string]: number;
+            };
+        };
+        _Share: {
+            count: number;
+            label: string;
+            share: string;
+        };
+        _Stats: {
+            maximum: string;
+            median: string;
+            minimum: string;
+            q1: string;
+            q3: string;
+            sd: string;
+        };
+        _Targets: {
+            at_or_above_share: string;
+            mean_met: boolean;
+            mean_target: string;
+            observation_threshold: string;
+            percentage_met: boolean;
+            percentage_target: string;
+        };
+        _TraceClo: {
+            attainment: string | null;
+            attainment_display: string | null;
+            clo_id: number;
+            code: string;
+            course: string;
+            course_id: number;
+            n: number | null;
+            restricted?: boolean;
+            sections: components["schemas"]["_TraceSection"][];
+            shared_with: string[];
+            small_population: boolean;
+            status: string;
+            suppressed?: string;
+        };
+        _TraceInstrument: {
+            datasets: components["schemas"]["_Dataset"][];
+            n: number;
+            name: string;
+            selection_mode: string;
+        };
+        _TraceSection: {
+            attainment: string | null;
+            attainment_display: string | null;
+            instruments: components["schemas"]["_TraceInstrument"][];
+            label: string;
+            n: number | null;
+            small_population: boolean;
+            status: string;
+            suppressed?: string;
+            unit_id: number;
+        };
+        _UnitCount: {
+            course_id: number;
+            evidence: number;
+            never_imported: number;
+            withheld: number;
+        };
+        _UnitInstrument: {
+            n: number;
+            name: string;
+        };
+        _UnitState: {
+            course_id: number;
+            label: string;
+            /** @description evidence, withheld or never_imported */
+            state: string;
+            unit_id: number;
+        };
+        _Value: {
+            count: number;
+            value: string;
+        };
+        _Withheld: {
+            label: string;
+            unit_id: number | null;
         };
     };
     responses: {
