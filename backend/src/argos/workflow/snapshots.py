@@ -32,6 +32,7 @@ from sqlalchemy import Connection, Engine, bindparam, text
 
 from argos import engine as calc
 from argos.audit import service as audit
+from argos.curriculum.common import in_effect_sql, term_sequence
 from argos.errors import Conflict, Invalid, NotFound
 from argos.reporting import model as report_model
 from argos.reporting import reports
@@ -179,6 +180,7 @@ def manifest(
     pooled = {i for p in model_["plos"] for i in p["card"]["evidence_version_ids"] or []}
     evidence: dict[int, dict[str, Any]] = {}
     clo_versions: set[int] = set()
+    by_clo: dict[int, set[int]] = {}
     mapping_versions: set[int] = set()
     instrument_versions: set[int] = set()
     paths: dict[str, set[int]] = {
@@ -216,6 +218,7 @@ def manifest(
                 "selection_mode": r.selection_mode,
             }
             clo_versions.add(r.clo_version_id)
+            by_clo.setdefault(r.clo_id, set()).add(r.clo_version_id)
             mapping_versions.add(r.mapping_version_id)
             instrument_versions.add(r.instrument_version_id)
         for key, ids in resolution.path_versions(conn, program_id, u).items():
@@ -237,6 +240,17 @@ def manifest(
         )
         for p in model_["plos"]
         for t in p["trace"]
+    }
+    # AC-28.3: the version of every reported PLO, and every version each CLO's evidence read,
+    # by outcome, so reports listed together can be compared definition by definition.
+    plo_in_effect = {
+        str(p["plo_id"]): int(
+            conn.execute(
+                text("SELECT " + in_effect_sql("plo_version", "x", ":plo")),
+                {"plo": p["plo_id"], "seq": term_sequence(conn, period.term_id), "rev": rev},
+            ).scalar_one()
+        )
+        for p in model_["plos"]
     }
     terms = conn.execute(
         text(
@@ -265,6 +279,10 @@ def manifest(
         "expected_clos": sorted(reports.expected_clos(conn, program_id, period.term_id)),
         "methodology_version": calc.METHODOLOGY_VERSION,
         "values": {"plos": plo_values, "clos": clo_values},
+        "outcome_versions": {
+            "plos": plo_in_effect,
+            "clos": {str(c): sorted(v) for c, v in sorted(by_clo.items())},
+        },
     }
 
 
@@ -451,39 +469,69 @@ def list_snapshots(conn: Connection, program_id: int) -> list[dict[str, Any]]:
     ).all()
     out = [_summary(r) for r in rows]
     # AC-28.3: reports listed together are labelled when their outcome definitions or
-    # methodology differ from the newest one's.
+    # methodology differ from the newest one's, and when one combines several versions of
+    # an outcome's definition.
     definitions = [_definitions(conn, int(r.id)) for r in rows]
     for item, mine in zip(out, definitions, strict=True):
-        newest = definitions[0]
         item["definitions_differ"] = item["methodology_version"] != out[0][
             "methodology_version"
-        ] or any(newest[k] != v for k, v in mine.items() if k in newest)
+        ] or _differ(conn, mine, definitions[0])
+        item["mixed_definitions"] = any(len(v) > 1 for v in mine["clos"].values())
     return out
 
 
-def _definitions(conn: Connection, snapshot_id: int) -> dict[str, int]:
-    """The CLO and PLO version each outcome of the snapshot used, by outcome."""
+def _definitions(conn: Connection, snapshot_id: int) -> dict[str, dict[int, Any]]:
+    """The version of each reported PLO, and the versions each CLO's evidence read."""
     recorded = _load(
         conn.execute(
             text("SELECT manifest FROM program_report_snapshot WHERE id = :s"), {"s": snapshot_id}
         ).scalar_one()
     )
-    out: dict[str, int] = {}
-    for table, column, key in (
-        ("clo_version", "clo_id", "clo_versions"),
-        ("plo_version", "plo_id", "plo_versions"),
-    ):
-        ids = recorded.get(key) or []
-        if not ids:
-            continue
+    found = recorded.get("outcome_versions") or {}
+    return {
+        "plos": {int(k): int(v) for k, v in (found.get("plos") or {}).items()},
+        "clos": {
+            int(k): frozenset(int(x) for x in v) for k, v in (found.get("clos") or {}).items()
+        },
+    }
+
+
+def _replaced(conn: Connection, table: str, column: str, ids: set[int]) -> dict[int, int]:
+    """Outcome → the outcome it replaces, for those that replace one (BR-R14)."""
+    if not ids:
+        return {}
+    return {
+        int(r.id): int(r.replaced)
         for r in conn.execute(
-            text(f"SELECT id, {column} AS outcome FROM {table} WHERE id IN :ids").bindparams(  # noqa: S608
-                bindparam("ids", expanding=True)
-            ),
-            {"ids": ids},
-        ).all():
-            out[f"{column}:{int(r.outcome)}"] = int(r.id)
-    return out
+            text(
+                f"SELECT id, {column} AS replaced FROM {table}"  # noqa: S608
+                f" WHERE id IN :ids AND {column} IS NOT NULL"
+            ).bindparams(bindparam("ids", expanding=True)),
+            {"ids": sorted(ids)},
+        ).all()
+    }
+
+
+def _differ(conn: Connection, a: dict[str, dict[int, Any]], b: dict[str, dict[int, Any]]) -> bool:
+    """Whether two reports' outcome definitions differ (AC-28.3):
+
+    - the program's PLOs: a different set of PLOs (a replacement is a new PLO), or a
+      different version of any PLO;
+    - CLOs: a different set of versions for a CLO both report on, or a CLO in one that
+      replaces, or is replaced by, a CLO in the other. A CLO reported in only one of them,
+      with no replacement link, is a difference of coverage (its course was not assessed),
+      not of definition."""
+    if a["plos"] != b["plos"]:
+        return True
+    shared = set(a["clos"]) & set(b["clos"])
+    if any(a["clos"][c] != b["clos"][c] for c in shared):
+        return True
+    only_a, only_b = set(a["clos"]) - shared, set(b["clos"]) - shared
+    links = _replaced(conn, "clo", "replaces_clo_id", only_a | only_b)
+    return any(
+        (c in only_a and links.get(c) in b["clos"]) or (c in only_b and links.get(c) in a["clos"])
+        for c in links
+    )
 
 
 def get(conn: Connection, snapshot_id: int) -> dict[str, Any]:
@@ -509,9 +557,38 @@ def _load(value: Any) -> dict[str, Any]:
     return copy.deepcopy(json.loads(value) if isinstance(value, (str, bytes)) else value)
 
 
+def recorded_scope(recorded: dict[str, Any]) -> Period:
+    """The scope a snapshot was finalized over, from its manifest: the period's terms as they
+    were then. The period itself may have been edited since (REV-041 I8-001)."""
+    terms = recorded["terms"]
+    base = next(int(t["term_id"]) for t in terms if not t["session"])
+    sessions = [int(t["term_id"]) for t in terms if t["session"]]
+    period = recorded["period"]
+    return Period(
+        int(period["id"]), period["code"], period["name"], base, [base, *sessions], bool(sessions)
+    )
+
+
 def reproduction(conn: Connection, snapshot_id: int) -> dict[str, Any]:
-    """The reproduction check for a stored snapshot (architecture §10.4; AC-28.2)."""
+    """The reproduction check for a stored snapshot (architecture §10.4; AC-28.2), over the
+    scope the manifest records."""
     found = get(conn, snapshot_id)
-    period = period_scope(conn, found["period_id"])
+    period = recorded_scope(found["manifest"])
     differences = reproduce(conn, found["program_id"], period, found["model"], found["manifest"])
     return {"snapshot_id": snapshot_id, "reproduces": not differences, "differences": differences}
+
+
+def for_term(conn: Connection, term_id: int) -> list[tuple[int, int]]:
+    """(snapshot, program) of every snapshot whose report covers the term, with or without
+    its sessions: the finalized reports a viewer's suppression must agree with (D-129;
+    REV-041 I8-002)."""
+    return [
+        (int(r.id), int(r.program_id))
+        for r in conn.execute(
+            text(
+                "SELECT id, program_id FROM program_report_snapshot"
+                " WHERE JSON_EXTRACT(report_model, '$.term_id') = :t ORDER BY id"
+            ),
+            {"t": term_id},
+        ).all()
+    ]

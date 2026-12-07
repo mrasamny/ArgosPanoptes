@@ -6287,6 +6287,8 @@ export interface components {
             finalized_by: string;
             id: number;
             methodology_version: string;
+            /** @description It combines results read under several versions of a CLO's definition (AC-28.3) */
+            mixed_definitions?: boolean;
             period: string;
             period_id: number;
             program_id: number;
@@ -6305,6 +6307,8 @@ export interface components {
             finalized_by: string;
             id: number;
             methodology_version: string;
+            /** @description It combines results read under several versions of a CLO's definition (AC-28.3) */
+            mixed_definitions?: boolean;
             period: string;
             period_id: number;
             program_id: number;

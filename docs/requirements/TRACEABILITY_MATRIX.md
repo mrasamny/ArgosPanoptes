@@ -651,3 +651,6 @@ Backend paths are under `tests/api/`; `test_workflow.py` is abbreviated **W**. "
 | AC-03.1, AC-03.3, AC-03.4 | Re-run for every I-8 operation | W: refusals throughout; `test_admin_reference.py`: workflow and program-report finalization are Director actions in the AC-03.3 sweep, and every other write still refuses non-Administrators |
 | AC-34.1 | Part: every workflow transition and reassignment, and program report finalization | Audit assertions in W |
 | NFR-USA-004 (I-8 screens) | axe-core: no violations | e2e: Home with tasks, the submit dialog, the submitted workspace, the review queue, the finalize dialog, the history |
+| REV-041 I8-001 (AC-28.2: reproduction after a period edit) | Complete | W: `test_i8_001_reproduction_uses_the_recorded_scope_after_the_period_changes` |
+| REV-041 I8-002 (BR-R09, D-129: snapshots and live reports) | Complete | W: `test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses` |
+| REV-041 I8-003 (AC-28.3: replacements and combined versions) | Complete | W: `test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled` |

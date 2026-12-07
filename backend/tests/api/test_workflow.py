@@ -3,6 +3,7 @@ report snapshots with their reproduction (US-28). Synthetic data only."""
 
 from __future__ import annotations
 
+import json
 import secrets
 from fractions import Fraction
 from typing import Any
@@ -675,8 +676,6 @@ def test_ac_28_1_28_2_a_snapshot_is_immutable_and_reproduces_after_later_changes
             ),
             {"s": snap["id"]},
         ).one()
-    import json
-
     m = json.loads(manifest)
     assert [t["term_id"] for t in m["terms"]] == [w.fall["id"]]
     assert sorted(u["unit_id"] for u in m["units"]) == sorted([units["201"], units["310"]])
@@ -929,3 +928,202 @@ def test_ac_28_3_reports_under_different_definitions_are_labelled(
         )
     listed = _ok(_get(director, f"/api/v1/reports/programs/{w.cs}/snapshots"), 200)
     assert [(s["id"], s["definitions_differ"]) for s in listed] == [(ids[1], False), (ids[0], True)]
+
+
+# --- REV-041 --------------------------------------------------------------------------------
+
+
+def _finalize_report(director: FlaskClient, dh: dict, program: int, period: int) -> dict:
+    return _ok(
+        director.post(
+            f"/api/v1/reports/programs/{program}/snapshots",
+            json={"period_id": period},
+            headers=dh,
+            base_url=HTTPS,
+        )
+    )
+
+
+def test_i8_001_reproduction_uses_the_recorded_scope_after_the_period_changes(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """A snapshot over Fall and one of its sessions still reproduces after an Administrator
+    removes the session from the period, or makes the period span two terms."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    session = _ok(
+        _post(
+            w.admin,
+            "/api/v1/terms",
+            {
+                "parent_term_id": w.fall["id"],
+                "code": f"S{secrets.token_hex(3)}",
+                "name": "Fall I",
+                "academic_year": "2025-2026",
+                "start_date": "2025-08-25",
+                "end_date": "2025-10-17",
+            },
+            w.h,
+        )
+    )["id"]
+    course = lab.course("201")
+    clo = lab.clo("CLO 1", course)
+    lab.link(clo, lab.plo("PLO 1"))
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    for number, term, freqs in (("01", w.fall["id"], {"4": 10}), ("80", session, {"2": 6})):
+        unit = lab.section(course, number, term)
+        _ready(lab, unit, clo, freqs)
+        _ok(_act(lab.teacher, lab.h, unit, "submit"), 200)
+        _ok(_act(director, dh, unit, "finalize"), 200)
+    period = _period(w, [session])
+    snap = _finalize_report(director, dh, w.cs, period)
+    detail = _ok(_get(w.admin, f"/api/v1/reports/snapshots/{snap['id']}"), 200)
+    assert _plo_named(detail["report"], "PLO 1")["card"]["attainment"] == "13/4"  # 52/16
+
+    def edit(term_ids: list[int]) -> None:
+        current = next(p for p in _ok(_get(w.admin, "/api/v1/periods"), 200) if p["id"] == period)
+        _ok(
+            w.admin.patch(
+                f"/api/v1/periods/{period}",
+                json={"term_ids": term_ids},
+                headers={**w.h, "If-Match": str(current["version"])},
+                base_url=HTTPS,
+            ),
+            200,
+        )
+
+    check = f"/api/v1/reports/snapshots/{snap['id']}/reproduction"
+    for term_ids in ([w.fall["id"]], [w.fall["id"], w.spring["id"]]):
+        edit(term_ids)
+        assert _ok(_get(w.admin, check), 200) == {
+            "snapshot_id": snap["id"],
+            "reproduces": True,
+            "differences": [],
+        }
+
+
+def test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """D-129 across time: the Fall snapshot hides CSC 320 (N 4) and CSC 310 as its
+    complement. CSC 320 is then reopened and refinalized with N 6, so today's reports need
+    no suppression. A restricted viewer must still not see CSC 310 in its course report,
+    or (206 − 160 − 36)/(56 − 40 − 12) = 2.50 recovers the old CSC 320 result."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    units = _ac_15_4(lab)
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    reader, _, _ = _cs_director(w, app, sign_in_as, access="read")
+    for k in ("201", "310", "320"):
+        _ok(_act(lab.teacher, lab.h, units[k], "submit"), 200)
+        _ok(_act(director, dh, units[k], "finalize"), 200)
+    old = _finalize_report(director, dh, w.cs, _period(w))
+
+    _ok(_act(director, dh, units["320"], "reopen", {"reason": "Late enrolments."}), 200)
+    lab.evidence(
+        units["320"],
+        6,
+        instr("Exam", comp("Total", {"2.5": 6}, max_score="5"), on_change="replace"),
+    )
+    _ok(_act(lab.teacher, lab.h, units["320"], "submit"), 200)
+    _ok(_act(director, dh, units["320"], "finalize"), 200)
+
+    fall = w.fall["id"]
+    live = _ok(_report(reader, "programs", w.cs, fall, basis="official"), 200)
+    trace = {t["course"].split(" ")[1]: t for t in _plo_named(live, "PLO 2")["trace"]}
+    snapshot = _ok(_get(reader, f"/api/v1/reports/snapshots/{old['id']}"), 200)
+    courses = {
+        c["course"].split(" ")[1]: c
+        for c in _plo_named(snapshot["report"], "PLO 2")["card"]["contribution"]["courses"]
+    }
+    assert courses["320"]["n"] is None and courses["310"]["n"] is None
+    assert courses["201"]["n"] == 40
+    for basis in ("official", "preliminary"):
+        card = _ok(_report(reader, "courses", trace["310"]["course_id"], fall, basis=basis), 200)[
+            "clos"
+        ][0]["card"]
+        assert (card["attainment"], card.get("suppressed")) == (
+            None,
+            "Suppressed to protect a small group",
+        ), basis
+    # The live program report agrees: CSC 310 is hidden there too.
+    assert trace["310"]["attainment"] is None
+
+
+def test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    course = lab.course("201")
+    clo = lab.clo("CLO 1", course)
+    plo = lab.plo("PLO 1")
+    lab.link(clo, plo)
+    director, dh, director_id = _cs_director(w, app, sign_in_as)
+    ids = []
+    for term in (w.fall, w.spring):
+        if term is w.spring:
+            # A replacement is a new PLO identity (BR-R14); the CLO is mapped to it.
+            replacement = _ok(
+                _post(
+                    director,
+                    f"/api/v1/plos/{plo}/changes",
+                    {
+                        "change_class": "replacement",
+                        "code": "PLO 1",
+                        "title": "Replacement",
+                        "description": "Replacement.",
+                        "effective_from_term_id": w.spring["id"],
+                    },
+                    dh,
+                )
+            )["replacement_id"]
+            _ok(_map(w, director, dh, w.cs, clo, replacement, term=w.spring["id"]))
+        unit = lab.section(course, "01", term["id"])
+        _ready(lab, unit, clo, {"4": 10})
+        _ok(_act(lab.teacher, lab.h, unit, "submit"), 200)
+        _ok(_act(director, dh, unit, "finalize"), 200)
+        period = _ok(
+            _post(
+                w.admin,
+                "/api/v1/periods",
+                {
+                    "code": f"P{secrets.token_hex(4)}",
+                    "name": term["name"],
+                    "term_ids": [term["id"]],
+                },
+                w.h,
+            )
+        )["id"]
+        ids.append(_finalize_report(director, dh, w.cs, period)["id"])
+    listed = _ok(_get(director, f"/api/v1/reports/programs/{w.cs}/snapshots"), 200)
+    assert [(s["id"], s["definitions_differ"]) for s in listed] == [(ids[1], False), (ids[0], True)]
+    assert not any(s["mixed_definitions"] for s in listed)
+
+    # A report whose CLO evidence read two versions of the CLO is labelled as combining them.
+    # (Within one term, the API admits no such report, so the manifest is written directly.)
+    with app_engine.begin() as conn:
+        row = conn.execute(
+            text(
+                "SELECT period_id, methodology_version_id FROM program_report_snapshot"
+                " WHERE id = :s"
+            ),
+            {"s": ids[0]},
+        ).one()
+        conn.execute(
+            text(
+                "INSERT INTO program_report_snapshot (program_id, period_id,"
+                " methodology_version_id, finalized_by, finalized_at, report_model, manifest,"
+                " content_sha256) VALUES (:p, :pe, :m, :u, '2000-01-01', '{}', :mf, :h)"
+            ),
+            {
+                "p": w.cs,
+                "pe": row.period_id,
+                "m": row.methodology_version_id,
+                "u": director_id,
+                "mf": json.dumps({"outcome_versions": {"plos": {}, "clos": {str(clo): [1, 2]}}}),
+                "h": b"0" * 32,
+            },
+        )
+    listed = _ok(_get(director, f"/api/v1/reports/programs/{w.cs}/snapshots"), 200)
+    assert listed[-1]["mixed_definitions"] is True

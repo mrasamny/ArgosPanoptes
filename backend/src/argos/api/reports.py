@@ -464,8 +464,10 @@ def _hidden_courses(
 ) -> dict[int, str]:
     """The restricted courses hidden for this viewer in every report for the scope (D-129):
     computed over every program report the viewer may read, whatever the program's current
-    status: a discontinued program's report stays readable (REV-040). Administrators see
-    everything, so nothing is computed for them."""
+    status: a discontinued program's report stays readable (REV-040), and every finalized
+    report (snapshot) of the term the viewer may read, whatever its sessions setting or
+    basis, since an older snapshot can be combined with today's reports (REV-041 I8-002).
+    Administrators see everything, so nothing is computed for them."""
     if viewer.all_courses:
         return {}
     models = dict(known or {})
@@ -486,6 +488,9 @@ def _hidden_courses(
             for c in (p["card"].get("contribution") or {}).get("courses", [])
         }
     )
+    for snapshot_id, pid in snapshots.for_term(conn, int(query["term"])):
+        if authorize(g.principal, "report.program.view", positions.program(conn, pid)):
+            extra = [*(extra or []), snapshots.get(conn, snapshot_id)["model"]]
     every = list(models.values()) + list(extra or [])
     courses = sorted(
         set(courses)
@@ -643,6 +648,13 @@ class SnapshotSummary(Schema):
     reissued = fields.Boolean(required=True)
     reissue_note = fields.String(allow_none=True, required=True)
     sha256 = fields.String(required=True)
+    mixed_definitions = fields.Boolean(
+        dump_default=False,
+        metadata={
+            "description": "It combines results read under several versions of a CLO's"
+            " definition (AC-28.3)"
+        },
+    )
     definitions_differ = fields.Boolean(
         dump_default=False,
         metadata={

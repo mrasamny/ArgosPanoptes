@@ -68,7 +68,7 @@ export function Finalized({ program, term }: { program: number; term: number }) 
                   <td>{s.units}</td>
                   <td>{s.methodology_version}</td>
                   <td>
-                    {[s.reissued ? "Reissued: amended under the small-population rule" : "", s.definitions_differ ? "Outcome definitions or methodology differ from the newest report: compare with care" : ""]
+                    {[s.reissued ? "Reissued: amended under the small-population rule" : "", s.definitions_differ ? "Outcome definitions or methodology differ from the newest report: compare with care" : "", s.mixed_definitions ? "Combines results read under different versions of a CLO's definition" : ""]
                       .filter(Boolean)
                       .join(" · ") || "—"}
                   </td>

@@ -6,7 +6,7 @@
 | Branch | `impl/i-8-workflow` (from `main` at `53a5f23`) |
 | Date | 2026-12-07 |
 | Author | Claude Code (development agent) |
-| Status | Complete; ready for Codex review |
+| Status | Revised after REV-041; ready for follow-up review |
 
 ## 1. Work Completed
 
@@ -91,7 +91,7 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **416 passed** (13 new) |
+| Backend: pytest against MySQL 8.4 | **419 passed** (13 new; 3 added after REV-041) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **70 passed** (7 new; 2 existing tests updated) |
 | Frontend: ESLint, `tsc` | Clean |
@@ -144,10 +144,15 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 - **Tasks still to come:** findings flagged for review (I-9) and corrections not yet recorded (I-10). There are no email notifications in the MVP (AC-27.7).
 - **The Administrator dashboard** shows the task list ("Attention"). The terms, users and audit summaries of UI design §5.3 are reached through Admin, and the Director dashboard's "curriculum health" line through the curriculum map; neither is repeated on Home.
 - **Official reports and the report revision.** As in I-7, an official report reads its metadata, and now its configured values, at the latest finalization revision among the term's finalized units. Finalizing a section of another program can therefore make a value revised since then appear in this program's live official report. Snapshots are unaffected: they pin their own revision.
-- **Cost.** Finalizing builds the report twice (the model and the reproduction) plus the manifest. Each restricted viewer's snapshot read also builds their readable live reports (D-129). Both go to the I-12 load test (architecture §15: finalization ≤ 30 s).
+- **Cost.** Finalizing builds the report twice (the model and the reproduction) plus the manifest. Each restricted viewer's live or snapshot read also builds their readable live reports and loads the term's readable snapshots (D-129; REV-041 I8-002). Both go to the I-12 load test (architecture §15: finalization ≤ 30 s).
 - **The fallback test** narrows the eligible-Director lookup to the test's own users, because the shared test database keeps institution-wide Directors created by other tests. The query itself is tested unnarrowed in the same test.
 
 ## 8. Outstanding Questions and Actions for the Owner
+
+- **REV-041** (`docs/reviews/REV-041-RESPONSE.md`): all three findings corrected; no owner decision needed.
+  - Reproduction uses the manifest's recorded scope (I8-001).
+  - Suppression covers the viewer's readable snapshots of the term (I8-002).
+  - Definitions are compared over complete PLO sets, CLO versions and replacements, and a report combining CLO versions is labelled (I8-003).
 
 - **Return during the fallback (clarification, not blocking).** When no Director of the responsible program can act, an Administrator may finalize but, under the matrix, not return the assessment for revision. If you want the Administrator to be able to return it in that case, it is a one-line rule change. As built, the matrix applies.
 - Confirmation of the clarifications in §5, particularly item 1 (reassignment) and item 5 (single-term periods).
