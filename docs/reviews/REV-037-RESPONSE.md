@@ -85,7 +85,7 @@ Official attainment is 5, the diagnostic 5 (difference 0.00) and the CLO's N 10,
 | Frontend: Vitest | **63 passed** |
 | Frontend: ESLint, `tsc`, production build | Clean |
 | End-to-end on Chromium | **13 passed**. On a first run, the I-5 privacy case AC-13.12 case 3 was reported flaky and passed on retry; it is unrelated to these changes, and a second full run passed without retries. |
-| CI | Recorded in `I-7-REPORT.md` §10 after the push |
+| CI | **Passed:** run 47735180365 at `cb37552` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 
