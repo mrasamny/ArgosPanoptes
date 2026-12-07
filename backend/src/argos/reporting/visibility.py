@@ -128,22 +128,25 @@ def _suppress_set(nodes: list[dict[str, Any]]) -> None:
             _hide(rest[0], COMPLEMENTARY)
 
 
-def _diagnostic(card: dict[str, Any], hidden: dict[int, str]) -> None:
-    """The diagnostic is the unweighted mean of its CLO rows, so a hidden CLO must be hidden
-    there too, the same CLOs as in the trace; and when only one assessed CLO is hidden, the
-    diagnostic itself would reveal it (2 × mean − the others), so its value, difference and
-    flag are withheld as well (REV-037 I7-001)."""
+def _diagnostic(card: dict[str, Any], hidden: dict[int, str], unknown: set[int]) -> None:
+    """The diagnostic is the unweighted mean of its CLO rows. Rows hidden in the trace are
+    hidden here too. When exactly one assessed row is unknown to the viewer in every report
+    they may read (this one and the course reports), the mean would reveal it, so the
+    diagnostic's value, difference and flag are withheld as well (REV-037, REV-038 I7-001).
+    With two or more unknown, only their combined mean can be derived (as AC-31.1)."""
     diag = card.get("diagnostic")
     if not diag:
         return
-    assessed_hidden = 0
+    unknown_assessed = 0
     for row in diag["clos"]:
+        assessed = (row["n"] or 0) > 0
+        if row["clo_id"] in unknown and assessed:
+            unknown_assessed += 1
         if row["clo_id"] in hidden:
-            assessed_hidden += 1 if (row["n"] or 0) > 0 else 0
             row["n"] = None
             row["attainment_display"] = None
             row["suppressed"] = hidden[row["clo_id"]]
-    if assessed_hidden == 1:
+    if unknown_assessed == 1:
         diag["value"] = None
         diag["value_display"] = None
         diag["difference_display"] = None
@@ -151,9 +154,21 @@ def _diagnostic(card: dict[str, Any], hidden: dict[int, str]) -> None:
         diag["suppressed"] = COMPLEMENTARY
 
 
-def _hide_card(card: dict[str, Any]) -> None:
-    """A restricted result below 5 observations: only its suppression is shown."""
-    reason = SUPPRESSED
+def hidden_clos(clo_ns: dict[int, int]) -> dict[int, str]:
+    """The CLOs of one course a restricted viewer may not see, from their course-level N:
+    those below 5 observations and, when exactly one is, the smallest other CLO with
+    observations as its complement (AC-31.1). One rule for the course report and the program
+    report, so neither reveals what the other hides (REV-038 I7-001)."""
+    hidden = {c: SUPPRESSED for c, n in clo_ns.items() if _small(n)}
+    if len(hidden) == 1:
+        rest = sorted((n, c) for c, n in clo_ns.items() if c not in hidden and n > 0)
+        if rest:
+            hidden[rest[0][1]] = COMPLEMENTARY
+    return hidden
+
+
+def _hide_card(card: dict[str, Any], reason: str = SUPPRESSED) -> None:
+    """A restricted result that may not be shown: only its suppression is."""
     keep = {"configuration"}
     for key in list(card):
         if key not in keep:
@@ -166,6 +181,7 @@ def _hide_card(card: dict[str, Any]) -> None:
 
 def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
     out = copy.deepcopy(report)
+    clo_n: dict[int, dict[int, int]] = out.pop("course_clo_n", {})
     for plo in out["plos"]:
         restricted = {t["course_id"] for t in plo["trace"] if not viewer.full(t["course_id"])}
         if plo["card"]["contribution"]:
@@ -181,14 +197,26 @@ def program(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
             if c.get("suppressed")
         }
         nodes = [t for t in plo["trace"] if t["course_id"] in restricted]
+        # What the course report hides for this viewer (the same rule, by course).
+        course_hidden: dict[int, str] = {}
+        for cid in {t["course_id"] for t in nodes}:
+            course_hidden.update(hidden_clos(clo_n.get(cid, {})))
         for t in nodes:
             t["sections"] = []
             t["restricted"] = True
             if t["course_id"] in hidden_courses:
                 _hide(t, SUPPRESSED if _small(t.get("n")) else COMPLEMENTARY)
+            elif t["clo_id"] in course_hidden:
+                _hide(t, course_hidden[t["clo_id"]])
         _suppress_set(nodes)
+        # A CLO is unknown to the viewer when neither this report nor the course report shows
+        # it: hidden by the course rule, or below 5 observations on this PLO's paths.
+        small_here = {t["clo_id"] for t in nodes if (t.get("n") or 0) and _small(t.get("n"))}
+        unknown = set(course_hidden) | small_here
         _diagnostic(
-            plo["card"], {t["clo_id"]: t["suppressed"] for t in nodes if t.get("suppressed")}
+            plo["card"],
+            {t["clo_id"]: t["suppressed"] for t in nodes if t.get("suppressed")},
+            unknown,
         )
     units = []
     counts: dict[int, dict[str, Any]] = {}
@@ -257,7 +285,9 @@ def course(report: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
                 else []
             )
         card["evidence_version_ids"] = None
-        if _small(card.get("n")):
-            _hide_card(card)
+    hidden = hidden_clos({c["clo_id"]: c["card"]["n"] or 0 for c in out["clos"]})
+    for clo in out["clos"]:
+        if clo["clo_id"] in hidden:
+            _hide_card(clo["card"], hidden[clo["clo_id"]])
             clo["units"] = []
     return out

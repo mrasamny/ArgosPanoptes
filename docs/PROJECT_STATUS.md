@@ -26,6 +26,11 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 ## Work Completed
 
+### 2026-12-06 — REV-038 (I-7 follow-up) addressed (`docs/reviews/REV-038-RESPONSE.md`)
+
+- **I7-001 (High), completed:** the course report and the program report hide the same CLOs for a restricted viewer, and the diagnostic is withheld whenever exactly one of its CLOs is unknown to the viewer across both. I7-002 and I7-003 were confirmed resolved.
+- **Tests:** backend 402. No migration.
+
 ### 2026-12-06 — REV-037 (I-7 review) addressed (`docs/reviews/REV-037-RESPONSE.md`)
 
 - **I7-001 (High):** the trace and the diagnostic hide the same CLOs; the diagnostic is withheld when one hidden CLO could be derived from it.
@@ -782,7 +787,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Codex:** follow-up review of REV-037 (`docs/reviews/REV-037-RESPONSE.md`).
+1. **Codex:** follow-up review of REV-038 (`docs/reviews/REV-038-RESPONSE.md`).
 2. **Owner:** approve I-7 and its merge into `main`.
 3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
@@ -888,3 +893,4 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-06 | I-6 approved and merged (D-127) |
 | 2026-12-06 | I-7 Resolution and reports complete; ready for review |
 | 2026-12-06 | REV-037 addressed (I7-001 – I7-003 accepted); I-7 ready for follow-up review |
+| 2026-12-06 | REV-038 addressed (I7-001 completed across reports); I-7 ready for follow-up review |

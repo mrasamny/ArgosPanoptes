@@ -56,7 +56,7 @@ No migration.
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **401 passed** (12 new; 3 added after REV-037) |
+| Backend: pytest against MySQL 8.4 | **402 passed** (13 new; 3 added after REV-037, 1 after REV-038) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
 | Frontend: Vitest | **63 passed** (3 new) |
 | Frontend: ESLint, `tsc`, production build | Clean |
@@ -89,7 +89,7 @@ None of these changes approved behaviour.
 6. **"Sections" on a PLO card** counts the reporting units contributing evidence; withheld sections are counted separately, among courses with a CLO mapped to the PLO.
 7. **The diagnostic's CLO list (m)** contains the CLOs the program maps to the PLO at the term (active, confirmed, course in the curriculum), plus any CLO actually reached. Each CLO's pool holds only evidence whose unit's path reaches the PLO (REV-037 I7-002).
 8. **The report revision** (REV-037 I7-003). Official reports read their metadata (CLOs, PLOs, curriculum, codes, sharing) at the latest finalization revision among their units, and always report a CLO or PLO the evidence reaches, so a later curriculum edit cannot change an official report. Preliminary reports read the current revision.
-9. **The diagnostic and suppression** (REV-037 I7-001). The trace and the diagnostic hide the same CLOs; when a single assessed CLO is hidden, the diagnostic's value, difference and flag are withheld too.
+9. **The diagnostic and suppression** (REV-037, REV-038 I7-001). One rule decides which of a course's CLOs a restricted viewer may not see (below 5, plus a complement), and the course report, the trace and the diagnostic all apply it. When exactly one assessed diagnostic CLO is unknown to the viewer across the course and program reports, the diagnostic's value, difference and flag are withheld.
 
 ## 6. Assumptions
 
@@ -106,6 +106,7 @@ None of these changes approved behaviour.
 ## 8. Outstanding Questions and Actions for the Owner
 
 - **REV-037** (`docs/reviews/REV-037-RESPONSE.md`): all three findings corrected; no owner decision needed.
+- **REV-038** (`docs/reviews/REV-038-RESPONSE.md`): I7-001 completed across reports; no owner decision needed.
 
 - **Clarification 3 (privacy edge case):** decided by the owner (D-128). The PLO total stays visible, and a small restricted course that can be derived from it by a viewer full-detail for every other course is a documented limitation.
 - Optional confirmation of clarifications 2 and 5.
@@ -123,3 +124,4 @@ None of these changes approved behaviour.
 | 47713918310 | `602884b` | Passed | Passed | **Failed:** the reports journey read the section's heading before it had loaded (Firefox) |
 | 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
 | 47735180365 | `cb37552` (REV-037 corrections) | Passed | Passed | Passed |
+| (REV-038) | pending | | | |

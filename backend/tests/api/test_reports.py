@@ -691,6 +691,22 @@ def test_i7_001_the_diagnostic_never_reveals_a_suppressed_clo(
     assert len(hidden) == 2 and all(r["attainment_display"] is None for r in hidden)
     assert diag["value_display"] == "3.00"
 
+    # REV-038: the same Director may also read the course report. It hides the same two CLOs
+    # (the N 4 one, and its complement), so 3 × 3.00 − 4.00 − (the other CLO) cannot be
+    # solved: only their combined mean, 2.50, is derivable.
+    course_view = _ok(_report(director, "courses", shared, w.fall["id"]), 200)
+    assert course_view["viewer"] == "restricted"
+    cards = {c["code"]: c["card"] for c in course_view["clos"]}
+    assert (cards["CLO 1"]["suppressed"], cards["CLO 2"]["suppressed"]) == (
+        "Suppressed (fewer than 5 observations)",
+        "Suppressed to protect a small group",
+    )
+    assert all(c["attainment"] is None and c["n"] is None for c in cards.values())
+    nodes = [t for t in plo_view["trace"] if t["course"].endswith("330")]
+    assert len(nodes) == 2 and all(t["attainment"] is None for t in nodes)
+    visible = [r["attainment_display"] for r in diag["clos"] if r["attainment_display"] is not None]
+    assert visible == ["4.00"]
+
 
 def test_i7_002_the_diagnostic_uses_only_evidence_that_reaches_the_plo(
     world: World, app: Flask, make_user: Any, app_engine: Engine
@@ -753,3 +769,43 @@ def test_i7_003_a_later_discontinuation_does_not_change_an_official_report(
     # The preliminary view follows the curriculum as it is now.
     prelim = _ok(_report(w.admin, "courses", course, w.fall["id"], basis="preliminary"), 200)
     assert prelim["clos"] == []
+
+
+def test_i7_001_course_and_program_hide_the_same_clos(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """REV-038 I7-001. The restricted course has a small CLO mapped to the PLO and a larger CLO
+    that is not. The course report hides both (complement); in the program report the small
+    CLO is the only unknown row, so the diagnostic is withheld."""
+    lab = Lab(world, app, make_user, app_engine)
+    w = world
+    plo = lab.plo("PLO 1")
+    own = lab.course("201")
+    shared = lab.course("330", programs=(w.cs, w.math), responsible=w.math)
+    first = lab.clo("CLO 1", own)
+    lab.link(first, plo)
+    own_unit = lab.section(own, "01")
+    lab.evidence(own_unit, 10, instr("Exam", comp("Total", {"4": 10}, max_score="5")))
+    lab.map(own_unit, "Exam", "Total", first)
+    small, other = lab.clo("CLO 1", shared), lab.clo("CLO 2", shared)
+    lab.link(small, plo)
+    unit = lab.section(shared, "01")
+    lab.evidence(
+        unit,
+        10,
+        instr("Quiz", comp("Total", {"2": 4}, max_score="5")),
+        instr("Lab", comp("Total", {"3": 10}, max_score="5")),
+    )
+    lab.map(unit, "Quiz", "Total", small)
+    lab.map(unit, "Lab", "Total", other)
+    lab.finalize(own_unit, unit)
+    director, _ = w.director(app, sign_in_as, w.cs)
+    course_view = _ok(_report(director, "courses", shared, w.fall["id"]), 200)
+    assert {c["code"]: c["card"]["suppressed"] for c in course_view["clos"]} == {
+        "CLO 1": "Suppressed (fewer than 5 observations)",
+        "CLO 2": "Suppressed to protect a small group",
+    }
+    diag = _plo_named(_ok(_report(director, "programs", w.cs, w.fall["id"]), 200), "PLO 1")["card"][
+        "diagnostic"
+    ]
+    assert diag["value"] is None and diag["suppressed"] == "Suppressed to protect a small group"

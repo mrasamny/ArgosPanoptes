@@ -448,6 +448,19 @@ def _sharing(
     return out
 
 
+def _course_clo_n(
+    reached: list[Reached], data: dict[int, calc.Dataset], clos: dict[int, Any]
+) -> dict[int, dict[int, int]]:
+    sets: dict[int, set[int]] = defaultdict(set)
+    for r in reached:
+        sets[r.clo_id].add(r.evidence_version_id)
+    out: dict[int, dict[int, int]] = defaultdict(dict)
+    for clo_id, c in clos.items():
+        if c.status == "active" or clo_id in sets:
+            out[int(c.course_id)][clo_id] = sum(data[i].n for i in sets.get(clo_id, set()))
+    return dict(out)
+
+
 def program_report(
     conn: Connection, program_id: int, term_id: int, sessions: bool, basis: str
 ) -> dict[str, Any]:
@@ -644,6 +657,10 @@ def program_report(
             }
             for r in all_units
         ],
+        # Course-level N of each reportable CLO, exactly as the course report computes it, so
+        # the visibility filter can hide the same CLOs in both reports (REV-038 I7-001).
+        # Removed by the filter; never serialized.
+        "course_clo_n": _course_clo_n(reached, data, clos),
         "caution": "Results from different programs use different mappings and evidence; they"
         " are not rankings and are not comparable as such.",
     }
