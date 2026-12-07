@@ -680,6 +680,19 @@
         ],
         "type": "object"
       },
+      "CommentBody": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "comment"
+        ],
+        "type": "object"
+      },
       "Commit": {
         "additionalProperties": false,
         "properties": {
@@ -1743,6 +1756,60 @@
         },
         "required": [
           "clo_ids"
+        ],
+        "type": "object"
+      },
+      "FinalizationPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "can_finalize": {
+            "type": "boolean"
+          },
+          "included": {
+            "items": {
+              "$ref": "#/components/schemas/_PreviewUnit"
+            },
+            "type": "array"
+          },
+          "not_included": {
+            "items": {
+              "$ref": "#/components/schemas/_PreviewUnit"
+            },
+            "type": "array"
+          },
+          "not_required": {
+            "type": "integer"
+          },
+          "period": {
+            "type": "string"
+          },
+          "period_id": {
+            "type": "integer"
+          },
+          "program_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "can_finalize",
+          "included",
+          "not_included",
+          "not_required",
+          "period",
+          "period_id",
+          "program_id"
+        ],
+        "type": "object"
+      },
+      "FinalizeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "period_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period_id"
         ],
         "type": "object"
       },
@@ -3058,6 +3125,20 @@
         ],
         "type": "object"
       },
+      "NoteBody": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "default": null,
+            "maxLength": 2000,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "OneTimePassword": {
         "additionalProperties": false,
         "properties": {
@@ -3899,6 +3980,10 @@
           "program_name": {
             "type": "string"
           },
+          "program_status": {
+            "description": "active or discontinued (AC-04.2)",
+            "type": "string"
+          },
           "sessions": {
             "type": "boolean"
           },
@@ -4114,6 +4199,88 @@
         ],
         "type": "object"
       },
+      "QueueItem": {
+        "additionalProperties": false,
+        "properties": {
+          "can_finalize": {
+            "type": "boolean"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "course_title": {
+            "type": "string"
+          },
+          "fallback": {
+            "type": "boolean"
+          },
+          "finalize_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instructors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_by_you": {
+            "type": "boolean"
+          },
+          "unit_id": {
+            "type": "integer"
+          },
+          "warnings": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "can_finalize",
+          "course_id",
+          "course_title",
+          "fallback",
+          "finalize_note",
+          "instructors",
+          "label",
+          "submitted_at",
+          "submitted_by",
+          "submitted_by_you",
+          "unit_id",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "ReasonBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "ReasonCount": {
         "additionalProperties": false,
         "properties": {
@@ -4127,6 +4294,23 @@
         "required": [
           "count",
           "reason"
+        ],
+        "type": "object"
+      },
+      "ReassignBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "user_id"
         ],
         "type": "object"
       },
@@ -4156,6 +4340,29 @@
           "courses",
           "programs",
           "units"
+        ],
+        "type": "object"
+      },
+      "Reproduction": {
+        "additionalProperties": false,
+        "properties": {
+          "differences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reproduces": {
+            "type": "boolean"
+          },
+          "snapshot_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "differences",
+          "reproduces",
+          "snapshot_id"
         ],
         "type": "object"
       },
@@ -5142,6 +5349,132 @@
         ],
         "type": "object"
       },
+      "SnapshotDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "definitions_differ": {
+            "description": "Its outcome definitions or methodology differ from the newest finalized report's (AC-28.3)",
+            "type": "boolean"
+          },
+          "finalized_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finalized_by": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "period_id": {
+            "type": "integer"
+          },
+          "program_id": {
+            "type": "integer"
+          },
+          "reissue_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reissued": {
+            "type": "boolean"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ProgramReport"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "units": {
+            "description": "Sections included",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "finalized_at",
+          "finalized_by",
+          "id",
+          "methodology_version",
+          "period",
+          "period_id",
+          "program_id",
+          "reissue_note",
+          "reissued",
+          "report",
+          "sha256",
+          "units"
+        ],
+        "type": "object"
+      },
+      "SnapshotSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "definitions_differ": {
+            "description": "Its outcome definitions or methodology differ from the newest finalized report's (AC-28.3)",
+            "type": "boolean"
+          },
+          "finalized_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finalized_by": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "methodology_version": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "period_id": {
+            "type": "integer"
+          },
+          "program_id": {
+            "type": "integer"
+          },
+          "reissue_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reissued": {
+            "type": "boolean"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "units": {
+            "description": "Sections included",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "finalized_at",
+          "finalized_by",
+          "id",
+          "methodology_version",
+          "period",
+          "period_id",
+          "program_id",
+          "reissue_note",
+          "reissued",
+          "sha256",
+          "units"
+        ],
+        "type": "object"
+      },
       "Status": {
         "additionalProperties": false,
         "properties": {
@@ -5258,6 +5591,59 @@
           "mean_target",
           "observation_threshold",
           "percentage_target"
+        ],
+        "type": "object"
+      },
+      "Task": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "detail",
+          "due",
+          "kind",
+          "link",
+          "overdue",
+          "text",
+          "unit_id"
         ],
         "type": "object"
       },
@@ -6089,6 +6475,142 @@
         ],
         "type": "object"
       },
+      "WorkflowState": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "can_finalize": {
+            "type": "boolean"
+          },
+          "can_reassign": {
+            "type": "boolean"
+          },
+          "can_reopen": {
+            "type": "boolean"
+          },
+          "can_return": {
+            "type": "boolean"
+          },
+          "can_submit": {
+            "type": "boolean"
+          },
+          "cycle_no": {
+            "type": "integer"
+          },
+          "fallback": {
+            "description": "No Director of the responsible program can finalize it",
+            "type": "boolean"
+          },
+          "finalize_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finalized_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finalized_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/_Event"
+            },
+            "type": "array"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "reopened": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Reopened"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/_Returned"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assignee",
+          "assignee_id",
+          "can_finalize",
+          "can_reassign",
+          "can_reopen",
+          "can_return",
+          "can_submit",
+          "cycle_no",
+          "fallback",
+          "finalize_note",
+          "finalized_at",
+          "finalized_by",
+          "history",
+          "pending_assignment",
+          "reopened",
+          "returned",
+          "status",
+          "submitted_at",
+          "submitted_by",
+          "submitted_note",
+          "unit_id"
+        ],
+        "type": "object"
+      },
       "_Breakdown": {
         "additionalProperties": false,
         "properties": {
@@ -6560,6 +7082,51 @@
         ],
         "type": "object"
       },
+      "_Event": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cycle_no": {
+            "type": "integer"
+          },
+          "from_status": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "description": "transition or reassignment",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "to_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "comment",
+          "cycle_no",
+          "from_status",
+          "id",
+          "kind",
+          "occurred_at",
+          "to_status"
+        ],
+        "type": "object"
+      },
       "_InstrumentShare": {
         "additionalProperties": false,
         "properties": {
@@ -6717,6 +7284,115 @@
         ],
         "type": "object"
       },
+      "_PreviewUnit": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "pending_assignment": {
+            "type": "boolean"
+          },
+          "reopened": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "pending_assignment",
+          "status",
+          "unit_id"
+        ],
+        "type": "object"
+      },
+      "_Reopened": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reopened_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "by",
+          "reason",
+          "reopened_at"
+        ],
+        "type": "object"
+      },
+      "_ReportPeriod": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "boolean"
+          },
+          "term_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "id",
+          "name",
+          "sessions",
+          "term_id"
+        ],
+        "type": "object"
+      },
+      "_Returned": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "by",
+          "comment"
+        ],
+        "type": "object"
+      },
       "_SectionClo": {
         "additionalProperties": false,
         "properties": {
@@ -6857,6 +7533,10 @@
             "type": "string"
           },
           "course_id": {
+            "type": "integer"
+          },
+          "definitions": {
+            "description": "Versions of the CLO behind this result: more than one when its units were finalized under different definitions (AC-28.3)",
             "type": "integer"
           },
           "n": {
@@ -7119,6 +7799,45 @@
         "summary": "The sections and section groups the caller teaches (UI design \u00a74.3, S-03).",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/api/v1/assessments/review": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The review queue for a term, with its sessions (UI design \u00a78.1).",
+        "tags": [
+          "workflow"
         ]
       }
     },
@@ -9435,6 +10154,32 @@
         }
       ]
     },
+    "/api/v1/reports/periods": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/_ReportPeriod"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Periods a program report can be finalized for: one term with none or some of its\nsessions (multi-term reports are post-MVP, CAL-012).",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/programs/{program_id}": {
       "get": {
         "parameters": [
@@ -9507,6 +10252,124 @@
         }
       ]
     },
+    "/api/v1/reports/programs/{program_id}/finalization": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalizationPreview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "What finalizing the program report for the period would include (UI design \u00a711.7).\nSection names are listed only for a caller who may finalize it.",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/reports/programs/{program_id}/snapshots": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SnapshotSummary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The program's finalized reports, newest first, each with its methodology version\nand any reissue label (UI design \u00a711.7; AC-28.3, AC-28.4).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotSummary"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Finalize the program report for a period: an immutable snapshot, stored only if it\nreproduces from its manifest (AC-28.1, AC-28.2).",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/scope": {
       "get": {
         "parameters": [
@@ -9542,6 +10405,74 @@
           "reports"
         ]
       }
+    },
+    "/api/v1/reports/snapshots/{snapshot_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A finalized report as it was finalized, with names as they were then (AC-04.2),\nfiltered for the caller like any report (BR-R09).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "snapshot_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/reports/snapshots/{snapshot_id}/reproduction": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reproduction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Re-run the snapshot from its manifest and report whether every result matches\nexactly (architecture \u00a710.4; AC-28.2).",
+        "tags": [
+          "reports"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "snapshot_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
     },
     "/api/v1/reports/units/{unit_id}": {
       "get": {
@@ -10148,6 +11079,32 @@
         ]
       }
     },
+    "/api/v1/tasks": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Task"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The caller's pending actions (AC-27.7; UI design \u00a75).",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
     "/api/v1/terms": {
       "get": {
         "responses": {
@@ -10555,6 +11512,40 @@
         ]
       }
     },
+    "/api/v1/units/{unit_id}/finalize": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Finalize (BR-R15; AC-27.3, AC-27.8). A course pending assignment is refused for\neveryone, naming the missing assignment (AC-06.5).",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
     "/api/v1/units/{unit_id}/instruments/{instrument_id}/mode": {
       "parameters": [
         {
@@ -10844,6 +11835,194 @@
         }
       ]
     },
+    "/api/v1/units/{unit_id}/reassign": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Reassign to another person, or to oneself, with a reason (AC-27.6).",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/reopen": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Reopen with a reason; the finalized results stay official until it is finalized\nagain (AC-27.4; D-103 (a)).",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/return": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Return for revision with a comment (AC-27.2).",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
+    "/api/v1/units/{unit_id}/submit": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Submit for review (AC-27.2). Refused while the checklist has a blocking item.",
+        "tags": [
+          "workflow"
+        ]
+      }
+    },
     "/api/v1/units/{unit_id}/withheld": {
       "parameters": [
         {
@@ -10890,6 +12069,40 @@
           "evidence"
         ]
       }
+    },
+    "/api/v1/units/{unit_id}/workflow": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The unit's status, history and the actions open to the caller (AC-27.1).",
+        "tags": [
+          "workflow"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
     },
     "/api/v1/users": {
       "get": {
@@ -11518,6 +12731,10 @@
     {
       "description": "Section, course and program reports",
       "name": "reports"
+    },
+    {
+      "description": "Submit, return, finalize, reopen and reassign; the review queue and tasks",
+      "name": "workflow"
     }
   ]
 }

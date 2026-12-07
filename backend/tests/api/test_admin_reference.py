@@ -641,8 +641,10 @@ def test_ac_03_3_only_administrators_change_administration_data(
     for rule in app.url_map.iter_rules():
         if not rule.rule.startswith("/api/v1/") or rule.rule.startswith("/api/v1/auth"):
             continue
-        if rule.endpoint.startswith(("curriculum.", "sections.")):
-            continue  # Directors manage curriculum and sections in scope (I-3, I-4)
+        if rule.endpoint.startswith(("curriculum.", "sections.", "workflow.")):
+            continue  # Directors manage curriculum and sections, and review (I-3, I-4, I-8)
+        if rule.endpoint == "reports.finalize_program_report":
+            continue  # Directors finalize their program's report (I-8)
         for method in sorted((rule.methods or set()) & {"POST", "PATCH", "PUT", "DELETE"}):
             path = re.sub(r"<(?:int:|string:)?\w+>", "1", rule.rule)
             r = client.open(

@@ -21,6 +21,7 @@ from argos.api import (
     security,
     terms,
     users,
+    workflow,
 )
 from argos.api import logging as api_logging
 from argos.config import Settings, load_settings
@@ -40,6 +41,7 @@ BLUEPRINTS = (
     evidence.blp,
     mapping.blp,
     reports.blp,
+    workflow.blp,
 )
 
 API_DESCRIPTION = (

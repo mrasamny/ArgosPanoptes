@@ -54,18 +54,20 @@ def configuration(
     program_id: int | None = None,
     plo_id: int | None = None,
     clo_id: int | None = None,
+    revision: int | None = None,
 ) -> calc.Configuration:
     """The values in effect at the term: institutional settings, the outcome's targets
     resolved by BR-R11, and the program's performance categories (the initial set when no
-    program applies)."""
-    values: dict[str, Any] = settings.engine_values(settings.resolve(conn, term_id))
+    program applies). Read at `revision` (default: the current one), so an official result
+    keeps the values in effect when it was finalized (AC-24.4, AC-28.2)."""
+    values: dict[str, Any] = settings.engine_values(settings.resolve(conn, term_id, revision))
     resolved = settings.resolve_targets(
-        conn, term_id, program_id=program_id, plo_id=plo_id, clo_id=clo_id
+        conn, term_id, program_id=program_id, plo_id=plo_id, clo_id=clo_id, revision=revision
     )
     for key, target in resolved.items():
         values[key] = Fraction(target.value)
     if program_id is not None:
-        found = settings.categories_in_effect(conn, program_id, term_id)
+        found = settings.categories_in_effect(conn, program_id, term_id, revision)
         values["categories"] = calc.CategorySet.of(found.categories)
     return calc.Configuration.of(**values)
 

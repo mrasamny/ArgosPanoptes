@@ -230,6 +230,8 @@ def program(
     (`consistent_hidden`)."""
     out = copy.deepcopy(report)
     clo_n: dict[int, dict[int, int]] = out.pop("course_clo_n", {})
+    out.pop("pinned", None)
+    out.pop("report_revision", None)
     everywhere = hidden or {}
     for plo in out["plos"]:
         restricted = {t["course_id"] for t in plo["trace"] if not viewer.full(t["course_id"])}

@@ -66,6 +66,9 @@ class Reached:
     min_score: Decimal
     unit_id: int = 0
     course_id: int = 0
+    clo_version_id: int = 0
+    mapping_version_id: int = 0
+    instrument_version_id: int = 0
 
 
 def term_ids(conn: Connection, term_id: int, sessions: bool) -> list[int]:
@@ -104,11 +107,16 @@ def units(
     *,
     course_ids: list[int] | None = None,
     unit_ids: list[int] | None = None,
+    pinned: dict[int, int] | None = None,
 ) -> list[Unit]:
     """The units of the terms (optionally of some courses, or some units) that contribute
-    under the basis, each with its as-of revision."""
+    under the basis, each with its as-of revision. `pinned` (official only) fixes the units
+    and their finalization revisions, as a snapshot's manifest records them, so a snapshot
+    can be reproduced after its units are reopened and finalized again (AC-28.2)."""
     if basis not in BASES:
         raise ValueError(basis)
+    if pinned is not None:
+        unit_ids = sorted(pinned)
     where = ["ru.term_id IN :terms"]
     params: dict[str, Any] = {"terms": terms}
     if course_ids is not None:
@@ -127,7 +135,9 @@ def units(
     now = current_revision(conn)
     out = []
     for r in conn.execute(sql, params).all():
-        if basis == "official":
+        if pinned is not None:
+            asof, status = pinned[int(r.id)], "finalized"
+        elif basis == "official":
             row = conn.execute(
                 text(
                     "SELECT finalized_revision_no FROM unit_assessment"
@@ -171,7 +181,8 @@ def unit_clo_evidence(conn: Connection, unit: Unit) -> list[Reached]:
         text(
             "SELECT DISTINCT ev.id AS ev_id, m.clo_id, i.id AS instrument_id, iv.name,"  # noqa: S608
             " iv.selection_mode, iv.group_graded, c.id AS component_id, c.title,"
-            " ev.max_score, ev.min_score"
+            " ev.max_score, ev.min_score, cv.id AS clo_version_id, mv.id AS mapping_version_id,"
+            " iv.id AS instrument_version_id"
             " FROM instrument i"
             " JOIN instrument_version iv ON iv.id = (SELECT x.id FROM instrument_version x"
             "  WHERE x.instrument_id = i.id AND x.revision_no <= :rev"
@@ -207,6 +218,9 @@ def unit_clo_evidence(conn: Connection, unit: Unit) -> list[Reached]:
             Decimal(r.min_score),
             unit.unit_id,
             unit.course_id,
+            int(r.clo_version_id),
+            int(r.mapping_version_id),
+            int(r.instrument_version_id),
         )
         for r in rows
     ]
@@ -249,6 +263,34 @@ def program_paths(conn: Connection, program_id: int, unit: Unit) -> set[tuple[in
         {"p": program_id, "course": unit.course_id, "seq": unit.seq, "rev": unit.asof},
     ).all()
     return {(int(r.clo_id), int(r.plo_id)) for r in rows}
+
+
+def path_versions(conn: Connection, program_id: int, unit: Unit) -> dict[str, list[int]]:
+    """The version identifiers behind `program_paths` for one unit: the CLO→PLO mapping,
+    PLO and curriculum-inclusion versions in effect at its term and revision (a snapshot's
+    manifest records them, architecture §10.4)."""
+    rows = conn.execute(
+        text(
+            "SELECT v.id AS mapping_version_id, pv.id AS plo_version_id,"  # noqa: S608
+            " iv.id AS inclusion_version_id FROM clo_plo_mapping m"
+            " JOIN clo c ON c.id = m.clo_id AND c.course_id = :course"
+            " JOIN clo_plo_mapping_version v ON v.id = "
+            + in_effect_sql("clo_plo_mapping_version", "x", "m.id")
+            + " JOIN plo_version pv ON pv.id = "
+            + in_effect_sql("plo_version", "y", "m.plo_id")
+            + " JOIN program_course pc ON pc.program_id = m.program_id AND pc.course_id = :course"
+            " JOIN program_course_version iv ON iv.id = "
+            + in_effect_sql("program_course_version", "w", "pc.id")
+            + " WHERE m.program_id = :p AND v.active = 1 AND v.confirmation = 'confirmed'"
+            " AND pv.status = 'active' AND iv.active = 1"
+        ),
+        {"p": program_id, "course": unit.course_id, "seq": unit.seq, "rev": unit.asof},
+    ).all()
+    return {
+        "clo_plo_mapping_versions": sorted({int(r.mapping_version_id) for r in rows}),
+        "plo_versions": sorted({int(r.plo_version_id) for r in rows}),
+        "curriculum_versions": sorted({int(r.inclusion_version_id) for r in rows}),
+    }
 
 
 def frequencies(conn: Connection, ids: list[int]) -> dict[int, list[tuple[Decimal, int]]]:

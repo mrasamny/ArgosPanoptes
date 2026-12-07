@@ -84,6 +84,19 @@ def _course_position(
     return responsible, programs
 
 
+def _assignee(conn: Connection, column: str, value: int) -> int | None:
+    """The user the unit's current assessment cycle is reassigned to (AC-27.6), if any."""
+    found = conn.execute(
+        text(
+            "SELECT ua.responsible_instructor_id FROM reporting_unit ru"  # noqa: S608
+            " JOIN unit_assessment ua ON ua.reporting_unit_id = ru.id"
+            f" WHERE ru.{column} = :v ORDER BY ua.cycle_no DESC LIMIT 1"
+        ),
+        {"v": value},
+    ).scalar_one_or_none()
+    return None if found is None else int(found)
+
+
 def position(conn: Connection, section_id: int) -> SectionResource | None:
     """A section's position for the policy: its instructors, its course's responsible
     program and current curriculum programs (ADR-008: resolved at access time)."""
@@ -105,6 +118,7 @@ def position(conn: Connection, section_id: int) -> SectionResource | None:
         instructor_ids=instructors,
         responsible_program=responsible,
         curriculum_programs=programs,
+        assignee_id=_assignee(conn, "section_id", section_id),
     )
 
 
@@ -132,6 +146,7 @@ def group_position(conn: Connection, group_id: int) -> SectionResource | None:
         instructor_ids=instructors,
         responsible_program=responsible,
         curriculum_programs=programs,
+        assignee_id=_assignee(conn, "section_group_id", group_id),
     )
 
 

@@ -114,13 +114,15 @@ def get_unit(conn: Connection, unit_id: int) -> dict[str, Any]:
 
 def my_units(conn: Connection, user_id: int) -> list[dict[str, Any]]:
     """The units the user teaches: their sections, and the groups those sections are in
-    (a group's instructors are its sections' instructors), newest term first."""
+    (a group's instructors are its sections' instructors), and units whose assessment was
+    reassigned to them (AC-27.6), newest term first."""
     rows = conn.execute(
         text(
             _UNIT_SELECT + " WHERE ru.section_id IN (SELECT section_id FROM section_instructor"  # noqa: S608
             " WHERE user_id = :u) OR ru.section_group_id IN (SELECT s2.section_group_id"
             " FROM section s2 JOIN section_instructor si2 ON si2.section_id = s2.id"
             " WHERE si2.user_id = :u AND s2.section_group_id IS NOT NULL)"
+            " OR ua.responsible_instructor_id = :u"
             " ORDER BY t.start_date DESC, co.subject, co.number, ru.unit_kind DESC,"
             " s.section_number, g.label"
         ),
@@ -164,6 +166,11 @@ def require_writable(row: Any) -> None:
         raise Conflict(
             "This section's assessment is marked not required. A Director can make it"
             " required again before evidence is added."
+        )
+    if row.status == "finalized":
+        raise Conflict(
+            "This assessment is finalized, so its evidence cannot change. A Director of the"
+            " responsible program or an Administrator can reopen it (AC-16.4)."
         )
     if row.status not in WRITABLE:
         raise Conflict(
