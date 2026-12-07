@@ -13,7 +13,7 @@ from flask.testing import FlaskClient
 from sqlalchemy import Engine, text
 
 from argos.access import service as access_service
-from tests.api.curriculum_world import HTTPS, World, _events, _get, _ok, _post
+from tests.api.curriculum_world import HTTPS, World, _events, _get, _map, _ok, _post
 from tests.api.test_evidence import _commit, comp, instr, payload
 from tests.api.test_reports import Lab, _ac_15_4, _plo_named, _report
 
@@ -721,6 +721,32 @@ def test_ac_28_1_28_2_a_snapshot_is_immutable_and_reproduces_after_later_changes
     )
     _ok(_act(lab.teacher, lab.h, units["310"], "submit"), 200)
     _ok(_act(director, dh, units["310"], "finalize"), 200)
+    # AC-07.1, AC-08.4: the PLO and a CLO are revised, and the CLO→PLO mapping is made
+    # inactive, from the next term.
+    revision = {
+        "change_class": "revision",
+        "description": "Revised.",
+        "comparable_to_previous": False,
+    }
+    spring = w.spring["id"]
+    _ok(
+        _post(
+            director,
+            f"/api/v1/plos/{plo_id}/changes",
+            {**revision, "code": "PLO 2", "title": "Revised", "effective_from_term_id": spring},
+            dh,
+        )
+    )
+    clo_201 = next(t["clo_id"] for t in plo["trace"] if t["course"].endswith("201"))
+    _ok(
+        _post(
+            w.admin,
+            f"/api/v1/clos/{clo_201}/changes",
+            {**revision, "code": "CLO 1", "effective_from_term_id": spring},
+            w.h,
+        )
+    )
+    _ok(_map(w, director, dh, w.cs, clo_201, plo_id, active=False, term=spring))
     programs = _ok(_get(w.admin, "/api/v1/programs"), 200)
     version = next(p for p in programs if p["id"] == w.cs)["version"]
     _ok(
