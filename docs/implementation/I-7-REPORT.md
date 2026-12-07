@@ -128,4 +128,4 @@ None of these changes approved behaviour.
 | 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
 | 47735180365 | `cb37552` (REV-037 corrections) | Passed | Passed | Passed |
 | 47737293007 | `b702b41` (REV-038 correction) | Passed | Passed | Passed |
-| (REV-039) | pending | | | |
+| 47739236007 | `becd9b1` (REV-039 correction) | Passed | Passed | Passed |

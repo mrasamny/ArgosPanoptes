@@ -63,7 +63,7 @@ Both tests fail against `b135b79` and pass now.
 | Backend, against MySQL 8.4 | **403 passed** (1 new, 1 extended) |
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend | Unchanged: the suppression labels are already displayed |
-| CI | Recorded in `I-7-REPORT.md` §10 after the push |
+| CI | **Passed:** run 47739236007 at `becd9b1` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 
