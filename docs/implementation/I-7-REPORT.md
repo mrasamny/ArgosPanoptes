@@ -83,7 +83,7 @@ None of these changes approved behaviour.
 
 1. **Report scope is a term, with or without its sessions.** Multi-term periods are post-MVP (CAL-012, MR-35). A session is not a scope on its own: choose its term.
 2. **Official before I-8.** Nothing can be finalized until I-8, so official reports are empty ("not assessed") until then; the preliminary view shows current evidence, labelled. The filter defaults to official, as the reports' purpose is official results.
-3. **Complementary suppression chooses among restricted units only.** Hiding a unit the viewer already sees in full would protect nothing. **Open question for the owner (§8):** in a mixed view, where a viewer is full-detail for every other course of a PLO and restricted for only one small course, that course's figures can be derived from the PLO total minus the courses the viewer sees. No restricted complement exists to hide, and AC-31.1 requires the PLO total to be shown.
+3. **Complementary suppression chooses among restricted units only.** Hiding a unit the viewer already sees in full would protect nothing. **Open question for the owner (§8):** in a mixed view, where a viewer is full-detail for every other course of a PLO and restricted for only one small course, that course's figures can be derived from the PLO total minus the courses the viewer sees. No restricted complement exists to hide, and AC-31.1 requires the PLO total to be shown. **Decided by the owner (D-128): accepted; the total stays visible and the limitation is documented.**
 4. **Trace nodes** below course level follow the course's suppression: a CLO-of-course node below 5 observations is suppressed for restricted viewers, with the same complementary rule among restricted nodes.
 5. **An instructor's anonymized comparison** (AC-29.4; UI design §6.7) labels other units "Another section", orders them by observation count rather than by result, and applies primary and complementary suppression. With exactly one other unit, its figures equal the course total minus the instructor's own; that is inherent in showing the course aggregate (AC-29.4) and is noted here.
 6. **"Sections" on a PLO card** counts the reporting units contributing evidence; withheld sections are counted separately, among courses with a CLO mapped to the PLO.
@@ -98,17 +98,18 @@ None of these changes approved behaviour.
 
 - **No finalization yet** (I-8). Official results are tested by setting the finalized state directly. Snapshots, manifests (including the mapping versions each result used, AC-22.4) and program-report finalization are I-8.
 - **Export** (Markdown and CSV) is I-9. The filter is already the single function those serializers will use.
+- **A small restricted course derivable from a PLO total** by a viewer full-detail for every other course (D-128).
 - **Charts** are horizontal bars in HTML with hover titles, value labels and a table. They have no interactive crosshair, and none is needed for bars.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
-- **Clarification 3 (privacy edge case):** when a viewer is full-detail for every other course contributing to a PLO, the one small restricted course can be derived from the total. Options: accept, as AC-31.1 shows the total; or hide that PLO's total for such a viewer. I recommend accepting it. A viewer full-detail for all the other courses is a Director of the responsible program, who already sees most of the evidence. **The owner's decision is requested.**
+- **Clarification 3 (privacy edge case):** decided by the owner (D-128). The PLO total stays visible, and a small restricted course that can be derived from it by a viewer full-detail for every other course is a documented limitation.
 - Optional confirmation of clarifications 2 and 5.
 
 ## 9. Recommended Next Steps
 
 1. **Codex:** independent review of I-7.
-2. **Owner:** decide clarification 3; approve I-7 and its merge into `main`.
+2. **Owner:** approve I-7 and its merge into `main`.
 3. **Development agent:** I-8 (workflow and snapshots) once I-7 is approved.
 
 ## 10. End-to-End and CI Results
