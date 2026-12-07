@@ -36,7 +36,7 @@ The review confirms that I8-001, I8-002 and I8-003 are resolved, and recommends 
 | Backend, against MySQL 8.4 | **420 passed** (1 new) |
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend | Unchanged (70 passed) |
-| CI | Recorded in `I-8-REPORT.md` §10 once the run completes |
+| CI | **Passed:** run 47861094121 at `a6a7788` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 

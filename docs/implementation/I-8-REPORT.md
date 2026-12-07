@@ -170,3 +170,4 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 |---|---|---|---|---|
 | 47833239019 | `08ffd3e` | Passed | Passed | Passed |
 | 47837892875 | `292b271` (REV-041 corrections) | Passed | Passed | Passed |
+| 47861094121 | `a6a7788` (REV-042 correction) | Passed | Passed | Passed |
