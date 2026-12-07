@@ -2,6 +2,8 @@ import { problemText } from "../admin/data";
 import { Alert, tableStyles } from "../ui";
 import styles from "./assessments.module.css";
 import { STATUS_TEXT, useChecklist, useSectionPreview, type ChecklistItem, type CloResult } from "./data";
+import type { WorkflowState } from "./workflow";
+import { SubmitForm } from "./WorkflowPanel";
 
 /** Step 3 — Review: preliminary CLO results from the same engine as official results
  * (UI design §6.7; AC-20.1). Every value is labelled preliminary. */
@@ -144,7 +146,19 @@ export function Checklist({ unitId, step, onGo }: { unitId: number; step?: strin
 
 /** Step 4 — Submit (UI design §6.8). The checklist is collected here; submission itself
  * arrives with the workflow increment (I-8). */
-export function SubmitStep({ unitId, onGo }: { unitId: number; onGo: (step: string) => void }) {
+export function SubmitStep({
+  unitId,
+  label,
+  state,
+  onGo,
+  onNotify,
+}: {
+  unitId: number;
+  label: string;
+  state: WorkflowState | undefined;
+  onGo: (step: string) => void;
+  onNotify: (tone: "success" | "error", text: string) => void;
+}) {
   const checklist = useChecklist(unitId);
   const blocking = (checklist.data ?? []).filter((i) => i.severity === "blocking").length;
   const warnings = (checklist.data ?? []).filter((i) => i.severity === "warning").length;
@@ -156,9 +170,7 @@ export function SubmitStep({ unitId, onGo }: { unitId: number; onGo: (step: stri
         </p>
       )}
       <Checklist unitId={unitId} onGo={onGo} />
-      <Alert tone="info" title="Submitting for review is not available yet.">
-        Your evidence and mappings are saved as you work. Submission to your Director will be added in a later release.
-      </Alert>
+      {state && <SubmitForm unitId={unitId} label={label} state={state} blocking={blocking} onNotify={onNotify} />}
     </>
   );
 }

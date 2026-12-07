@@ -466,7 +466,11 @@ function InstructorsTab({ sections, onMessage }: { sections: Section[]; onMessag
  * those not yet finalized, and courses pending assignment (AC-06.5). */
 function ProgressTab({ termId }: { termId: number }) {
   const progress = useQuery({ queryKey: SKEYS.progress(termId), queryFn: () => call(api.GET("/api/v1/sections/progress", { params: { query: { term: termId } } })) });
-  const items = progress.data ?? [];
+  const [status, setStatus] = useState("");
+  const [course, setCourse] = useState("");
+  const all = progress.data ?? [];
+  const courses = [...new Map(all.map((p) => [p.course_id, `${p.subject} ${p.course_number}`])).entries()];
+  const items = all.filter((p) => (!status || p.status === status) && (!course || String(p.course_id) === course));
   const required = items.filter((p) => p.status !== "not_required");
   const notRequired = items.filter((p) => p.status === "not_required");
   const counts = Object.keys(STATUS)
@@ -478,6 +482,10 @@ function ProgressTab({ termId }: { termId: number }) {
     <section aria-labelledby="progress-heading">
       <h2 id="progress-heading">Progress</h2>
       {progress.isError && <Alert tone="error" title={problemText(progress.error)} />}
+      <div className={adminStyles.form}>
+        <SelectField label="Status" value={status} placeholder="Any status" onChange={setStatus} options={[{ value: "", label: "Any status" }, ...Object.entries(STATUS).map(([value, label]) => ({ value, label }))]} />
+        <SelectField label="Course" value={course} placeholder="Any course" onChange={setCourse} options={[{ value: "", label: "Any course" }, ...courses.map(([id, label]) => ({ value: String(id), label }))]} />
+      </div>
       <dl className={adminStyles.dl}>
         {counts.map(([s, n]) => (
           <div key={s} style={{ display: "contents" }}>

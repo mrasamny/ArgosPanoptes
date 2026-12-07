@@ -479,15 +479,20 @@ def _instructor_names(conn: Connection, unit_ids: list[int]) -> dict[int, list[s
     return out
 
 
-def queue(conn: Connection, principal: Principal, term_id: int) -> list[dict[str, Any]]:
-    """The review queue (UI design §8.1): the term's submitted assessments the caller may
-    return or finalize, and those they submitted themselves, with why they cannot finalize
-    them (AC-27.3)."""
+def queue(conn: Connection, principal: Principal, term_id: int | None) -> list[dict[str, Any]]:
+    """The review queue (UI design §8.1): submitted assessments of a term and its sessions,
+    or of every term not closed, that the caller may return or finalize, and those they
+    submitted themselves, with why they cannot finalize them (AC-27.3)."""
+    scope = (
+        " WHERE t.status <> 'closed'"
+        if term_id is None
+        else " WHERE ru.term_id IN (SELECT id FROM term WHERE id = :t OR parent_term_id = :t)"
+    )
     rows = conn.execute(
         text(
-            _UNITS  # noqa: S608
-            + " WHERE ru.term_id IN (SELECT id FROM term WHERE id = :t OR parent_term_id = :t)"
-            " AND ua.status = 'submitted' ORDER BY ua.submitted_at, co.subject, co.number"
+            _UNITS
+            + scope
+            + " AND ua.status = 'submitted' ORDER BY ua.submitted_at, co.subject, co.number"
         ),
         {"t": term_id},
     ).all()

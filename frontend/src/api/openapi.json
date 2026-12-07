@@ -4154,6 +4154,10 @@
           "course_number": {
             "type": "string"
           },
+          "full_detail": {
+            "description": "The caller sees the section in full detail (a Director of the course's responsible program, an Administrator or its instructor; BR-R09)",
+            "type": "boolean"
+          },
           "label": {
             "type": "string"
           },
@@ -7806,11 +7810,16 @@
       "get": {
         "parameters": [
           {
+            "description": "A term; omitted: every term not closed",
             "in": "query",
             "name": "term",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "integer"
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           }
         ],
@@ -7835,7 +7844,7 @@
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "The review queue for a term, with its sessions (UI design \u00a78.1).",
+        "summary": "The review queue for a term with its sessions, or for every open term (UI design\n\u00a78.1).",
         "tags": [
           "workflow"
         ]

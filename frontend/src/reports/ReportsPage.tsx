@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router";
 import { problemText, useTerms } from "../admin/data";
 import { Breadcrumb } from "../shell/Layout";
 import { Alert, CheckboxField, SelectField, usePageTitle } from "../ui";
+import { Finalized } from "./Finalized";
 import { ResultCardView, Table } from "./ResultCardView";
 import { useCourseReport, useProgramReport, useReportScope, useSectionReport, type Basis, type CourseReport, type ProgramReport, type Scope, type SectionReport } from "./data";
 import styles from "./reports.module.css";
@@ -139,14 +140,23 @@ function ProgramView({ id, scope, outcome, onOutcome }: { id: number; scope: Sco
   const q = useProgramReport(id, scope);
   if (q.isError) return <Alert tone="error" title={problemText(q.error)} />;
   if (!q.data) return <p role="status">Loading…</p>;
-  const r: ProgramReport = q.data;
+  return (
+    <>
+      <ProgramBody r={q.data} outcome={outcome} onOutcome={onOutcome} />
+      <Finalized program={id} term={scope.term} />
+    </>
+  );
+}
+
+/** A program report's content: the live report, or a finalized snapshot (I-8). */
+export function ProgramBody({ r, outcome, onOutcome, title }: { r: ProgramReport; outcome: string; onOutcome: (v: string) => void; title?: string }) {
   const shown = r.plos.filter((p) => !outcome || String(p.plo_id) === outcome);
   const meets = r.plos.filter((p) => p.card.targets?.mean_met).length;
   const below = r.plos.filter((p) => p.card.targets && !p.card.targets.mean_met).length;
   const unassessed = r.plos.filter((p) => p.card.attainment_display === null).length;
   return (
     <section aria-label="Program report">
-      <Header title={`Program report · ${r.program} ${r.program_name}`} basis={r.basis as Basis} period={period(r)} methodology={r.methodology_version} />
+      <Header title={title ?? `Program report · ${r.program} ${r.program_name}`} basis={r.basis as Basis} period={period(r)} methodology={r.methodology_version} />
       <p>
         Summary: {r.plos.length} PLOs · {meets} meet the mean target · {below} below · {unassessed} without a result
       </p>
@@ -178,6 +188,7 @@ function ProgramView({ id, scope, outcome, onOutcome }: { id: number; scope: Sco
                   {t.code} of {t.course} ({t.attainment_display ? `course result ${t.attainment_display}, ${t.n} obs` : (t.suppressed ?? "no result")})
                   {t.small_population && <span className={styles.badge}>Small population</span>}
                   {t.shared_with.length > 0 && <span className={styles.note}> · shared: also used by {t.shared_with.join(", ")}</span>}
+                  {(t.definitions ?? 1) > 1 && <span className={styles.note}> · combines results from {t.definitions} versions of this CLO's definition</span>}
                   {t.restricted && <span className={styles.note}> · section detail not available at your access level</span>}
                   {t.sections.length > 0 && (
                     <ul>

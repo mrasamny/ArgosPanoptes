@@ -6,7 +6,7 @@ import { Alert, tableStyles, usePageTitle } from "../ui";
 import { useMyUnits } from "./data";
 
 /** My assessments (UI design §4.3, S-03): the sections and section groups the user teaches.
- * The Director's review queue arrives with the workflow (I-8). */
+ * Directors open the review queue from here (UI design §8.1). */
 export function AssessmentsPage() {
   usePageTitle("Assessments");
   const units = useMyUnits();
@@ -14,6 +14,9 @@ export function AssessmentsPage() {
     <>
       <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Assessments" }]} />
       <h1>Assessments</h1>
+      <p>
+        <Link to="/assessments/review">Review queue</Link>: submitted assessments to return or finalize.
+      </p>
       {units.isError && <Alert tone="error" title={problemText(units.error)} />}
       {units.data && units.data.length === 0 && <p>You are not assigned to any section.</p>}
       {units.data && units.data.length > 0 && (

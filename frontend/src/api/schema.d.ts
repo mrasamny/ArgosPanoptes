@@ -48,11 +48,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The review queue for a term, with its sessions (UI design §8.1). */
+        /**
+         * The review queue for a term with its sessions, or for every open term (UI design
+         *     §8.1).
+         */
         get: {
             parameters: {
-                query: {
-                    term: number;
+                query?: {
+                    /** @description A term; omitted: every term not closed */
+                    term?: number | null;
                 };
                 header?: never;
                 path?: never;
@@ -6000,6 +6004,8 @@ export interface components {
         ProgressItem: {
             course_id: number;
             course_number: string;
+            /** @description The caller sees the section in full detail (a Director of the course's responsible program, an Administrator or its instructor; BR-R09) */
+            full_detail?: boolean;
             label: string;
             pending_assignment: boolean;
             reporting_unit_id: number;

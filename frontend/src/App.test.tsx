@@ -131,7 +131,7 @@ describe("sign-out is shown only when the server confirms it (REV-028 I0-001)", 
     ["fails", { method: "POST", path: LOGOUT_PATH, status: 500, body: { type: "about:blank", title: "Internal Server Error", status: 500 } }],
     ["cannot be reached", { method: "POST", path: LOGOUT_PATH, status: 0, networkError: true }],
   ] as [string, FakeRoute][])("stays signed in and says so when the server %s", async (_, logout) => {
-    const calls = stubFetch([{ method: "GET", path: SESSION_PATH, status: 200, body: session() }, logout]);
+    const calls = stubFetch([{ method: "GET", path: SESSION_PATH, status: 200, body: session() }, { method: "GET", path: "/api/v1/tasks", status: 200, body: [] }, logout]);
     renderAt("/");
     await chooseSignOut();
     expect(await screen.findByRole("alert")).toHaveTextContent(SIGN_OUT_FAILED);

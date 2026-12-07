@@ -125,7 +125,9 @@ class QueueItem(Schema):
 
 
 class QueueQuery(Schema):
-    term = fields.Integer(required=True)
+    term = fields.Integer(
+        load_default=None, metadata={"description": "A term; omitted: every term not closed"}
+    )
 
 
 class Task(Schema):
@@ -229,9 +231,10 @@ def reassign(body: dict[str, Any], unit_id: int) -> dict[str, Any]:
 @blp.response(200, QueueItem(many=True))
 @requires("assessment.queue")
 def review_queue(query: dict[str, Any]) -> list[dict[str, Any]]:
-    """The review queue for a term, with its sessions (UI design §8.1)."""
+    """The review queue for a term with its sessions, or for every open term (UI design
+    §8.1)."""
     with engine().connect() as conn:
-        return workflow.queue(conn, g.principal, query["term"])
+        return workflow.queue(conn, g.principal, query.get("term"))
 
 
 @blp.route("/tasks", methods=["GET"])
