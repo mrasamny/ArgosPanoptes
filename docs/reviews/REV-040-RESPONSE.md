@@ -39,7 +39,7 @@ The extended test fails against `2076920` (CSC 310's card was visible) and passe
 | Backend, against MySQL 8.4 | **403 passed** (1 extended) |
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend | Unchanged |
-| CI | See `I-7-REPORT.md` §10 |
+| CI | **Passed:** run 47812782574 at `2cb26ee` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 
