@@ -386,8 +386,16 @@ def _assessment_submit(principal: Principal, resource: Any) -> bool:
 
 @rule("assessment.return")
 def _assessment_return(principal: Principal, resource: Any) -> bool:
-    """Return for revision: a Director of the responsible program (R; AC-27.2)."""
-    return isinstance(resource, SectionResource) and _responsible_director(principal, resource)
+    """Return for revision (AC-27.2): a Director of the responsible program (R), or an
+    Administrator in the BR-R15 fallback, when no Director other than the submitter can act
+    (D-131). Nobody while the course is pending assignment."""
+    if not isinstance(resource, AssessmentResource):
+        return False
+    if resource.section.responsible_program is None:
+        return False
+    if _responsible_director(principal, resource.section):
+        return True
+    return principal.is_administrator and not resource.other_directors
 
 
 @rule("assessment.finalize")

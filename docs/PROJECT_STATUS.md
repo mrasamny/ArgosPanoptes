@@ -26,6 +26,12 @@ Phase numbering follows `CLAUDE.md` (D-054).
 
 ## Work Completed
 
+### 2026-12-07 — D-131: Administrator return in the BR-R15 fallback
+
+- Owner ruling recorded (D-131): an Administrator who may finalize as the fallback may also return the assessment for revision.
+- `assessment.return` updated; the workflow state, review queue and fallback wording follow it. Architecture amended to v1.2 (§7 matrix) and the UI design to v1.1 (§6.2 state diagram, §8.3 actions).
+- **Tests:** backend 420 (two tests extended), frontend 70. No migration.
+
 ### 2026-12-07 — REV-042 (I-8 follow-up review) addressed (`docs/reviews/REV-042-RESPONSE.md`)
 
 - Codex confirmed I8-001 – I8-003 resolved and recommended approval subject to one Low finding.
@@ -45,7 +51,7 @@ Phase numbering follows `CLAUDE.md` (D-054).
 - **Screens:** the review queue; the workspace's status banner, review panel and history; the task list and Director dashboard on Home.
 - **Program report finalization:** immutable snapshots with a manifest of exact values, a reproduction check on finalization and on demand, and the finalized-report list and page. Official reports now read configured values at their revision (AC-24.4).
 - **Tests:** backend 416 (13 new), frontend 70 (7 new), end-to-end on Chromium 14 (1 new). No migration.
-- **For the owner:** one non-blocking clarification (an Administrator returning during the fallback) and confirmation of the report's §5 clarifications.
+- **For the owner:** confirmation of the report's §5 clarifications. The clarification on an Administrator returning during the fallback was decided by D-131.
 
 ### 2026-12-07 — I-7 approved and merged (D-130)
 
@@ -934,3 +940,4 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-07 | I-8 Workflow and snapshots complete; ready for review |
 | 2026-12-07 | REV-041 addressed (I8-001 – I8-003 accepted); I-8 ready for follow-up review |
 | 2026-12-07 | REV-042 addressed (I8-004 accepted); I-8 ready for owner approval |
+| 2026-12-07 | D-131 recorded and implemented (Administrator return in the fallback) |

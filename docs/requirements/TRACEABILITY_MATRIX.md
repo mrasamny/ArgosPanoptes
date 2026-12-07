@@ -655,3 +655,4 @@ Backend paths are under `tests/api/`; `test_workflow.py` is abbreviated **W**. "
 | REV-041 I8-002 (BR-R09, D-129: snapshots and live reports) | Complete | W: `test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses` |
 | REV-041 I8-003 (AC-28.3: replacements and combined versions) | Complete | W: `test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled` |
 | REV-042 I8-004 (AC-28.1: period name as finalized) | Complete | W: `test_i8_004_a_renamed_period_keeps_the_finalized_name` |
+| D-131 (BR-R15: Administrator return in the fallback) | Complete | W: `test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fallback`, `test_ac_06_5_no_one_finalizes_a_section_of_a_course_pending_assignment` |

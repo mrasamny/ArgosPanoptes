@@ -129,7 +129,7 @@ export function ReviewActions({ unitId, label, state, onNotify }: { unitId: numb
   return (
     <section className={adminStyles.section} aria-labelledby="review-actions">
       <h2 id="review-actions">Review</h2>
-      {state.fallback && state.can_finalize && <Alert tone="info" title="No Director of the responsible program can finalize this assessment (none is assigned, or the only one submitted it), so an Administrator finalizes it." />}
+      {state.fallback && state.can_finalize && <Alert tone="info" title="No Director of the responsible program can finalize this assessment (none is assigned, or the only one submitted it), so an Administrator finalizes it or returns it for revision." />}
       {state.finalize_note && <p>{state.finalize_note}</p>}
       <div className={styles.actionsRow}>
         {state.can_return && (

@@ -55,7 +55,7 @@ export function ReviewQueuePage() {
                   <td>{q.warnings}</td>
                   <td>
                     {q.can_finalize ? (
-                      <Link to={`/assessments/${q.unit_id}?step=review`}>Review{q.fallback ? " (Administrator finalization)" : ""}</Link>
+                      <Link to={`/assessments/${q.unit_id}?step=review`}>Review{q.fallback ? " (Administrator review)" : ""}</Link>
                     ) : (
                       <>
                         <Link to={`/assessments/${q.unit_id}?step=review`}>Open</Link>

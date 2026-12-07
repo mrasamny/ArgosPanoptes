@@ -35,6 +35,11 @@ def _unit(unit_id: int, **_: Any) -> Any:
         return sections.unit_position(conn, unit_id)
 
 
+def _assessment(unit_id: int, **_: Any) -> Any:
+    with engine().connect() as conn:
+        return workflow.assessment_resource(conn, unit_id)
+
+
 def _ctx() -> workflow.Context:
     return workflow.Context(actor(), request_id())
 
@@ -175,7 +180,7 @@ def submit(body: dict[str, Any], unit_id: int) -> dict[str, Any]:
 @blp.route("/units/<int:unit_id>/return", methods=["POST"])
 @blp.arguments(CommentBody)
 @blp.response(200, WorkflowState)
-@requires("assessment.return", load=_unit)
+@requires("assessment.return", load=_assessment)
 def return_for_revision(body: dict[str, Any], unit_id: int) -> dict[str, Any]:
     """Return for revision with a comment (AC-27.2)."""
     with engine().begin() as conn:

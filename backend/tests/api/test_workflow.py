@@ -214,7 +214,7 @@ def test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fa
     """CSC 201 is in the CS and Mathematics curricula with CS responsible. Only a Director
     with manage scope over CS (directly or through its department) finalizes or reopens; a
     Mathematics Director cannot. When no eligible CS Director can act, an Administrator
-    finalizes (WKF-007)."""
+    finalizes (WKF-007) or returns the assessment for revision (D-131)."""
     lab = Lab(world, app, make_user, app_engine)
     w = world
     course = lab.course("201")  # w.course: in both curricula, CS responsible
@@ -253,12 +253,12 @@ def test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fa
         )
 
     units = []
-    for number in ("01", "02", "03", "04"):
+    for number in ("01", "02", "03", "04", "06"):
         unit = lab.section(course, number)
         _ready(lab, unit, clo, {"4": 10})
         _ok(_act(lab.teacher, lab.h, unit, "submit"), 200)
         units.append(unit)
-    one, two, three, four = units
+    one, two, three, four, six = units
 
     only(cs_id, dept_id)
     r = _act(math, mh, one, "finalize")
@@ -266,6 +266,8 @@ def test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fa
     assert _act(math, mh, one, "return", {"comment": "x"}).status_code == 403
     r = _act(w.admin, w.h, one, "finalize")  # eligible CS Directors exist
     assert r.status_code == 403 and "An Administrator finalizes only when" in r.get_json()["detail"]
+    assert not _state(w.admin, six)["can_return"]  # D-131: no return outside the fallback
+    assert _act(w.admin, w.h, six, "return", {"comment": "x"}).status_code == 403
     _ok(_act(dept, dh, one, "finalize"), 200)  # through the Computing department
     assert _act(math, mh, one, "reopen", {"reason": "x"}).status_code == 403
     _ok(_act(w.admin, w.h, one, "reopen", {"reason": "Correction requested."}), 200)
@@ -276,6 +278,14 @@ def test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fa
     assert (s["fallback"], s["can_finalize"]) == (True, True)
     assert any(t["kind"] == "fallback" for t in _tasks(w.admin))
     _ok(_act(w.admin, w.h, two, "finalize"), 200)
+    # D-131: in the fallback the Administrator may instead return it for revision, and the
+    # review queue offers it.
+    s = _state(w.admin, six)
+    assert (s["fallback"], s["can_return"]) == (True, True)
+    queued = _ok(_get(w.admin, "/api/v1/assessments/review"), 200)
+    assert any(q["unit_id"] == six for q in queued)
+    s = _ok(_act(w.admin, w.h, six, "return", {"comment": "Add the second rubric."}), 200)
+    assert s["status"] == "returned" and s["returned"]["comment"] == "Add the second rubric."
 
     # The only CS Director submitted it themselves (AC-27.8: "every eligible CS Director").
     _, unit = _section(lab, course, "05", [cs_id])
@@ -283,6 +293,7 @@ def test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fa
     _ok(_act(cs, ch, unit, "submit"), 200)
     only(cs_id)
     assert _act(cs, ch, unit, "finalize").status_code == 403
+    assert _state(w.admin, unit)["can_return"]  # the fallback applies, so return does too
     _ok(_act(w.admin, w.h, unit, "finalize"), 200)
 
     # Another eligible Director exists again: the Administrator may not finalize.
@@ -353,6 +364,8 @@ def test_ac_06_5_no_one_finalizes_a_section_of_a_course_pending_assignment(
         r = _act(c, h, unit, "finalize")
         assert r.status_code == 409, r.get_json()
         assert "assign a responsible program" in r.get_json()["detail"]
+    # Nor can anyone return it: the Administrator's fallback needs a responsible program.
+    assert _act(w.admin, w.h, unit, "return", {"comment": "x"}).status_code == 403
     # Administrators see the pending course in their task list; the progress view marks it.
     # (The shared test database holds other tests' pending courses, so only the task's
     # presence is checked here; the progress view identifies this one.)

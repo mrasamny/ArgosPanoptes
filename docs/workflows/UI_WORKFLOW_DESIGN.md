@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/workflows/UI_WORKFLOW_DESIGN.md` |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-01 |
 | Phase | Phase 6 — User Interface and Workflow Design (`CLAUDE.md` numbering, D-054; authorized by D-107) |
 | Author | Claude Code (development agent) |
@@ -265,7 +265,7 @@ stateDiagram-v2
   [*] --> NotStarted
   NotStarted --> InProgress: first evidence or mapping saved
   InProgress --> Submitted: instructor submits
-  Submitted --> Returned: Director returns (comment required)
+  Submitted --> Returned: Director returns, or Administrator fallback (comment required)
   Returned --> Submitted: instructor resubmits
   Submitted --> Finalized: Director (R, not the submitter) or Administrator fallback
   Finalized --> InProgress: reopen (reason required) — new cycle
@@ -540,7 +540,7 @@ Review CSC 201-01 · Submitted 28 Nov by A. Rivera
 | Reopen | Finalized section | Director (R); Administrator | Reason required. "The finalized results stay in official reports until this is finalized again." (AC-27.4; D-103 (a)) |
 | Reassign | Section, any status | Director (P); Administrator | New instructor; reason required (AC-27.6) |
 | Mark not required | Section not yet started | Director (P); Administrator | Optional note; reversible (AC-11.4) |
-| Administrator fallback finalize | Review page | Administrator, only when no eligible Director can act | The page states why the fallback applies (BR-R15; AC-27.8) |
+| Administrator fallback finalize or return | Review page | Administrator, only when no eligible Director can act | The page states why the fallback applies (BR-R15; AC-27.8). Return requires a comment, as for a Director (D-131). |
 
 Reasons for reopening and reassignment are stored with the section's own records, which the BR-R08 purge clears (database design §7.3); the dialog says nothing about this, because it does not affect the user.
 
@@ -1069,3 +1069,4 @@ A moderated usability test in Phase 9, on staging with synthetic data:
 | 0.3 | 2026-12-01 | REV-023 (UI-001 – UI-003), all accepted: trace depth by viewer class, with no section or instrument nodes for restricted viewers (§11.4); correction status by server state and backup mode (§7.5); Director entry point for instructor accounts from Sections (§10.1, S-19a). Conformance statement with the D-109 exception (§15, UI-11). |
 | 0.4 | 2026-12-01 | REV-024 (UI-004) accepted: contribution analysis, indicators, charts, API responses and exports show instrument detail only for courses where the viewer is full-detail; restricted courses appear as one course line (§11.2, §11.5, §13, S-10). |
 | 1.0 | 2026-12-01 | Approved by the owner (D-110); content unchanged from v0.4. Approved without a further follow-up review of the REV-024 correction. |
+| 1.1 | 2026-12-07 | Amended by owner decision D-131 (I-8): an Administrator in the BR-R15 fallback may return an assessment for revision (§6.2 state diagram; §8.3 actions). |

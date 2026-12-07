@@ -427,7 +427,7 @@ def state(conn: Connection, principal: Principal, unit_id: int) -> dict[str, Any
         "can_submit": row.status in ("not_started", "in_progress", "returned")
         and bool(authorize(principal, "assessment.submit", position)),
         "can_return": row.status == "submitted"
-        and bool(authorize(principal, "assessment.return", position)),
+        and bool(authorize(principal, "assessment.return", resource)),
         "can_finalize": can_finalize,
         "finalize_note": finalize_note(conn, principal, resource, row.status),
         "can_reopen": row.status == "finalized"
@@ -501,7 +501,7 @@ def queue(conn: Connection, principal: Principal, term_id: int | None) -> list[d
     for r in rows:
         resource = assessment_resource(conn, int(r.id))
         assert resource is not None
-        may_return = bool(authorize(principal, "assessment.return", resource.section))
+        may_return = bool(authorize(principal, "assessment.return", resource))
         may_finalize = bool(authorize(principal, "assessment.finalize", resource))
         if not (may_return or may_finalize or principal.is_administrator):
             continue
@@ -622,7 +622,7 @@ def tasks(conn: Connection, principal: Principal, today: date) -> list[dict[str,
             _task(
                 "fallback",
                 f"{n} {'section needs' if n == 1 else 'sections need'}"
-                " Administrator finalization (no Director of the responsible program"
+                " Administrator review (no Director of the responsible program"
                 " can act)",
                 "/assessments/review",
                 count=n,
