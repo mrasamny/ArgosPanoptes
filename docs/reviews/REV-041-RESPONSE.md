@@ -94,7 +94,7 @@ The review asks for a comparison of the complete sets of outcomes. We apply that
 | Backend, against MySQL 8.4 | **419 passed** (3 new) |
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend: Vitest, ESLint, `tsc` | **70 passed**; clean |
-| CI | See `I-8-REPORT.md` §10 |
+| CI | **Passed:** run 47837892875 at `292b271` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 

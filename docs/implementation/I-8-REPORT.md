@@ -168,3 +168,4 @@ No migration: the schema (database design §5.8, §5.10) and its triggers were c
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
 | 47833239019 | `08ffd3e` | Passed | Passed | Passed |
+| 47837892875 | `292b271` (REV-041 corrections) | Passed | Passed | Passed |
