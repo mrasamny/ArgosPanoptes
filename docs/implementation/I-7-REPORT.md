@@ -124,4 +124,4 @@ None of these changes approved behaviour.
 | 47713918310 | `602884b` | Passed | Passed | **Failed:** the reports journey read the section's heading before it had loaded (Firefox) |
 | 47714770541 | `ed5abe2` | Passed | Passed | Passed (the journey now waits for the heading) |
 | 47735180365 | `cb37552` (REV-037 corrections) | Passed | Passed | Passed |
-| (REV-038) | pending | | | |
+| 47737293007 | `b702b41` (REV-038 correction) | Passed | Passed | Passed |
