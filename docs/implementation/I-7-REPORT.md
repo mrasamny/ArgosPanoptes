@@ -6,7 +6,7 @@
 | Branch | `impl/i-7-reports` (from `main` at `e90c16e`) |
 | Date | 2026-12-06 |
 | Author | Claude Code (development agent) |
-| Status | Complete; ready for Codex review |
+| Status | **Approved and merged (D-130)** after REV-037 – REV-040 |
 
 ## 1. Work Completed
 
