@@ -55,6 +55,9 @@ decrypt() {  # decrypt DUMP → stdout, with the drill's stand-in for the owner'
   docker run --rm -i --network none -v "$1:/in/dump.age:ro" -v "$KEYS/owner.txt:/in/id:ro" \
     --entrypoint age argos-backup:drill --decrypt --identity /in/id /in/dump.age
 }
+start_mysql() {  # start MySQL and wait for it; on failure, show its log
+  compose up -d --wait mysql >/dev/null 2>&1 || { compose logs --tail 60 mysql; fail "MySQL did not start"; }
+}
 peek() {  # print FILE, read as root in a throwaway container (on Linux it belongs to a container user)
   docker run --rm --user 0:0 -v "$1:/f:ro" --entrypoint cat argos-app:drill /f
 }
@@ -122,7 +125,7 @@ docker network create --subnet "$SUBNET" "$NET" >/dev/null
 pass "keys made; the owner's identity, the ledger key and staging's keys are synthetic"
 
 step "Start production (assessment project) with encryption at rest"
-compose up -d --wait mysql >/dev/null
+start_mysql
 compose run --rm -T migrate >/dev/null
 compose up -d app ops backup >/dev/null
 for _ in $(seq 1 60); do
@@ -217,7 +220,7 @@ compose down -v >/dev/null 2>&1
 for d in mysql keyring ledger backup/mirror backup/dumps state receipts restore-inbox; do
   empty "$ROOT/$d"
 done
-compose up -d --wait mysql >/dev/null
+start_mysql
 export ARGOS_ENV_FILE=$ENV_FILE ARGOS_HOST_ROOT=$ROOT ARGOS_RESTORE_KEYS=$ROOT/hostkeys/restore_authorized_keys \
   ARGOS_COMPOSE_PROJECT=argos-drill
 as_root "$REPO/deploy/production/restore/argos-restore" begin >/dev/null

@@ -683,3 +683,31 @@ Backend paths are under `tests/api/`; `test_findings.py` is abbreviated **F**. "
 | REV-043 I9-003 (AC-32.2, AC-33.1: findings in a finalized package; D-134) | Complete | F: `test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results` |
 | REV-044 I9-004 (BR-R09, D-129: a result once hidden; D-135) | Complete | F: `test_i9_004_a_finding_on_a_result_once_hidden_stays_hidden_after_refinalization`, `test_br_r09_…` and `test_ac_31_4_…` (CSC 201 for full-detail viewers; CSC 410 visible); Unit: "says when a course finding is shown only to full-detail viewers" |
 | REV-044 I9-005 (D-134: a period with only some sessions) | Complete | F: `test_i9_005_no_course_findings_for_a_period_with_only_some_sessions` |
+
+### 5.11 I-10 Purge Protocol and Operations
+
+Backend paths are under `backend/tests/`: `api/test_purge.py` is **P**, `ledger/test_ledger.py` **L**, `ledger/test_collector.py` **C**. "Unit" is `frontend/src/assessments/correction.test.tsx`; "e2e" is `frontend/e2e/purge.spec.ts`; "Drill" is `deploy/drill/run-drill.sh` (also a CI job).
+
+| Criterion | Accepted at I-10 | Tests |
+|---|---|---|
+| AC-16.5 | Complete | P: `test_ac_16_5_16_6_a_correction_below_5_purges_the_section_and_reissues_the_snapshot` (PLO 2 71/18 → 4, N 40, both bases; no evidence row; the withheld record; the ledger's intent and committed record; no seeded statistic in any table); Drill: no value of the purged section in a later backup |
+| AC-16.6 | Complete | P: the same test (reissue without the section, the note, reproduction, names kept, the original gone, findings relinked and flagged, the `snapshot_reissued` audit) |
+| AC-16.7 | Complete | P: `test_ac_16_7_35_2_restore_after_production_is_lost`, `test_ac_16_7_local_only_restore_replays_the_mirror_when_the_ledger_volume_is_lost`; Drill: a restore after the whole host is lost |
+| AC-35.2 | Complete | P: the restore tests (users kept out until replay; 503; `users_admitted`), `test_the_gate_…`, `test_an_older_consistent_ledger_…`, `test_local_only_mode_is_refused_…` |
+| AC-35.1 | Part: restore scripts; a timed restore in the drill. The staging drill and the owner's restore remain | Drill |
+| AC-27.4, AC-28.4 (BR-R08 exception, reissue) | Complete | P: the AC-16.5/16.6 test; `tests/db/test_triggers.py` (I-0: deletes only under the guard) |
+| AC-34.1 (purges, reissues) | Complete | P: `purge_requested`, `evidence_purged` (system, identifiers and counts) and `snapshot_reissued` audited |
+| AC-27.7 (corrections as tasks) | Complete | P: `test_pull_mode_holds_the_section_…` (submitter and Administrators; not the Director), `test_administrators_are_alerted_…`; Unit: the banner and Home |
+| AC-13.12, AC-15.1 (a backup made by the backup container, plan §10.2a) | Complete for the standardized CSV and manual entry | Drill: the dump is age ciphertext; the withheld record names the instrument; no value of the purged section in a later backup or after the restore |
+| UI design §6.9 (the confirmation) | Complete | Unit: the typed name, the text, cancel; e2e: the journey with axe |
+| UI design §7.5 (states by backup mode) | Complete | P: `awaiting_receipt`, `awaiting_local_write` (`test_a_mirror_that_cannot_be_written_…`), `recorded`; `test_a_ledger_volume_that_cannot_be_written_changes_nothing`; Unit: each state's text |
+| UI design §10.8 (system status, S-25) | Complete | P: `/admin/system` contents and Administrators only; Unit: the page; e2e: `admin.spec.ts` with axe |
+| Database design §15: purge guard failure path | Complete | P: `test_crashes_after_each_step_are_completed_by_replay` (error inside step 3) |
+| Database design §15: free text | Complete | P: both AC-16.5 tests (reopen reason, submit note, return comment, findings on the unit, covering findings, snapshot findings) |
+| Architecture §9.1: records, envelope, chain, head, mirror | Complete | L: 15 tests (format, tampering, authentication, repair, concurrency, statements) |
+| Architecture §9.1: staging's keyless checks; no backups after a failed pull | Complete | C: 11 tests; Drill |
+| Architecture §9.1: crashes after each step | Complete | P: `test_crashes_after_each_step_…` |
+| Architecture §9.1: staging's narrow access; the temporary restore key | Complete | Drill |
+| ADR-009: an intent never purges another section that takes its unit's ID | Complete | P: `test_an_intent_never_purges_another_section_that_took_its_units_id` |
+| ADR-012: encryption at rest (staging and production) | Complete for MySQL | Drill: every application table encrypted |
+| NFR-USA-004 (I-10 screens) | axe-core: no violations | e2e: the confirmation, the section after the correction, System status |

@@ -55,5 +55,7 @@ test("a correction below 5 students removes the section's evidence, accessibly (
   await expect(page.getByText(/^Correction recorded\. The section's evidence has been removed\.$/)).toBeVisible();
   await expect(page.getByText("Evidence removed after a correction (fewer than 5 students).")).toBeVisible();
   await expect(page.getByText("Correction recorded", { exact: true })).toBeVisible();
+  // The instrument remains (it holds no values) but has no saved evidence to list.
+  await expect(page.getByRole("table", { name: "Exam: saved components" })).toHaveCount(0);
   await axe(page);
 });

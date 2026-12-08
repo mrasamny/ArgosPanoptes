@@ -237,10 +237,13 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
 
 function Saved({ evidence }: { evidence: UnitEvidence }) {
   const d = evidence.declaration;
+  // Instruments outlive a BR-R08 purge (they hold no values); only those with saved evidence
+  // are listed.
+  const instruments = evidence.instruments.filter((i) => i.components.some((c) => c.datasets.length > 0));
   return (
     <>
       <h3>Saved evidence</h3>
-      {evidence.instruments.length === 0 && evidence.withheld.length === 0 && <p>No evidence has been added yet.</p>}
+      {instruments.length === 0 && evidence.withheld.length === 0 && <p>No evidence has been added yet.</p>}
       {d && (
         <p>
           Eligible students: {d.eligible_count} (declared by {d.declared_by}, {new Date(d.declared_at).toLocaleDateString()})
@@ -251,7 +254,7 @@ function Saved({ evidence }: { evidence: UnitEvidence }) {
           Instruments: {w.instrument_names.join(", ")}. Recorded by {w.recorded_by} on {new Date(w.recorded_at).toLocaleDateString()}.
         </Alert>
       ))}
-      {evidence.instruments.map((i) => (
+      {instruments.map((i) => (
         <section key={i.id} aria-labelledby={`instrument-${i.id}`} className={styles.instrument}>
           <h4 id={`instrument-${i.id}`}>{i.name}</h4>
           <p className={styles.note}>
