@@ -6,7 +6,7 @@
 | Branch | `impl/i-9-findings-export` (from `main` at `ff9aed1`) |
 | Date | 2026-12-08 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-044; ready for follow-up review |
+| Status | **Approved by the owner (D-136)** and merged into `main` |
 
 ## 1. Work Completed
 
@@ -154,7 +154,7 @@
 - **REV-044** (`docs/reviews/REV-044-RESPONSE.md`): both new findings are corrected. The owner decided D-135 (database design v1.2, migration 0004).
 - **REV-043** (`docs/reviews/REV-043-RESPONSE.md`): all three findings are corrected. The owner decided D-133 (sessions recorded on findings; database design v1.1, migration 0003) and D-134 (which course findings a finalized package includes).
 
-- Confirmation of the clarifications in §5, particularly item 2 (findings follow the visibility of their result) and item 8 (negative numbers neutralized as text).
+- The clarifications in §5 were confirmed with the owner's approval of I-9 (D-136).
 
 ## 9. Recommended Next Steps
 
