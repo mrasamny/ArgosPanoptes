@@ -637,11 +637,14 @@ def test_crashes_after_each_step_are_completed_by_replay(
 
         contents = evidence_purge.contents(conn, s.unit)
     purge_id = "ab" * 16
+    with app_engine.connect() as conn:
+        identity = evidence_purge.identity(conn, s.unit)
     protocol.ledger.append(
         "intent",
         purge_id,
         {
             "unit_id": s.unit,
+            "unit": identity,
             **contents,
             "instrument_names": ["Exam"],
             "requested_by": s.lab.teacher_id,
@@ -894,37 +897,83 @@ def test_local_only_mode_is_refused_once_staging_has_held_copies(
     assert not gate.open and "local-only mode" in (gate.reason or "")
 
 
-def test_an_intent_never_purges_another_section_that_took_its_units_id(
+def test_i10_001_an_old_intent_never_purges_a_new_section_with_the_same_ids(
     world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
 ) -> None:
-    """A database restored from before a unit existed can later give the unit's ID to another
-    section. The intent records the unit's course, term and section, and replay purges only
-    a unit that matches them all."""
+    """REV-045 I10-001. A backup from before a section existed restores the earlier
+    auto-increment counters, so a section created after the restore can take the old unit's
+    reporting-unit, section, course and term IDs. Its creation time differs, so the old
+    intent never acts on it: not at replay, not after new evidence, not at a restart."""
     from argos.evidence import purge as evidence_purge
 
     s = _scenario(world, app, make_user, sign_in_as, app_engine)
     protocol = _protocol(app)
+    # The new section (CSC 330-01 here) holds evidence. The old intent names exactly its
+    # IDs, course and term: only the creation time is the original unit's, before the restore.
     with app_engine.connect() as conn:
-        identity = evidence_purge.identity(conn, s.unit)
-    other = {**identity, "section_id": (identity["section_id"] or 0) + 10**6}
+        mine = evidence_purge.identity(conn, s.unit)
+    assert mine["created_at"]
+    original = {**mine, "created_at": "2026-01-05T09:00:00.000000"}
     protocol.ledger.append(
         "intent",
         "fe" * 16,
         {
             "unit_id": s.unit,
-            "unit": other,
+            "unit": original,
             "dataset_ids": [],
             "version_ids": [],
             "instrument_names": ["Exam"],
             "requested_by": s.lab.teacher_id,
-            "requested_at": "2026-12-08T00:00:00.000000Z",
+            "requested_at": "2026-01-06T00:00:00.000000Z",
         },
     )
-    gate = startup.run(
-        app_engine,
-        timedelta(minutes=30),
-        protocol,
-    )
+    before = s.plo2(world.admin)["card"]
+    gate = startup.run(app_engine, timedelta(minutes=30), protocol)
     assert gate.open and gate.applied == [] and gate.waiting == []
-    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 1
+    # More synthetic evidence for the new section, then the ops loop and another restart.
+    s.reopen()
+    s.lab.evidence(s.unit, 6, instr("Quiz", comp("Total", {"9": 6})))
+    scheduler.tick(app_engine, protocol)
+    gate = startup.run(app_engine, timedelta(minutes=30), protocol)
+    assert gate.open and gate.applied == []
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 2
+    with app_engine.connect() as conn:
+        assert (
+            conn.execute(
+                text("SELECT COUNT(*) FROM purge_hold WHERE reporting_unit_id = :u"), {"u": s.unit}
+            ).scalar_one()
+            == 0
+        )
+    assert s.plo2(world.admin)["card"] == before  # official results unchanged
     assert _ok(_get(s.lab.teacher, f"/api/v1/units/{s.unit}"), 200)["correction"]["state"] is None
+    # An intent recording no creation time never acts either (fail safe), including the
+    # reviewed commit's form, which named the IDs only and so matched this section.
+    ids_only = {k: v for k, v in mine.items() if k != "created_at"}
+    for n, unit in ((0xFD, {**mine, "created_at": None}), (0xFC, ids_only)):
+        protocol.ledger.append(
+            "intent", f"{n:02x}" * 16, {"unit_id": s.unit, "unit": unit, "requested_by": 1}
+        )
+    assert startup.run(app_engine, timedelta(minutes=30), protocol).applied == []
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 2
+
+
+def test_the_intent_records_the_units_creation_time_and_a_restore_still_finds_it(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """The positive side: a correction's intent carries the unit's audited creation time,
+    which a restored database holds too, so replay recognizes the same unit."""
+    s = _scenario(world, app, make_user, sign_in_as, app_engine)
+    protocol = _protocol(app)
+    s.reopen()
+    _ok(s.correct(), 201)
+    payload = next(iter(protocol.ledger.payloads().values()))
+    with app_engine.connect() as conn:
+        created = conn.execute(
+            text(
+                "SELECT occurred_at FROM audit_event WHERE action = 'section_created'"
+                " AND reporting_unit_id = :u"
+            ),
+            {"u": s.unit},
+        ).scalar_one()
+    assert payload["unit"]["created_at"] == created.strftime("%Y-%m-%dT%H:%M:%S.%f")
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 0

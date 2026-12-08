@@ -708,6 +708,7 @@ Backend paths are under `backend/tests/`: `api/test_purge.py` is **P**, `ledger/
 | Architecture §9.1: staging's keyless checks; no backups after a failed pull | Complete | C: 11 tests; Drill |
 | Architecture §9.1: crashes after each step | Complete | P: `test_crashes_after_each_step_…` |
 | Architecture §9.1: staging's narrow access; the temporary restore key | Complete | Drill |
-| ADR-009: an intent never purges another section that takes its unit's ID | Complete | P: `test_an_intent_never_purges_another_section_that_took_its_units_id` |
+| REV-045 I10-001 (ADR-009, AC-16.7: an intent never purges another section that takes its unit's IDs) | Complete | P: `test_i10_001_an_old_intent_never_purges_a_new_section_with_the_same_ids`, `test_the_intent_records_the_units_creation_time_and_a_restore_still_finds_it` |
+| REV-045 I10-002 (architecture §17.4: Authentik's backup) | Deferred to I-12 (D-137) | — |
 | ADR-012: encryption at rest (staging and production) | Complete for MySQL | Drill: every application table encrypted |
 | NFR-USA-004 (I-10 screens) | axe-core: no violations | e2e: the confirmation, the section after the correction, System status |

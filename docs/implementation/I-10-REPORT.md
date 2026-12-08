@@ -6,7 +6,7 @@
 | Branch | `impl/i-10-purge-ops` (from `main` at `0551fbe`) |
 | Date | 2026-12-08 |
 | Author | Claude Code (development agent) |
-| Status | Complete; ready for independent review |
+| Status | Revised after REV-045; ready for follow-up review |
 
 ## 1. Work Completed
 
@@ -84,7 +84,7 @@ No migration: the purge tables, guard and triggers have been in the schema since
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **473 passed** (40 new: ledger 15, collector 11, purge 14) |
+| Backend: pytest against MySQL 8.4 | **474 passed** (41 new: ledger 15, collector 11, purge 15; after REV-045 one test replaced by two) |
 | Backend: ruff, mypy `--strict`, import-linter (4 contracts) | Clean |
 | Frontend: Vitest | **84 passed** (8 new) |
 | Frontend: ESLint, `tsc` | Clean |
@@ -117,7 +117,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 2. **When the purge runs** (AC-16.6 says "on re-finalization"). As architecture §9.1 specifies, the purge and the reissue run when the correction is recorded (step 3), in one transaction. The reopened section is then submitted and finalized again as withheld. Waiting for re-finalization would leave the evidence in official results after the correction is acknowledged.
 3. **A restart in pull mode does not complete an unreceipted intent.** Replay holds it and waits for step 2, as the write-sequence table says ("On restart, a held correction waits for step 2"). After a restore, every delivered intent counts as off-server, because staging delivered it.
 4. **A ledger-volume write failure refuses the correction** (503, nothing held, nothing changed). A failure to write or verify the mirror holds it as `awaiting_local_write`, and Administrators are alerted at once (UI design §7.5).
-5. **The "correction ID"** of the `intent` is its purge ID. The correction has no other record, because the new count is not stored. The intent also records the unit's course, term and section or group. Replay purges only a unit that matches them, so a database restored from before the unit existed can never purge another section that later takes its ID.
+5. **The "correction ID"** of the `intent` is its purge ID. The correction has no other record, because the new count is not stored. The intent also records the unit's identity: its course, term, section or group, and **its creation time** from the audited creation event (REV-045 I10-001). Replay purges only a unit whose IDs and creation time all match. A section created after a restore can take the old unit's IDs, but never its creation time. An intent without a creation time never acts.
 6. **Local-only mode is one-way.** Once any receipt has been accepted, configuring local-only mode keeps users out, because a backup on staging could lack a later intent (Rule 2). Undoing this is a deliberate owner decision (operations reference §6).
 7. **A receipt for an empty ledger** (record 0, covering nothing) shows the pull working before the first correction.
 8. **A fifth container and the staging collector.** Architecture §17.1 lists `app`, `mysql`, `backup` and `migrate`. The protocol's loop runs in `ops`, from the application image. The backup image is built on MySQL's own image (for its `mysqldump`) and has no Python. Staging gets a `collector` project.
@@ -136,7 +136,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 ## 7. Known Limitations
 
 - **The restore drill on the DSU staging server** (AC-35.1 part at I-10: "a restore drill on staging by the development agent") is not done, because the server is not available to the agent (IA-03). The drill rehearses the same scripts on one machine. The staging deployment also waits for the TLS certificate and staging DNS (D-097).
-- **Not yet in the repository: the `edge` (nginx) and `authentik` Compose projects, and Authentik's PostgreSQL backup.** Architecture §17.4 has the backup container dump Authentik's PostgreSQL too, but that needs PostgreSQL's own `pg_dump`. It belongs in the Authentik project, alongside the Authentik release it must match. Proposed for I-12, with the release candidate.
+- **Not yet in the repository: the `edge` (nginx) and `authentik` Compose projects, and Authentik's PostgreSQL backup.** The backup is **deferred to I-12 by the owner (D-137)**, with completion criteria: encrypted, written locally, pulled by staging after a successful ledger pull, and restored on staging alongside the application before go-live. The `edge` project is likewise I-12, with the release candidate.
 - **Not verified on RHEL:** SELinux labels for `sshd` and `rrsync` reading the bind-mounted directories, and the firewalld zone. These are to be checked on staging.
 - **A commit failure after the intent is written** leaves an intent without its hold. The next reconciliation or replay holds the section and completes it (roll forward, ADR-009). The user saw an error, but the correction still takes effect.
 - **`/tasks` is slow on a large database:** about 14 s with 933 units in the development database. This predates I-10, and I-10 adds only small reads. Added to the I-12 load-test notes, with the earlier cost notes.
@@ -144,6 +144,8 @@ Each of these follows from the approved designs, or is an implementation detail 
 - **Firefox** end-to-end runs in CI only; it does not launch on this workstation.
 
 ## 8. Outstanding Questions and Actions for the Owner
+
+- **REV-045** (`docs/reviews/REV-045-RESPONSE.md`): both findings are accepted. I10-001 is corrected. The owner decided D-137 for I10-002 (Authentik's backup at I-12).
 
 - **Confirm §5 items 1, 2 and 8**: the `ops` layer, the purge at recording rather than re-finalization, and the `ops` container and staging `collector`. They adjust the wording of architecture §5.1, §17.1 and SRS AC-16.6.
 - **The DSU staging server** (IA-03), with access for the development agent, the wildcard certificate and staging DNS (D-097). This is for the staging restore drill (AC-35.1 part) and the deployment rehearsal.

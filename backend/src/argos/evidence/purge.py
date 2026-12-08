@@ -22,6 +22,7 @@ from typing import Any
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import NoResultFound
 
+from argos.audit import service as audit
 from argos.errors import Conflict
 
 HELD = (
@@ -204,9 +205,10 @@ def unit_scope(conn: Connection, unit_id: int) -> Any:
     ).one()
 
 
-def identity(conn: Connection, unit_id: int) -> dict[str, int | None]:
-    """What the intent records to recognize the unit at replay: its course, term and
-    section or group, besides its ID (see `matching_units`)."""
+def identity(conn: Connection, unit_id: int) -> dict[str, int | str | None]:
+    """What the intent records to recognize the unit at replay (see `matching_units`): its
+    course, term and section or group, and **when it was created** (its audited creation
+    event, to the microsecond)."""
     row = conn.execute(
         text(
             "SELECT course_id, term_id, section_id, section_group_id FROM reporting_unit"
@@ -214,27 +216,34 @@ def identity(conn: Connection, unit_id: int) -> dict[str, int | None]:
         ),
         {"u": unit_id},
     ).one()
+    created = audit.unit_created_at(conn, unit_id)
     return {
         "course_id": int(row.course_id),
         "term_id": int(row.term_id),
         "section_id": None if row.section_id is None else int(row.section_id),
         "section_group_id": None if row.section_group_id is None else int(row.section_group_id),
+        "created_at": None if created is None else created.strftime("%Y-%m-%dT%H:%M:%S.%f"),
     }
 
 
 def matching_units(conn: Connection, intents: list[dict[str, Any]]) -> set[int]:
-    """The intents' units that are in the database **as the same unit**: the ID and the
-    recorded course, term and section or group all agree. A database restored from before
-    a unit existed may later give its ID to another section; that section is never purged
-    by the old intent."""
+    """The intents' units that are in the database **as the same unit**: the ID, the course,
+    term and section or group, and the creation time all agree (REV-045 I10-001).
+
+    A database restored from before a unit existed restores the earlier auto-increment
+    counters, so a section created afterwards can take every one of the old unit's IDs. It
+    cannot take its creation time: it is created after the restore, so after the intent.
+    An intent that does not record a creation time never acts (fail safe)."""
     out: set[int] = set()
     for payload in intents:
         unit_id = int(payload["unit_id"])
+        recorded = payload.get("unit")
+        if not isinstance(recorded, dict) or not recorded.get("created_at"):
+            continue
         try:
             found = identity(conn, unit_id)
         except NoResultFound:
             continue
-        recorded = payload.get("unit")
-        if recorded is None or recorded == found:
+        if recorded == found:
             out.add(unit_id)
     return out

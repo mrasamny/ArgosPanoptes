@@ -292,11 +292,11 @@ def reconcile(engine: Engine, protocol: Protocol, *, offsite: bool = False) -> R
             continue
         payload = payloads[record.seq]
         if int(payload["unit_id"]) not in existing:
-            # A database restored from before the unit existed holds none of its evidence:
-            # there is nothing to purge, and no unit to record the purge against. If another
-            # section later takes the unit's ID, its course, term or section differ, and it
-            # is not touched.
-            log.warning("purge %s: its unit is not in the database; nothing to purge", purge_id)
+            # No unit in the database is the one the intent names (same IDs and the same
+            # creation time): a database restored from before the unit existed holds none of
+            # its evidence, so there is nothing to purge. A section created later can take
+            # the unit's IDs but never its creation time, so it is never touched (I10-001).
+            log.warning("purge %s: no unit in the database matches it; nothing to purge", purge_id)
             continue
         if not _confirmed(protocol, record, offsite):
             with engine.begin() as conn:

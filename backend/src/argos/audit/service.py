@@ -130,6 +130,23 @@ class AuditEvent:
     reason: str | None
 
 
+UNIT_CREATED = ("section_created", "section_group_created")
+
+
+def unit_created_at(conn: Connection, reporting_unit_id: int) -> datetime | None:
+    """When the reporting unit was created, from its creation event. The audit trail is
+    append-only and its times are never reused, so this identifies the unit even after a
+    database restore lets a later unit take the same IDs (REV-045 I10-001)."""
+    found = conn.execute(
+        text(
+            "SELECT MIN(occurred_at) FROM audit_event WHERE reporting_unit_id = :u"
+            " AND action IN ('section_created', 'section_group_created')"
+        ),
+        {"u": reporting_unit_id},
+    ).scalar_one()
+    return found if isinstance(found, datetime) else None
+
+
 def events_for(conn: Connection, entity_type: str, entity_id: str | int) -> list[AuditEvent]:
     rows = conn.execute(
         text(
