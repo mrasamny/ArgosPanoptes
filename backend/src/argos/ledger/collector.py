@@ -299,7 +299,9 @@ def push_restore(
         (bundle / "restore-head").write_bytes(collector.restore_head())
         os.chmod(bundle, 0o700)
         subprocess.run(  # noqa: S603
-            [RSYNC, "-rt", "-e", ssh, f"{bundle}/", f"{target}:"],
+            # --omit-dir-times: the inbox belongs to root; the restore account only writes
+            # into it.
+            [RSYNC, "-rt", "--omit-dir-times", "-e", ssh, f"{bundle}/", f"{target}:"],
             check=True,
             timeout=3600,
         )
