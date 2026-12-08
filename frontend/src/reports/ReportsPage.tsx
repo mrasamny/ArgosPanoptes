@@ -137,7 +137,7 @@ function Limitations({ text }: { text: string }) {
 /** What a new finding on this report is linked to, in words (AC-32.2). */
 function linkedTo(s: FindingScope, label: string) {
   if (s.kind === "snapshot") return "this finalized report";
-  const basis = s.kind === "course" ? s.scope.basis : s.kind === "program" || s.kind === "unit" ? s.basis : "official";
+  const basis = s.kind === "unit" ? s.basis : s.scope.basis;
   return `the ${basis} results for ${label} as they are now`;
 }
 
@@ -153,7 +153,7 @@ function ProgramView({ id, scope, outcome, onOutcome }: { id: number; scope: Sco
   if (!q.data) return <p role="status">Loading…</p>;
   return (
     <>
-      <ProgramBody r={q.data} outcome={outcome} onOutcome={onOutcome} findings={{ kind: "program", program: id, term: scope.term, basis: scope.basis }} />
+      <ProgramBody r={q.data} outcome={outcome} onOutcome={onOutcome} findings={{ kind: "program", program: id, scope }} />
       <Finalized program={id} term={scope.term} />
     </>
   );

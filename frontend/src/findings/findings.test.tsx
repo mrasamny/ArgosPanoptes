@@ -27,7 +27,7 @@ afterEach(() => {
   setCsrfToken(null);
 });
 
-const link = { result_status: "finalized", as_of_revision_no: 812, as_of: "2025-12-12T15:00:00Z", term: "Fall 2025", snapshot_id: null, snapshot_finalized_at: null, period: null };
+const link = { result_status: "finalized", as_of_revision_no: 812, as_of: "2025-12-12T15:00:00Z", term: "Fall 2025", with_sessions: false, snapshot_id: null, snapshot_finalized_at: null, period: null };
 const FINDING = {
   id: 31,
   level: "plo",
@@ -56,7 +56,7 @@ describe("findings (UI design §12; AC-32.1 – AC-32.4)", () => {
       { method: "GET", path: "/api/v1/findings/programs/4", status: 200, body: { can_write: true, findings: [FINDING, OTHER_PLO] } },
       { method: "POST", path: "/api/v1/findings", status: 201, body: { id: 40 } },
     ]);
-    wrap(<FindingsButton scope={{ kind: "program", program: 4, term: 9, basis: "official" }} target={{ level: "plo", plo: 7 }} title="PLO 2 · CS" linkedTo="the official results for Fall 2025 as they are now" />);
+    wrap(<FindingsButton scope={{ kind: "program", program: 4, scope: { term: 9, sessions: false, basis: "official" } }} target={{ level: "plo", plo: 7 }} title="PLO 2 · CS" linkedTo="the official results for Fall 2025 as they are now" />);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Findings (1)" }));
     const dialog = await screen.findByRole("dialog", { name: "Findings · PLO 2 · CS" });
@@ -64,17 +64,17 @@ describe("findings (UI design §12; AC-32.1 – AC-32.4)", () => {
     expect(within(dialog).getByText("A new finding is linked to the official results for Fall 2025 as they are now.")).toBeInTheDocument();
     expect(within(dialog).getByText(FINDING.body)).toBeInTheDocument();
     expect(within(dialog).queryByText("About PLO 3.")).toBeNull();
-    expect(within(dialog).getByText(/linked to official results for Fall 2025 as of/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/linked to official results for Fall 2025, as finalized up to/)).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText(/New finding/), "Studio sections did better.");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
     const sent = JSON.parse(calls.find((c) => c.method === "POST")?.body ?? "{}") as Record<string, unknown>;
-    expect(sent).toMatchObject({ level: "plo", plo_id: 7, program_id: 4, term_id: 9, basis: "official", snapshot_id: null, body: "Studio sections did better." });
+    expect(sent).toMatchObject({ level: "plo", plo_id: 7, program_id: 4, term_id: 9, sessions: false, basis: "official", snapshot_id: null, body: "Studio sections did better." });
   });
 
   it("shows no button when there is nothing to read and the viewer may not write", async () => {
     stubFetch([{ method: "GET", path: "/api/v1/findings/programs/4", status: 200, body: { can_write: false, findings: [] } }]);
-    wrap(<FindingsButton scope={{ kind: "program", program: 4, term: 9, basis: "official" }} target={{ level: "program" }} title="CS" linkedTo="x" />);
+    wrap(<FindingsButton scope={{ kind: "program", program: 4, scope: { term: 9, sessions: false, basis: "official" } }} target={{ level: "program" }} title="CS" linkedTo="x" />);
     await waitFor(() => expect(screen.queryByRole("button")).toBeNull());
   });
 

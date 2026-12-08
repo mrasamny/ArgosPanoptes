@@ -678,3 +678,6 @@ Backend paths are under `tests/api/`; `test_findings.py` is abbreviated **F**. "
 | AC-34.1 | Part: finding creation and rewriting, without text | F: `test_ac_32_2_…` |
 | AC-03.1, AC-03.3, AC-03.4 | Re-run for every I-9 operation | F: refusals throughout; `test_admin_reference.py`: findings are instructor and Director actions in the AC-03.3 sweep |
 | NFR-USA-004 (I-9 screens) | axe-core: no violations | e2e: the Findings panel, the Export dialog, "Your findings" |
+| REV-043 I9-001 (BR-R09, D-129: findings on another basis) | Complete | F: `test_i9_001_a_finding_is_never_read_on_another_basis` |
+| REV-043 I9-002 (AC-32.2: report revision and sessions; D-133) | Complete | F: `test_i9_002_a_finding_names_the_report_version_and_scope_it_read`; `tests/db/test_schema.py` (the catalogue covers `with_sessions`) |
+| REV-043 I9-003 (AC-32.2, AC-33.1: findings in a finalized package; D-134) | Complete | F: `test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results` |

@@ -175,12 +175,16 @@ def link_text(f: dict[str, Any]) -> str:
     if link.get("snapshot_id"):
         when = _date(link["snapshot_finalized_at"])
         return f"finalized report of {when} ({link.get('period') or ''})"
-    basis = "official" if link["result_status"] == "finalized" else "preliminary"
-    when = _date(link["as_of"])
-    return (
-        f"{basis} results for {link.get('term') or ''} as of {when}"
-        f" (revision {link['as_of_revision_no']})"
+    scope = (
+        f"{link.get('term') or ''}{' including its sessions' if link.get('with_sessions') else ''}"
     )
+    when = _date(link["as_of"])
+    if link["result_status"] == "finalized":
+        return (
+            f"official results for {scope}, as finalized up to {when}"
+            f" (revision {link['as_of_revision_no']})"
+        )
+    return f"preliminary results for {scope} as of {when} (revision {link['as_of_revision_no']})"
 
 
 def _findings_md(found: list[dict[str, Any]]) -> list[str]:
@@ -441,7 +445,16 @@ def markdown(report: dict[str, Any], meta: dict[str, Any], found: list[dict[str,
     program_level = [f for f in found if f["level"] == "program"]
     course_level = [f for f in found if f["level"] in ("course", "clo")]
     lines += ["### Program", ""] + (_findings_md(program_level) or ["None recorded.", ""])
-    lines += ["### Courses and CLOs", ""] + (_findings_md(course_level) or ["None recorded.", ""])
+    lines += ["### Courses and CLOs", ""]
+    lines += (
+        [
+            "Findings written on the same official course results this report contains.",
+            "",
+        ]
+        if not meta["preliminary"]
+        else ["Findings written on the preliminary course results of this period.", ""]
+    )
+    lines += _findings_md(course_level) or ["None recorded.", ""]
     lines += ["PLO findings are listed with each PLO above.", ""]
     return "\n".join(lines)
 

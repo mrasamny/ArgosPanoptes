@@ -1228,8 +1228,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Findings on a course's and its CLOs' results for the term. The scope is the course
-         *     report's, so a result hidden from the caller there hides its findings here too.
+         * Findings on this course report (term, sessions, basis) and its CLOs' results. Only
+         *     findings written on the same basis and scope are listed, and a result hidden from the
+         *     caller in this report hides its findings too (BR-R09; REV-043 I9-001).
          */
         get: {
             parameters: {
@@ -1316,11 +1317,16 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Findings on a program's and its PLOs' live results for the term. */
+        /** Findings on this live program report (term, sessions, basis) and its PLOs. */
         get: {
             parameters: {
                 query: {
+                    /** @description A term (not a session) */
                     term: number;
+                    /** @description Include its sessions */
+                    sessions?: boolean;
+                    /** @description official (finalized only) or preliminary */
+                    basis?: "official" | "preliminary";
                 };
                 header?: never;
                 path: {
@@ -1404,10 +1410,12 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Findings on a section's CLO results (UI design §12). */
+        /** Findings on a section's CLO results on the basis shown (UI design §12). */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    basis?: "official" | "preliminary";
+                };
                 header?: never;
                 path: {
                     unit_id: number;
@@ -1425,6 +1433,7 @@ export interface paths {
                         "application/json": components["schemas"]["FindingList"];
                     };
                 };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -5902,6 +5911,11 @@ export interface components {
             /** @default null */
             program_id: number | null;
             /**
+             * @description The report included the term's sessions
+             * @default false
+             */
+            sessions: boolean;
+            /**
              * @description A finalized program report
              * @default null
              */
@@ -7211,6 +7225,8 @@ export interface components {
             snapshot_finalized_at: string | null;
             snapshot_id: number | null;
             term: string | null;
+            /** @description Whether the report included the term's sessions */
+            with_sessions: boolean | null;
         };
         _MapCell: {
             addressed: boolean;

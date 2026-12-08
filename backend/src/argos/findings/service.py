@@ -4,9 +4,16 @@ A finding is an author's interpretation of one result, kept with what it interpr
 (AC-32.2):
 
 - on a **finalized program report**, the snapshot (and its period);
-- on any other result, its scope (section and CLO, course, CLO, PLO or program, with the term),
-  the basis it was read on (`result_status`) and the revision current when it was written.
-  Versions are append-only, so the result as it was can be recomputed at that revision.
+- on any other result, its scope (section and CLO, course, CLO, PLO or program, with the term
+  and whether the report included its sessions), the basis it was read on (`result_status`)
+  and **the revision that report read at**: for official results, the latest finalization
+  among its units (`reporting.reports.report_revision`); for preliminary results, the current
+  revision (REV-043 I9-002). Versions are append-only, so the result as it was can be
+  recomputed at that revision.
+
+A finding is listed and exported only with results of its own basis and scope (REV-043
+I9-001), so a finding on an official result never appears beside a preliminary one, whose
+visibility can differ.
 
 The link is fixed when the finding is written: editing the text does not move it.
 
@@ -30,6 +37,8 @@ from argos.audit import service as audit
 from argos.db.revision import current_revision
 from argos.db.rows import lock_version
 from argos.errors import Forbidden, Invalid, NotFound
+from argos.reporting import reports
+from argos.resolution import service as resolution
 
 BODY_LIMIT = 4000
 LEVELS = ("section_clo", "course", "clo", "plo", "program")
@@ -62,6 +71,9 @@ class Target:
     term_id: int | None = None
     period_id: int | None = None
     snapshot_id: int | None = None
+    with_sessions: bool | None = None
+    revision: int | None = None
+    """The revision the interpreted report read at (AC-32.2)."""
 
 
 # --- Resolving what a finding is about --------------------------------------------------------
@@ -94,6 +106,10 @@ def _status(basis: str | None) -> str:
     return BASES[basis]
 
 
+def _basis(status: str) -> str:
+    return "official" if status == "finalized" else "preliminary"
+
+
 def _snapshot(conn: Connection, snapshot_id: int) -> Any:
     return _one(
         conn,
@@ -123,13 +139,16 @@ def target(conn: Connection, data: dict[str, Any]) -> Target:
         )
         if int(clo.course_id) != int(unit.course_id):
             raise Invalid("The CLO is not one of the section's course's CLOs.")
+        status = _status(data.get("basis"))
+        one = resolution.one_unit(conn, int(unit.id), _basis(status))
         return Target(
             level,
-            _status(data.get("basis")),
+            status,
             unit_id=int(unit.id),
             course_id=int(unit.course_id),
             clo_id=int(clo.id),
             term_id=int(unit.term_id),
+            revision=reports.report_revision(conn, [] if one is None else [one]),
         )
     if level in ("course", "clo"):
         if level == "clo":
@@ -150,12 +169,23 @@ def target(conn: Connection, data: dict[str, Any]) -> Target:
                 ).id
             )
             clo_id = None
+        status = _status(data.get("basis"))
+        term_id = _base_term(conn, data.get("term_id"))
+        sessions = bool(data.get("sessions"))
+        units = resolution.units(
+            conn,
+            resolution.term_ids(conn, term_id, sessions),
+            _basis(status),
+            course_ids=[course_id],
+        )
         return Target(
             level,
-            _status(data.get("basis")),
+            status,
             course_id=course_id,
             clo_id=clo_id,
-            term_id=_base_term(conn, data.get("term_id")),
+            term_id=term_id,
+            with_sessions=sessions,
+            revision=reports.report_revision(conn, units),
         )
     # PLO or program: the live report for a term, or a finalized report (snapshot).
     if level == "plo":
@@ -198,13 +228,20 @@ def target(conn: Connection, data: dict[str, Any]) -> Target:
             program_id=program_id,
             period_id=int(snap.period_id),
             snapshot_id=int(snap.id),
+            revision=current_revision(conn),
         )
+    status = _status(data.get("basis"))
+    term_id = _base_term(conn, data.get("term_id"))
+    sessions = bool(data.get("sessions"))
+    model = reports.program_report(conn, program_id, term_id, sessions, _basis(status))
     return Target(
         level,
-        _status(data.get("basis")),
+        status,
         plo_id=plo_id,
         program_id=program_id,
-        term_id=_base_term(conn, data.get("term_id")),
+        term_id=term_id,
+        with_sessions=sessions,
+        revision=int(model["report_revision"]),
     )
 
 
@@ -230,6 +267,7 @@ def _scope(t: Target) -> dict[str, Any]:
             "plo_id": t.plo_id,
             "program_id": t.program_id,
             "term_id": t.term_id,
+            "with_sessions": t.with_sessions,
             "period_id": t.period_id,
             "snapshot_id": t.snapshot_id,
         }.items()
@@ -242,14 +280,14 @@ def _scope(t: Target) -> dict[str, Any]:
 
 def create(conn: Connection, ctx: Context, t: Target, body: str) -> int:
     """Record a finding linked to the result it interprets (AC-32.2)."""
-    revision = current_revision(conn)
+    revision = current_revision(conn) if t.revision is None else t.revision
     result = conn.execute(
         text(
             "INSERT INTO finding (author_id, finding_level, reporting_unit_id, course_id, clo_id,"
-            " plo_id, program_id, term_id, period_id, snapshot_id, as_of_revision_no,"
-            " result_status, body, needs_review, created_at, updated_at) VALUES (:a, :l, :u, :c,"
-            " :clo, :plo, :p, :t, :per, :s, :r, :st, :b, FALSE, UTC_TIMESTAMP(6),"
-            " UTC_TIMESTAMP(6))"
+            " plo_id, program_id, term_id, with_sessions, period_id, snapshot_id,"
+            " as_of_revision_no, result_status, body, needs_review, created_at, updated_at)"
+            " VALUES (:a, :l, :u, :c, :clo, :plo, :p, :t, :ws, :per, :s, :r, :st, :b, FALSE,"
+            " UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))"
         ),
         {
             "a": ctx.actor.user_id,
@@ -260,6 +298,7 @@ def create(conn: Connection, ctx: Context, t: Target, body: str) -> int:
             "plo": t.plo_id,
             "p": t.program_id,
             "t": t.term_id,
+            "ws": t.with_sessions,
             "per": t.period_id,
             "s": t.snapshot_id,
             "r": revision,
@@ -275,8 +314,7 @@ def create(conn: Connection, ctx: Context, t: Target, body: str) -> int:
         entity_type="finding",
         entity_id=finding_id,
         request_id=ctx.request_id,
-        revision_no=revision,
-        new=_scope(t),
+        new={**_scope(t), "as_of_revision_no": revision},
     )
     return finding_id
 
@@ -303,6 +341,8 @@ def _target(row: Any) -> Target:
         term_id=opt(row.term_id),
         period_id=opt(row.period_id),
         snapshot_id=opt(row.snapshot_id),
+        with_sessions=None if row.with_sessions is None else bool(row.with_sessions),
+        revision=int(row.as_of_revision_no),
     )
 
 
@@ -419,6 +459,7 @@ def _entry(r: Any, viewer_id: int | None) -> dict[str, Any]:
             "as_of_revision_no": int(r.as_of_revision_no),
             "as_of": r.as_of,
             "term": r.term_name,
+            "with_sessions": None if r.with_sessions is None else bool(r.with_sessions),
             "snapshot_id": r.snapshot_id,
             "snapshot_finalized_at": r.snapshot_finalized_at,
             "period": r.snapshot_period,
@@ -438,37 +479,44 @@ def _list(
     return [_entry(r, viewer_id) for r in rows]
 
 
-def for_unit(conn: Connection, unit_id: int, viewer_id: int) -> list[dict[str, Any]]:
-    """Findings on a section's CLO results."""
+def for_unit(conn: Connection, unit_id: int, basis: str, viewer_id: int) -> list[dict[str, Any]]:
+    """Findings on a section's CLO results on this basis."""
     return _list(
         conn,
-        "f.finding_level = 'section_clo' AND f.reporting_unit_id = :u",
-        {"u": unit_id},
+        "f.finding_level = 'section_clo' AND f.reporting_unit_id = :u AND f.result_status = :st",
+        {"u": unit_id, "st": _status(basis)},
         viewer_id,
     )
 
 
 def for_course(
-    conn: Connection, course_id: int, term_id: int, viewer_id: int
+    conn: Connection, course_id: int, term_id: int, sessions: bool, basis: str, viewer_id: int
 ) -> list[dict[str, Any]]:
-    """Findings on a course's results for the term, at course and CLO level."""
+    """Findings on this course report (term, sessions, basis), at course and CLO level."""
     return _list(
         conn,
-        "f.finding_level IN ('course','clo') AND f.course_id = :c AND f.term_id = :t",
-        {"c": course_id, "t": term_id},
+        "f.finding_level IN ('course','clo') AND f.course_id = :c AND f.term_id = :t"
+        " AND f.with_sessions = :ws AND f.result_status = :st",
+        {"c": course_id, "t": term_id, "ws": sessions, "st": _status(basis)},
         viewer_id,
     )
 
 
 def for_program(
-    conn: Connection, program_id: int, term_id: int, viewer_id: int | None
+    conn: Connection,
+    program_id: int,
+    term_id: int,
+    sessions: bool,
+    basis: str,
+    viewer_id: int | None,
 ) -> list[dict[str, Any]]:
-    """Findings on a program's live report for the term, at program and PLO level."""
+    """Findings on this live program report (term, sessions, basis), at program and PLO
+    level."""
     return _list(
         conn,
         "f.finding_level IN ('program','plo') AND f.program_id = :p AND f.term_id = :t"
-        " AND f.snapshot_id IS NULL",
-        {"p": program_id, "t": term_id},
+        " AND f.snapshot_id IS NULL AND f.with_sessions = :ws AND f.result_status = :st",
+        {"p": program_id, "t": term_id, "ws": sessions, "st": _status(basis)},
         viewer_id,
     )
 
@@ -479,15 +527,22 @@ def for_snapshot(conn: Connection, snapshot_id: int, viewer_id: int | None) -> l
 
 
 def courses_in_term(
-    conn: Connection, course_ids: list[int], term_id: int, viewer_id: int | None
+    conn: Connection,
+    course_ids: list[int],
+    term_id: int,
+    sessions: bool,
+    basis: str,
+    viewer_id: int | None,
 ) -> list[dict[str, Any]]:
-    """Course and CLO findings for these courses in the term (the export, R-06)."""
+    """Course and CLO findings for these courses' reports in the term, with the same
+    sessions setting and basis (the export, R-06; REV-043 I9-001)."""
     if not course_ids:
         return []
     return _list(
         conn,
-        "f.finding_level IN ('course','clo') AND f.course_id IN :cs AND f.term_id = :t",
-        {"cs": course_ids, "t": term_id},
+        "f.finding_level IN ('course','clo') AND f.course_id IN :cs AND f.term_id = :t"
+        " AND f.with_sessions = :ws AND f.result_status = :st",
+        {"cs": course_ids, "t": term_id, "ws": sessions, "st": _status(basis)},
         viewer_id,
     )
 

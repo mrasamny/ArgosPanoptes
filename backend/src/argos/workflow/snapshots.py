@@ -619,3 +619,21 @@ def term_names(conn: Connection, term_ids: list[int]) -> list[str]:
 def slug(name: str) -> str:
     """A name as a file-name part: letters, digits and hyphens."""
     return "-".join("".join(c if c.isalnum() else " " for c in name).split()) or "period"
+
+
+def course_revisions(conn: Connection, recorded: dict[str, Any]) -> dict[int, int]:
+    """Each course's official results in a snapshot, as the revision an official course report
+    reads at: the latest finalization among the course's units in it (D-134)."""
+    units = {int(u["unit_id"]): int(u["finalized_revision_no"]) for u in recorded["units"]}
+    if not units:
+        return {}
+    out: dict[int, int] = {}
+    for r in conn.execute(
+        text("SELECT id, course_id FROM reporting_unit WHERE id IN :u").bindparams(
+            bindparam("u", expanding=True)
+        ),
+        {"u": sorted(units)},
+    ).all():
+        course = int(r.course_id)
+        out[course] = max(out.get(course, 0), units[int(r.id)])
+    return out

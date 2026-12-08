@@ -6,7 +6,7 @@
 | Current phase | **Phase 8 — Incremental Implementation** (authorized 2026-12-02, D-115). Phase 7 complete (D-114). |
 | Phase status | Phase 7 **approved (D-114):** `docs/implementation/IMPLEMENTATION_PLAN.md` v1.0 (the v0.5 content), approved without a further follow-up review of v0.5; all findings accepted (`docs/reviews/REV-025-RESPONSE.md`, `REV-026-RESPONSE.md`, `REV-027-RESPONSE.md`); Q-82 and Q-83 answered (D-112, D-113); no questions open. Phase 6 **approved (D-110):** `docs/workflows/UI_WORKFLOW_DESIGN.md` v1.0 (the v0.4 content) and ADR-014 accepted, approved without a further follow-up review of v0.4; all findings accepted (`docs/reviews/REV-023-RESPONSE.md`, `REV-024-RESPONSE.md`); Q-80 and Q-81 answered (D-108, D-109); no questions open. Phase 5 **approved (D-106):** `docs/database/DATABASE_DESIGN.md` v1.0 (the v0.7 content) and ADR-013 accepted, approved without a further follow-up review of v0.7. REV-020, REV-021 and REV-022 findings accepted (`docs/reviews/REV-020-RESPONSE.md`, `REV-021-RESPONSE.md`, `REV-022-RESPONSE.md`); Q-78 and Q-79 answered (D-104, D-105); no questions open. Q-77 answered (D-103). Architecture amended to v1.1 (binary log off). Phase 4: **approved (D-101).** Architecture v1.0 (`docs/architecture/ARCHITECTURE.md`, the v0.13 content) with ADR-001 – ADR-012 accepted, after REV-015 – REV-019. SRS v1.6. No questions are open. Approved without a further follow-up review of v0.13. |
 | Branch | Phase 6 committed on `phase/ui-workflow`, merged into `main` and pushed (D-111). Phase 7 committed on `phase/implementation-plan`, merged into `main` and pushed (D-115). Phase 8 increments on `impl/i-n-…` branches (plan §11.1; D-113). I-0 approved and merged into `main` (D-116). I-1 approved and merged into `main` (D-118). I-2 approved and merged into `main` (D-119). I-3 approved and merged into `main` (D-122). I-4 approved and merged into `main` (D-123). I-5 approved and merged into `main` (D-125). I-6 approved and merged into `main` (D-127). I-7 approved and merged into `main` (D-130). I-8 approved and merged into `main` (D-132). |
-| Next checkpoint | I-9 complete on `impl/i-9-findings-export` → Codex review → owner approval of I-9 and its merge into `main` |
+| Next checkpoint | I-9 revised after REV-043 on `impl/i-9-findings-export` → Codex follow-up review → owner approval of I-9 and its merge into `main` |
 
 ## Phase Overview
 
@@ -25,6 +25,13 @@ Phase numbering follows `CLAUDE.md` (D-054).
 | P9 | Testing, deployment and documentation | Not started |
 
 ## Work Completed
+
+### 2026-12-08 — REV-043 (I-9 review) addressed (`docs/reviews/REV-043-RESPONSE.md`)
+
+- **I9-001 (High), accepted:** findings are listed and exported only with results of the basis and scope they were written on, so an official finding never appears beside preliminary results whose visibility differs.
+- **I9-002 (High), accepted:** a finding records the revision its report read at, and whether the report included the term's sessions. **Owner decision D-133:** a new `finding.with_sessions` column (database design v1.1; migration 0003).
+- **I9-003 (Medium), accepted:** **owner decision D-134:** a finalized package includes only official course and CLO findings written on the same course results it contains.
+- **Tests:** backend 431, frontend 75, Chromium end-to-end 15.
 
 ### 2026-12-08 — I-9 Findings and export (`docs/implementation/I-9-REPORT.md`)
 
@@ -840,7 +847,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 ## Recommended Next Steps
 
-1. **Codex:** independent review of I-9 (`docs/implementation/I-9-REPORT.md`).
+1. **Codex:** follow-up review of REV-043 (`docs/reviews/REV-043-RESPONSE.md`).
 2. **Owner:** approve I-9 and its merge into `main`.
 3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
@@ -956,3 +963,4 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-07 | D-131 recorded and implemented (Administrator return in the fallback) |
 | 2026-12-07 | I-8 approved and merged (D-132) |
 | 2026-12-08 | I-9 Findings and export complete; ready for review |
+| 2026-12-08 | REV-043 addressed (I9-001 – I9-003 accepted; D-133, D-134); I-9 ready for follow-up review |

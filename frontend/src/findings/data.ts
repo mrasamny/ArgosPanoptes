@@ -10,7 +10,7 @@ export type FindingInput = Schemas["FindingInput"];
 export type FindingScope =
   | { kind: "unit"; unit: number; basis: Basis }
   | { kind: "course"; course: number; scope: Scope }
-  | { kind: "program"; program: number; term: number; basis: Basis }
+  | { kind: "program"; program: number; scope: Scope }
   | { kind: "snapshot"; snapshot: number; program: number };
 
 /** One result on that report. */
@@ -30,11 +30,11 @@ export const FKEYS = {
 async function list(s: FindingScope) {
   switch (s.kind) {
     case "unit":
-      return call(api.GET("/api/v1/findings/units/{unit_id}", { params: { path: { unit_id: s.unit } } }));
+      return call(api.GET("/api/v1/findings/units/{unit_id}", { params: { path: { unit_id: s.unit }, query: { basis: s.basis } } }));
     case "course":
       return call(api.GET("/api/v1/findings/courses/{course_id}", { params: { path: { course_id: s.course }, query: s.scope } }));
     case "program":
-      return call(api.GET("/api/v1/findings/programs/{program_id}", { params: { path: { program_id: s.program }, query: { term: s.term } } }));
+      return call(api.GET("/api/v1/findings/programs/{program_id}", { params: { path: { program_id: s.program }, query: s.scope } }));
     case "snapshot":
       return call(api.GET("/api/v1/findings/snapshots/{snapshot_id}", { params: { path: { snapshot_id: s.snapshot } } }));
   }
@@ -60,14 +60,14 @@ export function about(found: Finding[], t: FindingTarget): Finding[] {
 
 /** What a new finding on this result is linked to (AC-32.2). */
 export function input(s: FindingScope, t: FindingTarget, body: string): FindingInput {
-  const base: FindingInput = { level: t.level, unit_id: null, course_id: null, clo_id: "clo" in t ? t.clo : null, plo_id: "plo" in t ? t.plo : null, program_id: null, term_id: null, snapshot_id: null, basis: null, body };
+  const base: FindingInput = { level: t.level, unit_id: null, course_id: null, clo_id: "clo" in t ? t.clo : null, plo_id: "plo" in t ? t.plo : null, program_id: null, term_id: null, sessions: false, snapshot_id: null, basis: null, body };
   switch (s.kind) {
     case "unit":
       return { ...base, unit_id: s.unit, basis: s.basis };
     case "course":
-      return { ...base, course_id: s.course, term_id: s.scope.term, basis: s.scope.basis };
+      return { ...base, course_id: s.course, term_id: s.scope.term, sessions: s.scope.sessions, basis: s.scope.basis };
     case "program":
-      return { ...base, program_id: s.program, term_id: s.term, basis: s.basis };
+      return { ...base, program_id: s.program, term_id: s.scope.term, sessions: s.scope.sessions, basis: s.scope.basis };
     case "snapshot":
       return { ...base, program_id: s.program, snapshot_id: s.snapshot };
   }
@@ -85,15 +85,16 @@ export function rewriteFinding(f: Finding, body: string) {
 export function linkText(f: Finding): string {
   const l = f.link;
   if (l.snapshot_id) return `the finalized report${l.period ? ` for ${l.period}` : ""} of ${formatDateTime(l.snapshot_finalized_at ?? "")}`;
-  const basis = l.result_status === "finalized" ? "official" : "preliminary";
-  return `${basis} results${l.term ? ` for ${l.term}` : ""} as of ${formatDateTime(l.as_of)}`;
+  const scope = `${l.term ? ` for ${l.term}` : ""}${l.with_sessions ? " including its sessions" : ""}`;
+  if (l.result_status === "finalized") return `official results${scope}, as finalized up to ${formatDateTime(l.as_of)}`;
+  return `preliminary results${scope} as of ${formatDateTime(l.as_of)}`;
 }
 
 /** Where to read the result again. Section findings open from the section's own report. */
 export function reportLink(f: Finding): string | null {
   const l = f.link;
   if (l.snapshot_id) return `/reports/snapshots/${l.snapshot_id}`;
-  const basis = l.result_status === "finalized" ? "" : "&basis=preliminary";
+  const basis = (l.result_status === "finalized" ? "" : "&basis=preliminary") + (l.with_sessions ? "&sessions=true" : "");
   if (f.level === "plo" || f.level === "program") return `/reports?term=${f.term_id}&program=${f.program_id}${basis}`;
   if (f.level === "course" || f.level === "clo") return `/reports?term=${f.term_id}&course=${f.course_id}${basis}`;
   return null;

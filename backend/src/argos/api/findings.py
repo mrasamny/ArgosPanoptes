@@ -21,6 +21,7 @@ from argos.access.policy import authorize
 from argos.api.common import IF_MATCH_PARAM, Created, actor, engine, if_match, request_id
 from argos.api.reports import (
     DENIED,
+    BasisQuery,
     ProgramReport,
     ScopeQuery,
     course_resource,
@@ -53,6 +54,11 @@ class _Link(Schema):
     as_of_revision_no = fields.Integer(required=True)
     as_of = fields.DateTime(required=True)
     term = fields.String(allow_none=True, required=True)
+    with_sessions = fields.Boolean(
+        allow_none=True,
+        required=True,
+        metadata={"description": "Whether the report included the term's sessions"},
+    )
     snapshot_id = fields.Integer(allow_none=True, required=True)
     snapshot_finalized_at = fields.DateTime(allow_none=True, required=True)
     period = fields.String(allow_none=True, required=True)
@@ -94,6 +100,9 @@ class FindingInput(Schema):
     plo_id = fields.Integer(load_default=None)
     program_id = fields.Integer(load_default=None)
     term_id = fields.Integer(load_default=None)
+    sessions = fields.Boolean(
+        load_default=False, metadata={"description": "The report included the term's sessions"}
+    )
     snapshot_id = fields.Integer(
         load_default=None, metadata={"description": "A finalized program report"}
     )
@@ -173,15 +182,16 @@ def _unit(unit_id: int, **_: Any) -> Any:
 
 
 @blp.route("/findings/units/<int:unit_id>", methods=["GET"])
+@blp.arguments(BasisQuery, location="query")
 @blp.response(200, FindingList)
 @requires("section.evidence.view", load=_unit)
-def unit_findings(unit_id: int) -> dict[str, Any]:
-    """Findings on a section's CLO results (UI design §12)."""
+def unit_findings(query: dict[str, Any], unit_id: int) -> dict[str, Any]:
+    """Findings on a section's CLO results on the basis shown (UI design §12)."""
     with engine().connect() as conn:
         position = sections.unit_position(conn, unit_id)
         return {
             "can_write": bool(authorize(g.principal, "finding.section.write", position)),
-            "findings": findings.for_unit(conn, unit_id, g.principal.user_id),
+            "findings": findings.for_unit(conn, unit_id, query["basis"], g.principal.user_id),
         }
 
 
@@ -190,13 +200,21 @@ def unit_findings(unit_id: int) -> dict[str, Any]:
 @blp.response(200, FindingList)
 @requires("session.read")
 def course_findings(query: dict[str, Any], course_id: int) -> dict[str, Any]:
-    """Findings on a course's and its CLOs' results for the term. The scope is the course
-    report's, so a result hidden from the caller there hides its findings here too."""
+    """Findings on this course report (term, sessions, basis) and its CLOs' results. Only
+    findings written on the same basis and scope are listed, and a result hidden from the
+    caller in this report hides its findings too (BR-R09; REV-043 I9-001)."""
     with engine().connect() as conn:
         resource = course_resource(conn, course_id, query["term"])
         if not authorize(g.principal, "report.course.view", resource):
             raise Forbidden(DENIED)
-        found = findings.for_course(conn, course_id, query["term"], g.principal.user_id)
+        found = findings.for_course(
+            conn,
+            course_id,
+            query["term"],
+            query["sessions"],
+            query["basis"],
+            g.principal.user_id,
+        )
         visible = _visible_course_results(conn, course_id, query)
         may = bool(authorize(g.principal, "finding.course.write", resource.course))
         if visible is not None:
@@ -216,22 +234,25 @@ def _program(program_id: int, **_: Any) -> Any:
         return positions.program(conn, program_id)
 
 
-class _Term(Schema):
-    term = fields.Integer(required=True)
-
-
 @blp.route("/findings/programs/<int:program_id>", methods=["GET"])
-@blp.arguments(_Term, location="query")
+@blp.arguments(ScopeQuery, location="query")
 @blp.response(200, FindingList)
 @requires("report.program.view", load=_program)
 def program_findings(query: dict[str, Any], program_id: int) -> dict[str, Any]:
-    """Findings on a program's and its PLOs' live results for the term."""
+    """Findings on this live program report (term, sessions, basis) and its PLOs."""
     with engine().connect() as conn:
         return {
             "can_write": bool(
                 authorize(g.principal, "finding.program.write", positions.program(conn, program_id))
             ),
-            "findings": findings.for_program(conn, program_id, query["term"], g.principal.user_id),
+            "findings": findings.for_program(
+                conn,
+                program_id,
+                query["term"],
+                query["sessions"],
+                query["basis"],
+                g.principal.user_id,
+            ),
         }
 
 
@@ -328,6 +349,11 @@ def _package(
             "reissued": found["reissued"],
         }
         own = findings.for_snapshot(conn, int(query["snapshot"]), None)
+        # Course and CLO findings on the same official course results this report contains:
+        # official, the same sessions setting, and the revision of the course's results in it
+        # (D-134; REV-043 I9-003).
+        same = snapshots.course_revisions(conn, recorded)
+        basis = "official"
         stamp = found["finalized_at"].strftime("%Y%m%d")
         source = "finalized"
     elif query.get("period"):
@@ -336,7 +362,11 @@ def _package(
         period_name = scope.name
         terms = snapshots.term_names(conn, scope.terms)
         meta = {"preliminary": True}
-        own = findings.for_program(conn, program_id, scope.term_id, None)
+        own = findings.for_program(
+            conn, program_id, scope.term_id, scope.sessions, "preliminary", None
+        )
+        same = None
+        basis = "preliminary"
         stamp = now.strftime("%Y%m%d")
         source = "preliminary"
     else:
@@ -350,8 +380,11 @@ def _package(
     }
     course_level = [
         f
-        for f in findings.courses_in_term(conn, sorted(courses), scope.term_id, None)
-        if (f["level"] == "course") or f["clo_id"] in clos
+        for f in findings.courses_in_term(
+            conn, sorted(courses), scope.term_id, scope.sessions, basis, None
+        )
+        if ((f["level"] == "course") or f["clo_id"] in clos)
+        and (same is None or same.get(int(f["course_id"])) == f["link"]["as_of_revision_no"])
     ]
     meta.update(
         {

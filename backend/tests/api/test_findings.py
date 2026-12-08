@@ -10,7 +10,7 @@ from typing import Any
 
 from flask import Flask
 from flask.testing import FlaskClient
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, bindparam, text
 
 from argos.findings import service as findings_service
 from argos.reporting import export
@@ -172,7 +172,9 @@ def test_ac_32_2_a_finding_stays_linked_to_the_result_it_interprets(
         )
     )["id"]
     first = next(
-        f for f in _listing(director, f"programs/{w.cs}?term={fall}")["findings"] if f["id"] == live
+        f
+        for f in _listing(director, f"programs/{w.cs}?term={fall}&basis=preliminary")["findings"]
+        if f["id"] == live
     )
     assert first["link"]["result_status"] == "preliminary" and first["link"]["snapshot_id"] is None
 
@@ -192,7 +194,9 @@ def test_ac_32_2_a_finding_stays_linked_to_the_result_it_interprets(
     )["id"]
 
     again = next(
-        f for f in _listing(director, f"programs/{w.cs}?term={fall}")["findings"] if f["id"] == live
+        f
+        for f in _listing(director, f"programs/{w.cs}?term={fall}&basis=preliminary")["findings"]
+        if f["id"] == live
     )
     assert again["link"] == first["link"]
     snapped = _listing(director, f"snapshots/{snap['id']}")["findings"]
@@ -566,3 +570,169 @@ def test_ac_33_3_formula_neutralization() -> None:
     assert export.neutralize("3.68") == "3.68"
     assert export.neutralize(None) == ""
     assert export.neutralize(True) == "yes"
+
+
+# --- REV-043 -----------------------------------------------------------------------------------
+
+
+def _finalize_all(lab: Lab, director: FlaskClient, dh: dict, units: dict[str, Any]) -> None:
+    for k in ("201", "310", "320"):
+        _ok(_act(lab.teacher, lab.h, units[k], "submit"), 200)
+        _ok(_act(director, dh, units[k], "finalize"), 200)
+
+
+def test_i9_001_a_finding_is_never_read_on_another_basis(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """Official CSC 320 (N 4) is suppressed for the restricted viewer. After it is reopened and
+    corrected to N 6, its preliminary result is shown. An official finding quoting 2.50 must
+    reach that viewer neither through the preliminary list, the official list, nor an export."""
+    w = world
+    lab, units, courses, clos = _scenario(world, app, make_user, app_engine)
+    fall = w.fall["id"]
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    reader, _, _ = _cs_director(w, app, sign_in_as, access="read")
+    _finalize_all(lab, director, dh, units)
+    quoted = "Official mean 2.50 over 4 observations."
+    _ok(
+        _write(
+            director,
+            dh,
+            level="clo",
+            clo_id=clos["320"],
+            term_id=fall,
+            basis="official",
+            body=quoted,
+        )
+    )
+    _ok(_act(director, dh, units["320"], "reopen", {"reason": "Late enrolments."}), 200)
+    lab.evidence(
+        units["320"],
+        6,
+        instr("Exam", comp("Total", {"2.5": 6}, max_score="5"), on_change="replace"),
+    )
+    preliminary = _ok(
+        _get(reader, f"/api/v1/reports/courses/{courses['320']}?term={fall}&basis=preliminary"), 200
+    )
+    assert preliminary["clos"][0]["card"]["attainment_display"] == "2.50"  # shown: N 6
+    for basis in ("preliminary", "official"):
+        listed = _listing(reader, f"courses/{courses['320']}?term={fall}&basis={basis}")
+        assert listed["findings"] == [], basis
+    # The Director, entitled to full detail, still reads it on the official report.
+    official = _listing(director, f"courses/{courses['320']}?term={fall}&basis=official")
+    assert [f["body"] for f in official["findings"]] == [quoted]
+    files = _unzip(_get(reader, f"/api/v1/exports/programs/{w.cs}?period={_period(w)}"))
+    assert quoted not in files["findings.csv"] and quoted not in files["report.md"]
+
+
+def test_i9_002_a_finding_names_the_report_version_and_scope_it_read(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """An official finding records the revision the official report read at (the latest
+    finalization), not a later curriculum revision; findings on a report with and without
+    sessions are told apart (AC-32.2)."""
+    w = world
+    lab, units, courses, _ = _scenario(world, app, make_user, app_engine)
+    fall = w.fall["id"]
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    _finalize_all(lab, director, dh, units)
+    with app_engine.connect() as conn:
+        finalized = int(
+            conn.execute(
+                text(
+                    "SELECT MAX(finalized_revision_no) FROM unit_assessment"
+                    " WHERE reporting_unit_id IN :u"
+                ).bindparams(bindparam("u", expanding=True)),
+                {"u": [units[k] for k in ("201", "310", "320")]},
+            ).scalar_one()
+        )
+    lab.plo("PLO 8")  # a later curriculum revision
+    plo = _plo_id(w, "PLO 2")
+    _ok(
+        _write(
+            director, dh, level="plo", plo_id=plo, term_id=fall, basis="official", body="Official."
+        )
+    )
+    [f] = _listing(director, f"programs/{w.cs}?term={fall}&basis=official")["findings"]
+    assert f["link"]["as_of_revision_no"] == finalized
+    assert f["link"]["result_status"] == "finalized" and f["link"]["with_sessions"] is False
+
+    course = {"level": "course", "course_id": courses["201"], "term_id": fall, "basis": "official"}
+    _ok(_write(director, dh, **course, sessions=False, body="Without sessions."))
+    _ok(_write(director, dh, **course, sessions=True, body="With sessions."))
+    for sessions, body in (("false", "Without sessions."), ("true", "With sessions.")):
+        listed = _listing(
+            director, f"courses/{courses['201']}?term={fall}&sessions={sessions}&basis=official"
+        )
+        assert [x["body"] for x in listed["findings"]] == [body]
+        assert listed["findings"][0]["link"]["with_sessions"] is (sessions == "true")
+    # A preliminary finding reads the current revision.
+    _ok(
+        _write(
+            director, dh, level="plo", plo_id=plo, term_id=fall, basis="preliminary", body="Now."
+        )
+    )
+    [p] = _listing(director, f"programs/{w.cs}?term={fall}&basis=preliminary")["findings"]
+    assert p["link"]["as_of_revision_no"] > finalized
+
+
+def test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """D-134: a finalized package includes course and CLO findings written on the same
+    official course results it contains, and leaves out preliminary findings and findings on
+    official results finalized later."""
+    w = world
+    lab, units, _, clos = _scenario(world, app, make_user, app_engine)
+    fall = w.fall["id"]
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    _finalize_all(lab, director, dh, units)
+    snap = _finalize_report(director, dh, w.cs, _period(w))
+    url = f"/api/v1/exports/programs/{w.cs}?snapshot={snap['id']}"
+    assert _rows(_unzip(_get(director, url)), "findings.csv") == []
+
+    _ok(
+        _write(
+            director,
+            dh,
+            level="clo",
+            clo_id=clos["201"],
+            term_id=fall,
+            basis="official",
+            body="Same results.",
+        )
+    )
+    _ok(
+        _write(
+            director,
+            dh,
+            level="clo",
+            clo_id=clos["201"],
+            term_id=fall,
+            basis="preliminary",
+            body="Preliminary.",
+        )
+    )
+    _ok(_act(director, dh, units["310"], "reopen", {"reason": "Rescored."}), 200)
+    _ok(_act(lab.teacher, lab.h, units["310"], "submit"), 200)
+    _ok(_act(director, dh, units["310"], "finalize"), 200)
+    _ok(
+        _write(
+            director,
+            dh,
+            level="clo",
+            clo_id=clos["310"],
+            term_id=fall,
+            basis="official",
+            body="Refinalized later.",
+        )
+    )
+
+    files = _unzip(_get(director, url))
+    rows = _rows(files, "findings.csv")
+    assert [r["text"] for r in rows] == ["Same results."]
+    assert rows[0]["linked_to"].startswith("official results for")
+    assert (
+        "Findings written on the same official course results this report contains."
+        in files["report.md"]
+    )

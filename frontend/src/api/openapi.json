@@ -2001,6 +2001,11 @@
               "null"
             ]
           },
+          "sessions": {
+            "default": false,
+            "description": "The report included the term's sessions",
+            "type": "boolean"
+          },
           "snapshot_id": {
             "default": null,
             "description": "A finalized program report",
@@ -7484,6 +7489,13 @@
               "string",
               "null"
             ]
+          },
+          "with_sessions": {
+            "description": "Whether the report included the term's sessions",
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7493,7 +7505,8 @@
           "result_status",
           "snapshot_finalized_at",
           "snapshot_id",
-          "term"
+          "term",
+          "with_sessions"
         ],
         "type": "object"
       },
@@ -9314,7 +9327,7 @@
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "Findings on a course's and its CLOs' results for the term. The scope is the course\nreport's, so a result hidden from the caller there hides its findings here too.",
+        "summary": "Findings on this course report (term, sessions, basis) and its CLOs' results. Only\nfindings written on the same basis and scope are listed, and a result hidden from the\ncaller in this report hides its findings too (BR-R09; REV-043 I9-001).",
         "tags": [
           "findings"
         ]
@@ -9361,11 +9374,36 @@
       "get": {
         "parameters": [
           {
+            "description": "A term (not a session)",
             "in": "query",
             "name": "term",
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "description": "Include its sessions",
+            "in": "query",
+            "name": "sessions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "official (finalized only) or preliminary",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "official",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -9387,7 +9425,7 @@
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "Findings on a program's and its PLOs' live results for the term.",
+        "summary": "Findings on this live program report (term, sessions, basis) and its PLOs.",
         "tags": [
           "findings"
         ]
@@ -9440,6 +9478,21 @@
     },
     "/api/v1/findings/units/{unit_id}": {
       "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "preliminary",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -9451,11 +9504,14 @@
             },
             "description": "OK"
           },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "Findings on a section's CLO results (UI design \u00a712).",
+        "summary": "Findings on a section's CLO results on the basis shown (UI design \u00a712).",
         "tags": [
           "findings"
         ]
