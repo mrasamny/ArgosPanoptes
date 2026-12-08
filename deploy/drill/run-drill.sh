@@ -56,6 +56,9 @@ decrypt() {  # decrypt DUMP → stdout, with the drill's stand-in for the owner'
     --entrypoint age argos-backup:drill --decrypt --identity /in/id /in/dump.age
 }
 start_mysql() {  # start MySQL and wait for it; on failure, show its log
+  # On Linux the keyring component does not create a missing keyring file; an empty one is
+  # initialized on first start (as host/setup-host.sh prepares it).
+  [ -e "$ROOT/keyring/component_keyring_file" ] || { : > "$ROOT/keyring/component_keyring_file"; chmod 0666 "$ROOT/keyring/component_keyring_file"; }
   compose up -d --wait mysql >/dev/null 2>&1 || { compose logs --tail 60 mysql; fail "MySQL did not start"; }
 }
 peek() {  # print FILE, read as root in a throwaway container (on Linux it belongs to a container user)

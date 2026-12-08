@@ -37,6 +37,10 @@ for d in ledger backup backup/mirror backup/dumps state receipts restore-inbox; 
   install -d -m 2770 -o root -g argos "$ROOT/$d"
 done
 install -d -m 0700 -o 999 -g 999 "$ROOT/mysql" "$ROOT/keyring"
+# The keyring component does not create a missing file; an empty one is initialized on the
+# first start. Never replace an existing keyring: the encrypted tables need it.
+[ -e "$ROOT/keyring/component_keyring_file" ] \
+  || install -m 0600 -o 999 -g 999 /dev/null "$ROOT/keyring/component_keyring_file"
 
 # 4. What staging may read: the ledger and the dumps, read-only, under one rrsync root.
 install -d -m 0750 -o root -g argos "$ROOT/pull" "$ROOT/pull/ledger" "$ROOT/pull/dumps"
