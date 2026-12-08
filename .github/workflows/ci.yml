@@ -98,3 +98,12 @@ jobs:
           name: playwright-report
           path: frontend/test-results
           retention-days: 7
+
+  drill:
+    name: Operations drill (images, backups, staging pull over SSH, restore)
+    runs-on: ubuntu-24.04
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: The I-10 operations drill (synthetic data and keys only)
+        run: make drill

@@ -55,6 +55,15 @@ decrypt() {  # decrypt DUMP → stdout, with the drill's stand-in for the owner'
   docker run --rm -i --network none -v "$1:/in/dump.age:ro" -v "$KEYS/owner.txt:/in/id:ro" \
     --entrypoint age argos-backup:drill --decrypt --identity /in/id /in/dump.age
 }
+peek() {  # print FILE, read as root in a throwaway container (on Linux it belongs to a container user)
+  docker run --rm --user 0:0 -v "$1:/f:ro" --entrypoint cat argos-app:drill /f
+}
+as_root() {  # the restore script runs as root on the real host; on a Linux runner, through sudo
+  if [ "$(uname)" = Linux ] && [ "$(id -u)" != 0 ]; then sudo -E "$@"; else "$@"; fi
+}
+empty() {  # empty DIR of everything, as root in a throwaway container (the drill's own files)
+  docker run --rm --user 0:0 -v "$1:/target" --entrypoint find argos-app:drill /target -mindepth 1 -delete
+}
 cleanup() {
   compose down -v --remove-orphans >/dev/null 2>&1 || true
   docker compose -p assessment -f "$REPO/deploy/production/compose.yaml" --env-file "$ENV_FILE" down -v >/dev/null 2>&1 || true
@@ -71,7 +80,11 @@ pass "application, backup and drill-host images built"
 
 step "Prepare both servers (synthetic keys, empty directories)"
 cleanup
-rm -rf "$VAR" && mkdir -p "$KEYS/staging" "$STORE"
+# Empty the previous run's files as root inside a container: on Linux they belong to the
+# containers' users (mysql, argos), not to whoever runs the drill.
+mkdir -p "$VAR"
+empty "$VAR"
+mkdir -p "$KEYS/staging" "$STORE"
 for d in ledger backup/mirror backup/dumps state receipts restore-inbox mysql keyring hostkeys; do
   mkdir -p "$ROOT/$d"
 done
@@ -145,8 +158,9 @@ state=$(seed correct "$UNIT" | tail -1)
 step "Backups by the backup container: encrypted, and none of a withheld section's values"
 compose run --rm --no-deps -T backup once >/dev/null
 PRE=$(ls -1 "$ROOT/backup/dumps"/argos-*.sql.age | tail -1)
-head -c 64 "$PRE" | grep -q "age-encryption.org" && pass "the dump is age ciphertext: $(basename "$PRE")" || fail "not encrypted"
-grep -q "CREATE TABLE" "$PRE" && fail "plaintext in the dump file" || pass "no plaintext SQL in the file"
+peek "$PRE" > "$VAR/pre.age"
+head -c 64 "$VAR/pre.age" | grep -q "age-encryption.org" && pass "the dump is age ciphertext: $(basename "$PRE")" || fail "not encrypted"
+grep -q "CREATE TABLE" "$VAR/pre.age" && fail "plaintext in the dump file" || pass "no plaintext SQL in the file"
 decrypt "$PRE" > "$VAR/pre.sql"
 grep -q "CREATE TABLE \`evidence_version\`" "$VAR/pre.sql" && pass "the owner's key decrypts a complete dump" || fail "dump incomplete"
 grep -q "Capstone" "$VAR/pre.sql" && pass "AC-15.1: the withheld record names the instrument" || fail "no withheld record"
@@ -201,17 +215,17 @@ compose down -v >/dev/null 2>&1
 # Everything on the host is gone: the database, its keyring, both ledger copies, the local
 # backups and the state. (Emptied in place, so the drill's bind mounts stay valid.)
 for d in mysql keyring ledger backup/mirror backup/dumps state receipts restore-inbox; do
-  find "${ROOT:?}/$d" -mindepth 1 -delete
+  empty "$ROOT/$d"
 done
 compose up -d --wait mysql >/dev/null
 export ARGOS_ENV_FILE=$ENV_FILE ARGOS_HOST_ROOT=$ROOT ARGOS_RESTORE_KEYS=$ROOT/hostkeys/restore_authorized_keys \
   ARGOS_COMPOSE_PROJECT=argos-drill
-"$REPO/deploy/production/restore/argos-restore" begin >/dev/null
+as_root "$REPO/deploy/production/restore/argos-restore" begin >/dev/null
 pass "restore marker set on the rebuilt production"
 staging argos-staging restore-key /srv/staging/restore "$STAGING_IP" | grep '^restrict' > "$ROOT/hostkeys/restore_authorized_keys"
 grep -q 'rrsync -wo /srv/argos/restore-inbox' "$ROOT/hostkeys/restore_authorized_keys" && pass "temporary key: write-only to the inbox, 7-day expiry" || fail "bad key line"
-docker exec "$PRODHOST" chown argos-restore /var/lib/argos-restore/.ssh/authorized_keys
-cp "$STORE/restore/argos-restore-temp" "$KEYS/staging/restore-temp" && chmod 600 "$KEYS/staging/restore-temp"
+docker run --rm --user 0:0 -v "$STORE:/s" -v "$KEYS/staging:/k" --entrypoint sh argos-app:drill \
+  -c 'cp /s/restore/argos-restore-temp /k/restore-temp && chmod 600 /k/restore-temp'
 docker run --rm --network "$NET" --ip "$STAGING_IP" --user 0:0 -v "$KEYS/staging:/keys:ro" -v "$STORE:/srv/staging" \
   --entrypoint sh argos-app:drill -c "rsync -e 'ssh -i /keys/restore-temp -o IdentitiesOnly=yes -o BatchMode=yes -o UserKnownHostsFile=/srv/staging/known_hosts' argos-restore@$PRODHOST:. /tmp/out/" >/dev/null 2>&1 \
   && fail "the restore key could read" || pass "the restore key cannot read"
@@ -219,10 +233,10 @@ DUMP=$(basename "$PRE")
 staging argos-staging restore-push /srv/staging/restore/argos-restore-temp "argos-restore@$PRODHOST" "/srv/staging/store/dumps/$DUMP" >/dev/null
 [ -f "$ROOT/restore-inbox/restore-head" ] && [ -f "$ROOT/restore-inbox/dumps/$DUMP" ] && pass "staging pushed the dump, its ledger and a freshly signed head" || fail "nothing pushed"
 [ ! -f "$STORE/restore/argos-restore-temp" ] && pass "staging deleted the temporary private key" || fail "temporary key kept"
-"$REPO/deploy/production/restore/argos-restore" load "$ROOT/restore-inbox/dumps/$DUMP" "$KEYS/owner.txt" >/dev/null
+as_root "$REPO/deploy/production/restore/argos-restore" load "$ROOT/restore-inbox/dumps/$DUMP" "$KEYS/owner.txt" >/dev/null
 pass "pre-correction backup loaded (decrypted with the owner's key in a pipe)"
-"$REPO/deploy/production/restore/argos-restore" finish > "$VAR/finish.txt" 2>&1 || { cat "$VAR/finish.txt"; fail "the gate stayed closed"; }
-grep -q '"purges_completed": 1' "$ROOT/state/startup.json" && pass "replay purged 330-01 before users were admitted" || fail "no replay"
+as_root "$REPO/deploy/production/restore/argos-restore" finish > "$VAR/finish.txt" 2>&1 || { cat "$VAR/finish.txt"; fail "the gate stayed closed"; }
+peek "$ROOT/state/startup.json" | grep -q '"purges_completed": 1' && pass "replay purged 330-01 before users were admitted" || fail "no replay"
 [ "$(seed rows "$UNIT" | tail -1)" = "0" ] && pass "AC-16.7: no 330-01 evidence remains after the restore" || fail "evidence resurrected"
 compose run --rm --no-deps -T backup once >/dev/null
 decrypt "$(ls -1 "$ROOT/backup/dumps"/argos-*.sql.age | tail -1)" > "$VAR/restored.sql"
