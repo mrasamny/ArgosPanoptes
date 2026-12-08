@@ -681,3 +681,5 @@ Backend paths are under `tests/api/`; `test_findings.py` is abbreviated **F**. "
 | REV-043 I9-001 (BR-R09, D-129: findings on another basis) | Complete | F: `test_i9_001_a_finding_is_never_read_on_another_basis` |
 | REV-043 I9-002 (AC-32.2: report revision and sessions; D-133) | Complete | F: `test_i9_002_a_finding_names_the_report_version_and_scope_it_read`; `tests/db/test_schema.py` (the catalogue covers `with_sessions`) |
 | REV-043 I9-003 (AC-32.2, AC-33.1: findings in a finalized package; D-134) | Complete | F: `test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results` |
+| REV-044 I9-004 (BR-R09, D-129: a result once hidden; D-135) | Complete | F: `test_i9_004_a_finding_on_a_result_once_hidden_stays_hidden_after_refinalization`, `test_br_r09_…` and `test_ac_31_4_…` (CSC 201 for full-detail viewers; CSC 410 visible); Unit: "says when a course finding is shown only to full-detail viewers" |
+| REV-044 I9-005 (D-134: a period with only some sessions) | Complete | F: `test_i9_005_no_course_findings_for_a_period_with_only_some_sessions` |

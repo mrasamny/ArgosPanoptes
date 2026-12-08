@@ -72,6 +72,9 @@ class Target:
     period_id: int | None = None
     snapshot_id: int | None = None
     with_sessions: bool | None = None
+    full_detail_only: bool | None = None
+    """Course and CLO findings: the interpreted result could be hidden from a viewer without
+    full detail, so the finding is shown only to full-detail viewers (D-135)."""
     revision: int | None = None
     """The revision the interpreted report read at (AC-32.2)."""
 
@@ -268,6 +271,7 @@ def _scope(t: Target) -> dict[str, Any]:
             "program_id": t.program_id,
             "term_id": t.term_id,
             "with_sessions": t.with_sessions,
+            "full_detail_only": t.full_detail_only,
             "period_id": t.period_id,
             "snapshot_id": t.snapshot_id,
         }.items()
@@ -284,10 +288,10 @@ def create(conn: Connection, ctx: Context, t: Target, body: str) -> int:
     result = conn.execute(
         text(
             "INSERT INTO finding (author_id, finding_level, reporting_unit_id, course_id, clo_id,"
-            " plo_id, program_id, term_id, with_sessions, period_id, snapshot_id,"
-            " as_of_revision_no, result_status, body, needs_review, created_at, updated_at)"
-            " VALUES (:a, :l, :u, :c, :clo, :plo, :p, :t, :ws, :per, :s, :r, :st, :b, FALSE,"
-            " UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))"
+            " plo_id, program_id, term_id, with_sessions, full_detail_only, period_id,"
+            " snapshot_id, as_of_revision_no, result_status, body, needs_review, created_at,"
+            " updated_at) VALUES (:a, :l, :u, :c, :clo, :plo, :p, :t, :ws, :fdo, :per, :s, :r,"
+            " :st, :b, FALSE, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))"
         ),
         {
             "a": ctx.actor.user_id,
@@ -299,6 +303,7 @@ def create(conn: Connection, ctx: Context, t: Target, body: str) -> int:
             "p": t.program_id,
             "t": t.term_id,
             "ws": t.with_sessions,
+            "fdo": t.full_detail_only,
             "per": t.period_id,
             "s": t.snapshot_id,
             "r": revision,
@@ -454,6 +459,7 @@ def _entry(r: Any, viewer_id: int | None) -> dict[str, Any]:
         "program_id": r.program_id,
         "term_id": r.term_id,
         "period_id": r.period_id,
+        "full_detail_only": None if r.full_detail_only is None else bool(r.full_detail_only),
         "link": {
             "result_status": r.result_status,
             "as_of_revision_no": int(r.as_of_revision_no),

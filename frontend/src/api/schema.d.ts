@@ -5877,6 +5877,8 @@ export interface components {
             course_id: number | null;
             /** Format: date-time */
             created_at: string;
+            /** @description Course and CLO findings: shown only to full-detail viewers of the course, because the result it interprets could be hidden from others (D-135) */
+            full_detail_only: boolean | null;
             id: number;
             level: string;
             link: components["schemas"]["_Link"];

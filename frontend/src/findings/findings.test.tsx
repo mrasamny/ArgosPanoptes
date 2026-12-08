@@ -46,9 +46,11 @@ const FINDING = {
   program_id: 4,
   term_id: 9,
   period_id: null,
+  full_detail_only: null,
   link,
 };
 const OTHER_PLO = { ...FINDING, id: 32, plo_id: 8, body: "About PLO 3." };
+const COURSE = { ...FINDING, id: 34, level: "course", subject: "CSC 320", plo_id: null, program_id: null, course_id: 3, full_detail_only: true, body: "Course note." };
 
 describe("findings (UI design §12; AC-32.1 – AC-32.4)", () => {
   it("lists a result's findings with their links, warns against student information, and saves a new one linked to the result", async () => {
@@ -70,6 +72,14 @@ describe("findings (UI design §12; AC-32.1 – AC-32.4)", () => {
     await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
     const sent = JSON.parse(calls.find((c) => c.method === "POST")?.body ?? "{}") as Record<string, unknown>;
     expect(sent).toMatchObject({ level: "plo", plo_id: 7, program_id: 4, term_id: 9, sessions: false, basis: "official", snapshot_id: null, body: "Studio sections did better." });
+  });
+
+  it("says when a course finding is shown only to full-detail viewers (D-135)", async () => {
+    stubFetch([{ method: "GET", path: "/api/v1/findings/courses/3", status: 200, body: { can_write: false, findings: [COURSE] } }]);
+    wrap(<FindingsButton scope={{ kind: "course", course: 3, scope: { term: 9, sessions: false, basis: "official" } }} target={{ level: "course" }} title="CSC 320" linkedTo="x" />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Findings (1)" }));
+    expect(await screen.findByText(/Shown only to people with full detail of this course/)).toBeInTheDocument();
   });
 
   it("shows no button when there is nothing to read and the viewer may not write", async () => {

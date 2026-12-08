@@ -8,6 +8,7 @@ hidden from them (BR-R09, D-129), since a finding can quote the result it interp
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -27,6 +28,7 @@ from argos.api.reports import (
     course_resource,
     hidden_courses,
     period_view,
+    possibly_hidden_result,
     snapshot_view,
     viewer_for,
 )
@@ -34,6 +36,7 @@ from argos.api.security import requires
 from argos.errors import Forbidden, Invalid, NotFound
 from argos.findings import service as findings
 from argos.reporting import export, reports, visibility
+from argos.resolution import service as resolution
 from argos.sections import service as sections
 from argos.workflow import snapshots
 
@@ -82,6 +85,14 @@ class Finding(Schema):
     program_id = fields.Integer(allow_none=True, required=True)
     term_id = fields.Integer(allow_none=True, required=True)
     period_id = fields.Integer(allow_none=True, required=True)
+    full_detail_only = fields.Boolean(
+        allow_none=True,
+        required=True,
+        metadata={
+            "description": "Course and CLO findings: shown only to full-detail viewers of the"
+            " course, because the result it interprets could be hidden from others (D-135)"
+        },
+    )
     link = fields.Nested(_Link, required=True)
 
 
@@ -218,12 +229,17 @@ def course_findings(query: dict[str, Any], course_id: int) -> dict[str, Any]:
         visible = _visible_course_results(conn, course_id, query)
         may = bool(authorize(g.principal, "finding.course.write", resource.course))
         if visible is not None:
+            # A viewer without full detail: the result must be shown to them now, and must not
+            # have been possibly hidden when the finding was written (D-135).
             course_shown, clos = visible
             found = [
                 f
                 for f in found
-                if (f["level"] == "course" and course_shown)
-                or (f["level"] == "clo" and f["clo_id"] in clos)
+                if not f["full_detail_only"]
+                and (
+                    (f["level"] == "course" and course_shown)
+                    or (f["level"] == "clo" and f["clo_id"] in clos)
+                )
             ]
             may = may and course_shown
         return {"can_write": may, "findings": found}
@@ -304,6 +320,16 @@ def create_finding(body: dict[str, Any]) -> dict[str, Any]:
         t = findings.target(conn, body)
         if not _may_write(conn, t):
             raise Forbidden("You cannot record findings on this result.")
+        if t.level in ("course", "clo"):
+            assert t.course_id is not None and t.term_id is not None
+            scope = {
+                "term": t.term_id,
+                "sessions": bool(t.with_sessions),
+                "basis": "official" if t.result_status == "finalized" else "preliminary",
+            }
+            t = replace(
+                t, full_detail_only=possibly_hidden_result(conn, t.course_id, t.clo_id, scope)
+            )
         return {"id": findings.create(conn, _ctx(), t, body["body"])}
 
 
@@ -365,6 +391,8 @@ def _package(
         own = findings.for_program(
             conn, program_id, scope.term_id, scope.sessions, "preliminary", None
         )
+        if not _whole_sessions(conn, scope):
+            own = []  # written on the report over all the term's sessions, not this period
         same = None
         basis = "preliminary"
         stamp = now.strftime("%Y%m%d")
@@ -378,14 +406,24 @@ def _package(
     courses = {
         int(t["course_id"]) for p in report["plos"] for t in p["trace"] if not t.get("suppressed")
     }
-    course_level = [
-        f
-        for f in findings.courses_in_term(
-            conn, sorted(courses), scope.term_id, scope.sessions, basis, None
-        )
-        if ((f["level"] == "course") or f["clo_id"] in clos)
-        and (same is None or same.get(int(f["course_id"])) == f["link"]["as_of_revision_no"])
-    ]
+    # A live course report covers the term with none or all of its sessions. A period with
+    # only some of them has no matching course report, so no course findings (REV-044 I9-005).
+    # A viewer without full detail of a course never receives a finding whose result could
+    # have been hidden from them when it was written (D-135; REV-044 I9-004).
+    viewer = viewer_for(conn, sorted(courses))
+    course_level = (
+        [
+            f
+            for f in findings.courses_in_term(
+                conn, sorted(courses), scope.term_id, scope.sessions, basis, None
+            )
+            if ((f["level"] == "course") or f["clo_id"] in clos)
+            and (same is None or same.get(int(f["course_id"])) == f["link"]["as_of_revision_no"])
+            and (viewer.full(int(f["course_id"])) or not f["full_detail_only"])
+        ]
+        if _whole_sessions(conn, scope)
+        else []
+    )
     meta.update(
         {
             "period": period_name,
@@ -396,6 +434,12 @@ def _package(
     )
     folder = f"{report['program']}_{snapshots.slug(period_name)}_{source}_{stamp}"
     return folder, meta, export.package(report, meta, own + course_level)
+
+
+def _whole_sessions(conn: Connection, scope: snapshots.Period) -> bool:
+    """Whether the period covers its term with none or all of its sessions, as a live course
+    or program report does."""
+    return set(scope.terms) == set(resolution.term_ids(conn, scope.term_id, scope.sessions))
 
 
 def _export_program(program_id: int, **_: Any) -> Any:

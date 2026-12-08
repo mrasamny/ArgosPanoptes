@@ -198,6 +198,32 @@ def consistent_hidden(models: list[dict[str, Any]], viewer: Viewer) -> dict[int,
     return hidden
 
 
+def possibly_hidden(models: list[dict[str, Any]]) -> set[int]:
+    """Every course that **some** viewer without full detail could have hidden in these
+    reports (REV-044 I9-004): the courses below 5 observations, and every course sharing a
+    PLO with one of them, directly or through a chain of shared PLOs. Which complement a
+    viewer's suppression picks depends on which courses that viewer sees in full, so any
+    restricted sibling of a hidden course may be the one hidden. This is a superset of
+    `consistent_hidden` for every viewer."""
+    groups = [
+        [(int(c["course_id"]), int(c["n"] or 0)) for c in contrib["courses"]]
+        for model in models
+        for plo in model["plos"]
+        if (contrib := plo["card"].get("contribution"))
+    ]
+    flagged = {c for group in groups for c, n in group if _small(n)}
+    changed = True
+    while changed:
+        changed = False
+        for group in groups:
+            if any(c in flagged for c, _ in group):
+                for c, _ in group:
+                    if c not in flagged:
+                        flagged.add(c)
+                        changed = True
+    return flagged
+
+
 def hidden_clos(clo_ns: dict[int, int]) -> dict[int, str]:
     """The CLOs of one course a restricted viewer may not see, from their course-level N:
     those below 5 observations and, when exactly one is, the smallest other CLO with

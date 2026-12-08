@@ -1870,6 +1870,13 @@
             "format": "date-time",
             "type": "string"
           },
+          "full_detail_only": {
+            "description": "Course and CLO findings: shown only to full-detail viewers of the course, because the result it interprets could be hidden from others (D-135)",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "id": {
             "type": "integer"
           },
@@ -1933,6 +1940,7 @@
           "clo_id",
           "course_id",
           "created_at",
+          "full_detail_only",
           "id",
           "level",
           "link",

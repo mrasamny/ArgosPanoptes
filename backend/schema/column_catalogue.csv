@@ -158,6 +158,7 @@ finding,plo_id,structure
 finding,program_id,structure
 finding,term_id,structure
 finding,with_sessions,structure
+finding,full_detail_only,structure
 finding,period_id,structure
 finding,snapshot_id,structure
 finding,as_of_revision_no,structure

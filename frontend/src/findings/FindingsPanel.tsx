@@ -114,6 +114,7 @@ export function FindingList({ found, onEdit, showSubject }: { found: Finding[]; 
           </p>
           {f.needs_review && <Alert tone="warning" title={f.mine ? "Needs your review: the text was removed after a correction under the small-population rule. Please rewrite it." : "Awaiting its author's review after a correction under the small-population rule."} />}
           {!f.needs_review && <p className={styles.body}>{f.body}</p>}
+          {f.full_detail_only && <p className={styles.meta}>Shown only to people with full detail of this course: its result could be hidden from others.</p>}
           {f.mine && onEdit && (
             <Button variant="secondary" onPress={() => onEdit(f)}>
               {f.needs_review ? "Rewrite" : "Edit"}

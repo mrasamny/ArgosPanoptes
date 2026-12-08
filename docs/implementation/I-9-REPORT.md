@@ -6,13 +6,13 @@
 | Branch | `impl/i-9-findings-export` (from `main` at `ff9aed1`) |
 | Date | 2026-12-08 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-043; ready for follow-up review |
+| Status | Revised after REV-044; ready for follow-up review |
 
 ## 1. Work Completed
 
 | Plan item (§3, I-9) | Delivered |
 |---|---|
-| Findings at every level, with their links | `findings/service.py` and `api/findings.py` (`/findings`). A finding interprets one result: a section's CLO, a course, a CLO, a PLO or the program (AC-32.1).<br>**Link (AC-32.2; database design §5.10):**<br>• on a finalized program report, the snapshot and its period;<br>• on any other result, its scope with the term and whether the report included its sessions (D-133), the basis read (`result_status`: preliminary or finalized), and the revision that report read at: for official results, the latest finalization among its units (REV-043 I9-002).<br>A finding is listed and exported only with results of its own basis and scope (REV-043 I9-001).<br>The link is fixed when the finding is written. Rewriting the text keeps it, and a newer snapshot of the period starts without findings.<br>**Who writes** (architecture §7; new rules in `access/policy.py`):<br>• `finding.section.write`: the section's instructors, or its assignee (S);<br>• `finding.course.write`: a Director with manage scope over a program whose curriculum includes the course, or over its responsible program (P);<br>• `finding.program.write`: a Director with manage scope over the program (P).<br>Administrators, read-only Directors and stakeholders read findings, but do not write them. Only the author edits a finding, and only while they still hold write authority there. Requests use If-Match, and a stale version gets 412.<br>**Who reads:** whoever may read the report the result is on. A restricted viewer is not shown findings on a course or CLO result hidden from them (BR-R09, D-129), because a finding can quote the result it interprets (§5 item 2).<br>**Audit:** creation and rewriting are audited with the scope and the "needs review" change. The text is never audited (database design §5.11). |
+| Findings at every level, with their links | `findings/service.py` and `api/findings.py` (`/findings`). A finding interprets one result: a section's CLO, a course, a CLO, a PLO or the program (AC-32.1).<br>**Link (AC-32.2; database design §5.10):**<br>• on a finalized program report, the snapshot and its period;<br>• on any other result, its scope with the term and whether the report included its sessions (D-133), the basis read (`result_status`: preliminary or finalized), and the revision that report read at: for official results, the latest finalization among its units (REV-043 I9-002).<br>A finding is listed and exported only with results of its own basis and scope (REV-043 I9-001).<br>The link is fixed when the finding is written. Rewriting the text keeps it, and a newer snapshot of the period starts without findings.<br>**Who writes** (architecture §7; new rules in `access/policy.py`):<br>• `finding.section.write`: the section's instructors, or its assignee (S);<br>• `finding.course.write`: a Director with manage scope over a program whose curriculum includes the course, or over its responsible program (P);<br>• `finding.program.write`: a Director with manage scope over the program (P).<br>Administrators, read-only Directors and stakeholders read findings, but do not write them. Only the author edits a finding, and only while they still hold write authority there. Requests use If-Match, and a stale version gets 412.<br>**Who reads:** whoever may read the report the result is on. A restricted viewer is not shown findings on a course or CLO result hidden from them (BR-R09, D-129), because a finding can quote the result it interprets (§5 item 2). A course or CLO finding also records, when written, whether its result could be hidden from **any** viewer without full detail. If so, only full-detail viewers of the course ever see it (D-135; REV-044 I9-004).<br>**Audit:** creation and rewriting are audited with the scope and the "needs review" change. The text is never audited (database design §5.11). |
 | Warnings and indicators | The panel warns against student names, IDs or information about individual students, and against quoting the statistics of individual small sections (AC-32.4; database design §7.3). Indicators stay on the result card, under "Indicators (rule-based, not findings)". Findings sit apart on their own button (AC-32.3). |
 | `needs_review` | A finding flagged by a correction under the small-population rule shows the fixed notice in place of its text, with "Needs your review … Please rewrite it" (D-103 – D-105). It comes first on "Your findings", and the author's task list gains "*n* findings need review after a correction". Rewriting clears the flag. The purge that sets it is I-10, so the tests set the flag directly. |
 | Findings screens | • **The Findings button** on every result card (section CLO, course CLO, PLO) and on the course and program (UI design §12), showing the count. Its panel says what a new finding will be linked to, lists the findings with author, date and link, and offers Edit or Rewrite to the author.<br>• **`/findings`:** "Your findings", needing-review first, each linked to its report.<br>• **Home:** "Recent findings you wrote", with a link to all of them (UI design §5.1). |
@@ -59,7 +59,7 @@
 - `docs/requirements/TRACEABILITY_MATRIX.md` §5.10.
 - `docs/PROJECT_STATUS.md`.
 
-**Migration 0003** adds `finding.with_sessions` (D-133; database design v1.1), with `schema/column_catalogue.csv`.
+**Migration 0003** adds `finding.with_sessions` (D-133; database design v1.1), and **migration 0004** adds `finding.full_detail_only` (D-135; database design v1.2), each with `schema/column_catalogue.csv`.
 
 ## 3. Requirements Addressed (plan §10.2, I-9 row)
 
@@ -79,11 +79,11 @@
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **431 passed** (11 new, 3 of them after REV-043; 2 existing tests updated) |
+| Backend: pytest against MySQL 8.4 | **433 passed** (13 new: 3 after REV-043, 2 after REV-044; 2 existing tests updated) |
 | Backend: ruff, mypy `--strict`, import-linter | Clean |
-| Frontend: Vitest | **75 passed** (5 new) |
+| Frontend: Vitest | **76 passed** (6 new) |
 | Frontend: ESLint, `tsc` | Clean |
-| End-to-end, Chromium | **15 passed** (also after REV-043), including the new journey. axe checks the Findings panel, the Export dialog and "Your findings". |
+| End-to-end, Chromium | **15 passed** (also after REV-043 and REV-044), including the new journey. axe checks the Findings panel, the Export dialog and "Your findings". |
 | End-to-end, Firefox | Passed in CI (run 48053625224). Firefox does not launch on this workstation. |
 
 **Worked checks in `test_findings.py`** (the AC-15.4 scenario: CSC 201 N 40 at 4.00, CSC 310 N 12 at 3.00, CSC 320 N 4 at 2.50, CSC 499 withheld; PLO 2 = 206/56 = 3.68):
@@ -127,7 +127,8 @@
 2. **Findings follow the visibility of their result.** A restricted viewer is not shown course or CLO findings whose result is hidden from them, and the panel does not offer to add one there. The rule is the course report's own (the same scope, basis and D-129 consistency). The export applies the same rule. The SRS does not say this; without it, a finding quoting a suppressed course's mean would undo the suppression.
 3. **Editing.** Only the author edits a finding, and only while they still hold write authority. There is no delete: the UI design shows Edit only, and the purge (I-10) is the only path that removes findings.
 4. **Basis and scope** (REV-043 I9-001, I9-002; D-133). A finding is shown with the report it was written on: the same basis, term and sessions setting. A finding on preliminary results is therefore not shown on the official report, and the reverse. "Your findings" lists all of the author's findings.
-5. **Course findings in a finalized package** (D-134): only official ones with the snapshot's sessions setting, written on the same course results the snapshot contains.
+5. **Course findings in a finalized package** (D-134): only official ones with the snapshot's sessions setting, written on the same course results the snapshot contains. A period with only some of the term's sessions matches no live course report, so its packages carry no course findings. A preliminary package for such a period carries no live program findings either (REV-044 I9-005).
+5a. **Findings on results that could be hidden** (D-135): see §1. The rule covers every viewer, so it is conservative. In the AC-15.4 scenario, CSC 201's findings are for full-detail viewers as well, because CSC 201 shares PLO 2 with CSC 320.
 6. **Export sources.** A finalized report, or the current preliminary results for an Administrator-defined period (UI design §13). An official live report that has not been finalized is not a source. The package is "per program and period" (AC-33.1), and the official record of a period is its snapshot.
 7. **Labels in CSV files.** They are the first two columns of every row (`report_status`, `distribution`), so each file still parses as a table and states its status when read on its own (AC-33.2: "inside every file").
 8. **Neutralization of negative numbers.** AC-33.3 makes no exception for `-`. A negative value, such as a diagnostic difference, is therefore exported as text with a leading apostrophe. Exempting plain numbers is possible, but `-1+2` must still be neutralized. We kept the literal rule.
@@ -145,17 +146,19 @@
 - **Viewing a result as of a finding's revision.** A live finding records the revision and basis it read (AC-32.2), and the panel and export state them. A finding on a finalized report opens that report. For a live finding there is no screen that recomputes the result at that revision. The data supports it, because versions are append-only (database design §5.10).
 - **Input for I-10 (the purge).** Course and CLO findings store the report's term, the base term. The D-104 query in database design §7.2 matches `f.term_id = :term` with the unit's term. For a section in a session, I-10 must therefore also match the session's parent term. This changes no approved design; it is noted so that I-10 implements the query to its stated intent.
 - **A chance collision in an I-5 privacy test.** `test_privacy_server_safeguards_and_seeded_value` searches every table for the seeded score `7.3141`, which can occur inside a microsecond timestamp. It failed once in CI for that reason (§10). Choosing a seed that cannot appear in a timestamp would remove the risk; it is left unchanged here, since it is outside I-9.
-- **Cost.** A restricted viewer's course findings list builds that course report's suppression, the same work as opening the course report. An export builds the report once, like the report screen. Both go to the I-12 load test.
+- **Cost.** Writing a course or CLO finding builds every program report for the scope once, to record `full_detail_only` (D-135).
+- A restricted viewer's course findings list builds that course report's suppression, the same work as opening the course report. An export builds the report once, like the report screen. Both go to the I-12 load test.
 
 ## 8. Outstanding Questions and Actions for the Owner
 
+- **REV-044** (`docs/reviews/REV-044-RESPONSE.md`): both new findings are corrected. The owner decided D-135 (database design v1.2, migration 0004).
 - **REV-043** (`docs/reviews/REV-043-RESPONSE.md`): all three findings are corrected. The owner decided D-133 (sessions recorded on findings; database design v1.1, migration 0003) and D-134 (which course findings a finalized package includes).
 
 - Confirmation of the clarifications in §5, particularly item 2 (findings follow the visibility of their result) and item 8 (negative numbers neutralized as text).
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** follow-up review of REV-043 (`docs/reviews/REV-043-RESPONSE.md`).
+1. **Codex:** follow-up review of REV-044 (`docs/reviews/REV-044-RESPONSE.md`).
 2. **Owner:** approve I-9 and its merge into `main`.
 3. **Development agent:** I-10 (purge protocol and operations) once I-9 is approved.
 

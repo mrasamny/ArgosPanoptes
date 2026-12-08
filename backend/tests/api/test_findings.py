@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import io
+import secrets
 import zipfile
 from typing import Any
 
@@ -14,7 +15,7 @@ from sqlalchemy import Engine, bindparam, text
 
 from argos.findings import service as findings_service
 from argos.reporting import export
-from tests.api.curriculum_world import HTTPS, World, _get, _ok
+from tests.api.curriculum_world import HTTPS, World, _get, _ok, _post
 from tests.api.test_evidence import comp, instr
 from tests.api.test_reports import Lab, _ac_15_4
 from tests.api.test_workflow import _act, _cs_director, _finalize_report, _period, _person
@@ -61,6 +62,18 @@ def _scenario(world: World, app: Flask, make_user: Any, app_engine: Engine) -> A
     courses = {k: _course_of(lab, u) for k, u in units.items()}
     clos = {k: _clo_of(lab, c) for k, c in courses.items()}
     return lab, units, courses, clos
+
+
+def _isolated(lab: Lab) -> tuple[int, int]:
+    """CSC 410 (N 10, 3.50), alone under PLO 5: no viewer can have it hidden. Returns
+    (course, CLO)."""
+    course = lab.course("410")
+    clo = lab.clo("CLO 1", course)
+    lab.link(clo, lab.plo("PLO 5"))
+    unit = lab.section(course, "01")
+    lab.evidence(unit, 10, instr("Exam", comp("Total", {"3.5": 10}, max_score="5")))
+    lab.map(unit, "Exam", "Total", clo)
+    return course, clo
 
 
 # --- US-32: findings ---------------------------------------------------------------------------
@@ -311,13 +324,17 @@ def test_br_r09_findings_on_a_result_hidden_from_the_viewer_are_hidden_too(
 ) -> None:
     """For a restricted viewer, CSC 320 (N 4) and CSC 310 (its complement) are suppressed
     (AC-31.1). A finding can quote the result it interprets, so their findings are not
-    listed for that viewer; CSC 201's are. Full-detail viewers see them all."""
+    listed for that viewer. Nor are CSC 201's: it shares PLO 2 with CSC 320, so a viewer with
+    full detail of CSC 310 would have it hidden as the complement (D-135). CSC 410, alone
+    under PLO 5, can be hidden from no one, so its findings are listed. Full-detail viewers
+    see them all."""
     w = world
-    _, _, courses, clos = _scenario(world, app, make_user, app_engine)
+    lab, _, courses, clos = _scenario(world, app, make_user, app_engine)
+    courses["410"], clos["410"] = _isolated(lab)
     fall = w.fall["id"]
     director, dh, _ = _cs_director(w, app, sign_in_as)
     reader, _, _ = _cs_director(w, app, sign_in_as, access="read")
-    for k in ("201", "310", "320"):
+    for k in ("201", "310", "320", "410"):
         _ok(
             _write(
                 director,
@@ -344,13 +361,12 @@ def test_br_r09_findings_on_a_result_hidden_from_the_viewer_are_hidden_too(
     for k in ("310", "320"):
         listed = _listing(reader, f"courses/{courses[k]}{q}")
         assert listed == {"can_write": False, "findings": []}
+    for k in ("201", "310", "320", "410"):
         assert len(_listing(director, f"courses/{courses[k]}{q}")["findings"]) == 2
-    assert sorted(
-        f["body"] for f in _listing(reader, f"courses/{courses['201']}{q}")["findings"]
-    ) == [
-        "Course 201.",
-        "On 201.",
-    ]
+    assert _listing(reader, f"courses/{courses['201']}{q}")["findings"] == []
+    listed = _listing(reader, f"courses/{courses['410']}{q}")["findings"]
+    assert sorted(f["body"] for f in listed) == ["Course 410.", "On 410."]
+    assert {f["full_detail_only"] for f in listed} == {False}
 
 
 # --- US-33: the general export -----------------------------------------------------------------
@@ -475,14 +491,16 @@ def test_ac_31_4_a_restricted_viewers_package_hides_what_their_report_hides(
     world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
 ) -> None:
     """The read-only Director's package: CSC 320 and CSC 310 suppressed, no section or
-    instrument detail, findings on hidden results left out, and no restricted-distribution
-    label since it shows no small-population detail (AC-31.1, AC-31.4; UI design §13)."""
+    instrument detail, findings on results that could be hidden left out, and no
+    restricted-distribution label since it shows no small-population detail (AC-31.1, AC-31.4;
+    UI design §13)."""
     w = world
-    _, _, _, clos = _scenario(world, app, make_user, app_engine)
+    lab, _, _, clos = _scenario(world, app, make_user, app_engine)
+    _, clos["410"] = _isolated(lab)
     fall = w.fall["id"]
     director, dh, _ = _cs_director(w, app, sign_in_as)
     reader, _, _ = _cs_director(w, app, sign_in_as, access="read")
-    for k in ("201", "320"):
+    for k in ("201", "320", "410"):
         _ok(
             _write(
                 director,
@@ -507,7 +525,8 @@ def test_ac_31_4_a_restricted_viewers_package_hides_what_their_report_hides(
         )
     assert not any(r["kind"] == "instrument" for r in _rows(files, "contributions.csv"))
     assert "Exam" not in files["contributions.csv"] and "Exam" not in files["report.md"]
-    assert [r["text"] for r in _rows(files, "findings.csv")] == ["Note on 201."]
+    # CSC 201 shares PLO 2 with CSC 320, so its finding is for full-detail viewers (D-135).
+    assert [r["text"] for r in _rows(files, "findings.csv")] == ["Note on 410."]
     plo_row = next(r for r in _rows(files, "plo_results.csv") if r["plo"] == "PLO 2")
     assert (plo_row["attainment"], plo_row["observations"]) == ("3.68", "56")  # AC-31.1
 
@@ -736,3 +755,102 @@ def test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results(
         "Findings written on the same official course results this report contains."
         in files["report.md"]
     )
+
+
+def test_i9_004_a_finding_on_a_result_once_hidden_stays_hidden_after_refinalization(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """D-135: an official finding quotes CSC 320's mean when it is N 4 and suppressed for the
+    restricted viewer. CSC 320 is corrected to N 6 with a new mean and refinalized, so its
+    official result is now shown to that viewer; the finding still is not."""
+    w = world
+    lab, units, courses, clos = _scenario(world, app, make_user, app_engine)
+    fall = w.fall["id"]
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    reader, _, _ = _cs_director(w, app, sign_in_as, access="read")
+    _finalize_all(lab, director, dh, units)
+    quoted = "Mean 2.50 over 4 observations."
+    _ok(
+        _write(
+            director,
+            dh,
+            level="clo",
+            clo_id=clos["320"],
+            term_id=fall,
+            basis="official",
+            body=quoted,
+        )
+    )
+    _ok(_act(director, dh, units["320"], "reopen", {"reason": "Late enrolments."}), 200)
+    lab.evidence(
+        units["320"],
+        6,
+        instr("Exam", comp("Total", {"3.5": 6}, max_score="5"), on_change="replace"),
+    )
+    _ok(_act(lab.teacher, lab.h, units["320"], "submit"), 200)
+    _ok(_act(director, dh, units["320"], "finalize"), 200)
+    q = f"courses/{courses['320']}?term={fall}&basis=official"
+    shown = _ok(_get(reader, f"/api/v1/reports/{q}"), 200)
+    assert shown["clos"][0]["card"]["attainment_display"] == "3.50"  # now visible
+    assert _listing(reader, q)["findings"] == []
+    [f] = _listing(director, q)["findings"]
+    assert f["body"] == quoted and f["full_detail_only"] is True
+
+
+def test_i9_005_no_course_findings_for_a_period_with_only_some_sessions(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """A live course report covers the term with none or all of its sessions. A snapshot of a
+    period with only one of two sessions has no matching course report, so a finding on the
+    all-sessions course report is not in its package, even when the latest finalization
+    revisions coincide."""
+    w = world
+    lab = Lab(world, app, make_user, app_engine)
+    fall = w.fall["id"]
+    sessions = [
+        _ok(
+            _post(
+                w.admin,
+                "/api/v1/terms",
+                {
+                    "parent_term_id": fall,
+                    "code": f"S{secrets.token_hex(3)}",
+                    "name": name,
+                    "academic_year": "2025-2026",
+                    "start_date": start,
+                    "end_date": end,
+                },
+                w.h,
+            )
+        )["id"]
+        for name, start, end in (
+            ("Fall I", "2025-08-25", "2025-10-17"),
+            ("Fall II", "2025-10-20", "2025-12-12"),
+        )
+    ]
+    course = lab.course("201")
+    clo = lab.clo("CLO 1", course)
+    lab.link(clo, lab.plo("PLO 1"))
+    director, dh, _ = _cs_director(w, app, sign_in_as)
+    # The omitted session's section is finalized first, the included one last.
+    for number, term in (("82", sessions[1]), ("81", sessions[0])):
+        unit = lab.section(course, number, term)
+        lab.evidence(unit, 10, instr("Exam", comp("Total", {"4": 10}, max_score="5")))
+        lab.map(unit, "Exam", "Total", clo)
+        _ok(_act(lab.teacher, lab.h, unit, "submit"), 200)
+        _ok(_act(director, dh, unit, "finalize"), 200)
+    _ok(
+        _write(
+            director,
+            dh,
+            level="course",
+            course_id=course,
+            term_id=fall,
+            sessions=True,
+            basis="official",
+            body="All sessions.",
+        )
+    )
+    snap = _finalize_report(director, dh, w.cs, _period(w, [sessions[0]]))
+    files = _unzip(_get(director, f"/api/v1/exports/programs/{w.cs}?snapshot={snap['id']}"))
+    assert _rows(files, "findings.csv") == []

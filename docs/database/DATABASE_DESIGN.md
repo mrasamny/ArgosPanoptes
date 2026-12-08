@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document | `docs/database/DATABASE_DESIGN.md` |
-| Version | 1.1 (approved; amended by D-133) |
+| Version | 1.2 (approved; amended by D-133 and D-135) |
 | Date | 2026-12-01 |
 | Phase | Phase 5 — Database Design (`CLAUDE.md` numbering, D-054; authorized by D-102) |
 | Author | Claude Code (development agent) |
 | Baseline | Architecture v1.0 and ADR-001 – ADR-012 (D-101); SRS v1.6; methodology M-1.0; integration feasibility v1.0; decisions D-001 – D-106 |
-| Status | **Approved by the owner (D-106).** Phase 5 complete, after reviews REV-020 – REV-022. Q-77 – Q-79 answered (D-103 – D-105). No questions open. Amended by D-133 (`finding.with_sessions`, §5.10; migration 0003). |
+| Status | **Approved by the owner (D-106).** Phase 5 complete, after reviews REV-020 – REV-022. Q-77 – Q-79 answered (D-103 – D-105). No questions open. Amended by D-133 (`finding.with_sessions`, §5.10; migration 0003) and D-135 (`finding.full_detail_only`, §5.10; migration 0004). |
 | New ADR | `docs/decisions/ADR-013-append-only-versions-and-a-global-revision-clock.md` |
 
 ## 1. Scope
@@ -298,9 +298,9 @@ Workflow authority (BR-R15) is a policy decision in `access`, evaluated against 
 |---|---|---|
 | `program_report_snapshot` | `id`; `program_id`; `period_id`; `methodology_version_id`; `finalized_by`; `finalized_at`; `report_model JSON`; `manifest JSON`; `content_sha256 BINARY(32)`; `reissue_of_finalized_at NULL`; `reissue_note VARCHAR(200) NULL` (fixed text written by the purge, never typed by a user) | INDEX (`program_id`, `period_id`, `finalized_at`). No updates (trigger); deleted only in a BR-R08 reissue (AC-16.6, AC-28.4). The reissue records the original's finalization time, not a foreign key, because the original is deleted. |
 | `snapshot_reporting_unit` | `snapshot_id`; `reporting_unit_id` | PK (`snapshot_id`, `reporting_unit_id`); INDEX (`reporting_unit_id`): finds the snapshots a purge must reissue |
-| `finding` | `id`; `author_id`; `finding_level ENUM('section_clo','course','clo','plo','program')`; `reporting_unit_id NULL`; `course_id NULL`; `clo_id NULL`; `plo_id NULL`; `program_id NULL`; `term_id NULL`; `with_sessions BOOL NULL` (whether the live course or program report included the term's sessions; NULL for section and snapshot findings, D-133); `period_id NULL`; `snapshot_id NULL`; `as_of_revision_no BIGINT UNSIGNED` (the revision the interpreted report read at: for official results, the latest finalization among its units; for preliminary, the current revision); `result_status ENUM('preliminary','finalized')`; `body TEXT`; `needs_review BOOL DEFAULT FALSE` (set when relinked to a reissued snapshot, D-103 (b)); `created_at`; `updated_at`; `row_version` | CHECKs: the scope columns required by `finding_level` are set (AC-32.1); FK `snapshot_id` `ON DELETE RESTRICT`, so a reissue relinks findings first. INDEXes by each scope column. |
+| `finding` | `id`; `author_id`; `finding_level ENUM('section_clo','course','clo','plo','program')`; `reporting_unit_id NULL`; `course_id NULL`; `clo_id NULL`; `plo_id NULL`; `program_id NULL`; `term_id NULL`; `with_sessions BOOL NULL` (whether the live course or program report included the term's sessions; NULL for section and snapshot findings, D-133); `full_detail_only BOOL NULL` (course and CLO findings: the interpreted result could be hidden from a viewer without full detail when the finding was written, so it is shown only to full-detail viewers of the course; NULL at other levels, D-135); `period_id NULL`; `snapshot_id NULL`; `as_of_revision_no BIGINT UNSIGNED` (the revision the interpreted report read at: for official results, the latest finalization among its units; for preliminary, the current revision); `result_status ENUM('preliminary','finalized')`; `body TEXT`; `needs_review BOOL DEFAULT FALSE` (set when relinked to a reissued snapshot, D-103 (b)); `created_at`; `updated_at`; `row_version` | CHECKs: the scope columns required by `finding_level` are set (AC-32.1); FK `snapshot_id` `ON DELETE RESTRICT`, so a reissue relinks findings first. INDEXes by each scope column. |
 
-**What a finding links to (AC-32.2).** A finding on a finalized program report links to the snapshot. A finding on any other result links to its scope (with `term_id` and `with_sessions`), its basis (`result_status`) and `as_of_revision_no`. It is listed and exported only with results of the same basis and scope (REV-043 I9-001). Because versions are append-only, the result as it was can be recomputed at that revision even after later revisions.
+**What a finding links to (AC-32.2).** A finding on a finalized program report links to the snapshot. A finding on any other result links to its scope (with `term_id` and `with_sessions`), its basis (`result_status`) and `as_of_revision_no`. It is listed and exported only with results of the same basis and scope (REV-043 I9-001). A course or CLO finding marked `full_detail_only` is never shown to a viewer without full detail of the course, whatever its result becomes later (D-135). Because versions are append-only, the result as it was can be recomputed at that revision even after later revisions.
 
 **Snapshot contents (architecture §10.4).**
 
@@ -745,3 +745,4 @@ The whole database stays in the low gigabytes, well within the 100 GB disk (arch
 | 0.7 | 2026-12-01 | REV-022 (DB-003): the purge's delete guard is a transaction-scoped row in `purge_guard` instead of the session variable `@purge_id`, so a failed purge cannot leave deletes enabled on a reused connection; dedicated purge connection closed after use; startup cleanup and failure-path test. |
 | 1.0 | 2026-12-01 | Approved by the owner (D-106); content unchanged from v0.7. Approved without a further follow-up review of the REV-022 correction. |
 | 1.1 | 2026-12-08 | Amended by owner decision D-133 (REV-043 I9-002): `finding.with_sessions`, with a CHECK that it is set exactly for live course and program findings; `as_of_revision_no` defined as the interpreted report's revision (§5.10). Migration 0003. |
+| 1.2 | 2026-12-08 | Amended by owner decision D-135 (REV-044 I9-004): `finding.full_detail_only`, with a CHECK that it is set exactly for course and CLO findings (§5.10). Migration 0004. |

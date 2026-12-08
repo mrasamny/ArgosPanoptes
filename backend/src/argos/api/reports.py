@@ -751,6 +751,29 @@ def _courses(model: dict[str, Any]) -> list[int]:
     )
 
 
+def possibly_hidden_result(
+    conn: Connection, course_id: int, clo_id: int | None, query: dict[str, Any]
+) -> bool:
+    """Whether some viewer without full detail of the course could have this result hidden,
+    in whole or in part (D-135; REV-044 I9-004): the course is possibly hidden in any program
+    report for the scope or any snapshot of the term, whoever may read them, or the course
+    report hides the CLO (or, for the course, any CLO) from such a viewer. Recorded when a
+    finding is written, so a later change to the result cannot reveal what it quoted."""
+    models = [
+        reports.program_report(conn, int(r.id), query["term"], query["sessions"], query["basis"])
+        for r in conn.execute(text("SELECT id FROM program")).all()
+    ]
+    models += [
+        snapshots.get(conn, sid)["model"] for sid, _ in snapshots.for_term(conn, query["term"])
+    ]
+    if course_id in visibility.possibly_hidden(models):
+        return True
+    model = reports.course_report(conn, course_id, query["term"], query["sessions"], query["basis"])
+    shown = visibility.course(model, visibility.Viewer(), {})
+    suppressed = {int(c["clo_id"]) for c in shown["clos"] if c["card"].get("suppressed")}
+    return bool(suppressed) if clo_id is None else clo_id in suppressed
+
+
 def snapshot_view(conn: Connection, snapshot_id: int) -> tuple[dict[str, Any], dict[str, Any]]:
     """A snapshot's summary and manifest, and its report filtered for the caller (BR-R09,
     D-129): the snapshot page and the export use this one path."""
