@@ -66,3 +66,6 @@
 .marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-text); }
 .barValue { font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 .axis { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+
+.findings { margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }

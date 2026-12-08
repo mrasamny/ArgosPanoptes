@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { api } from "../api/client";
 import { call, problemText, useTerms } from "../admin/data";
 import { defaultTermId } from "../curriculum/data";
+import { useMyFindings } from "../findings/data";
 import { useReportScope } from "../reports/data";
 import { useMyUnits } from "../assessments/data";
 import { formatDate, useTasks, type Task } from "../assessments/workflow";
@@ -35,7 +36,30 @@ export function HomePage() {
       </section>
       {teaches && <MySections />}
       {session?.navigation.includes("sections") && <ProgressSummary />}
+      <RecentFindings />
     </>
+  );
+}
+
+/** "Recent findings you wrote" (UI design §5.1), with a link to all of them. */
+function RecentFindings() {
+  const mine = useMyFindings();
+  if (!mine.data || mine.data.length === 0) return null;
+  return (
+    <section aria-labelledby="findings-heading">
+      <h2 id="findings-heading">Recent findings you wrote ({mine.data.length})</h2>
+      <ul>
+        {mine.data.slice(0, 3).map((f) => (
+          <li key={f.id}>
+            {f.subject}
+            {f.needs_review ? " · needs your review" : ` · “${(f.body.split("\n")[0] ?? "").slice(0, 80)}${f.body.length > 80 ? "…" : ""}”`}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <Link to="/findings">All findings</Link>
+      </p>
+    </section>
   );
 }
 
@@ -48,6 +72,7 @@ const ACTION: Record<string, string> = {
   confirmations: "Review",
   unstaffed: "Assign",
   pending_assignment: "Assign",
+  findings_review: "Review findings",
 };
 
 function TaskItem({ task }: { task: Task }) {

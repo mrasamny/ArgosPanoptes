@@ -1071,6 +1071,432 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exports/programs/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The export package (AC-33.1 – AC-33.3; R-06): a ZIP of a Markdown report and CSV files
+         *     of PLO results, course-level CLO results, contributions, pooled distributions and
+         *     findings, with the caller's visibility applied (AC-31.4).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description The period, for current preliminary results */
+                    period?: number | null;
+                    /** @description A finalized report of the program */
+                    snapshot?: number | null;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/programs/{program_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * What the package will be: its name and labels, so the dialog can say before download
+         *     that it is preliminary or for restricted distribution (UI design §13; AC-31.4).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description The period, for current preliminary results */
+                    period?: number | null;
+                    /** @description A finalized report of the program */
+                    snapshot?: number | null;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExportSummary"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a finding on one result, linked to it (AC-32.1, AC-32.2). Instructors: their
+         *     sections' CLOs; Directors with manage scope: courses, CLOs, PLOs and the program, live or
+         *     finalized. Administrators read findings but do not write them.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FindingInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Findings on this course report (term, sessions, basis) and its CLOs' results. Only
+         *     findings written on the same basis and scope are listed, and a result hidden from the
+         *     caller in this report hides its findings too (BR-R09; REV-043 I9-001).
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description A term (not a session) */
+                    term: number;
+                    /** @description Include its sessions */
+                    sessions?: boolean;
+                    /** @description official (finalized only) or preliminary */
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    course_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FindingList"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own findings, those needing review first (UI design §5, §12). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Finding"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/programs/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /** Findings on this live program report (term, sessions, basis) and its PLOs. */
+        get: {
+            parameters: {
+                query: {
+                    /** @description A term (not a session) */
+                    term: number;
+                    /** @description Include its sessions */
+                    sessions?: boolean;
+                    /** @description official (finalized only) or preliminary */
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FindingList"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/snapshots/{snapshot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Findings on a finalized program report: the program's findings for the period, and
+         *     its PLOs' (AC-32.1).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    snapshot_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FindingList"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /** Findings on a section's CLO results on the basis shown (UI design §12). */
+        get: {
+            parameters: {
+                query?: {
+                    basis?: "official" | "preliminary";
+                };
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FindingList"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/findings/{finding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * The author rewrites the finding; its link is unchanged (AC-32.2). Rewriting clears
+         *     "needs review" (D-103 – D-105).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The record's `version` as last read; a stale value returns 412. */
+                    "If-Match": string;
+                };
+                path: {
+                    finding_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FindingUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Finding"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/frameworks": {
         parameters: {
             query?: never;
@@ -5424,6 +5850,14 @@ export interface components {
             /** @default null */
             term_id: number | null;
         };
+        ExportSummary: {
+            filename: string;
+            files: string[];
+            period: string;
+            preliminary: boolean;
+            /** @description The package is labelled for restricted distribution (AC-31.4) */
+            small_population: boolean;
+        };
         FinalizationPreview: {
             can_finalize: boolean;
             included: components["schemas"]["_PreviewUnit"][];
@@ -5435,6 +5869,71 @@ export interface components {
         };
         FinalizeBody: {
             period_id: number;
+        };
+        Finding: {
+            author: string;
+            body: string;
+            clo_id: number | null;
+            course_id: number | null;
+            /** Format: date-time */
+            created_at: string;
+            /** @description Course and CLO findings: shown only to full-detail viewers of the course, because the result it interprets could be hidden from others (D-135) */
+            full_detail_only: boolean | null;
+            id: number;
+            level: string;
+            link: components["schemas"]["_Link"];
+            mine: boolean;
+            needs_review: boolean;
+            period_id: number | null;
+            plo_id: number | null;
+            program_id: number | null;
+            /** @description What it is about, in words */
+            subject: string;
+            term_id: number | null;
+            unit_id: number | null;
+            /** Format: date-time */
+            updated_at: string;
+            version: number;
+        };
+        FindingInput: {
+            /**
+             * @description official or preliminary: the results read (not for snapshots)
+             * @default null
+             */
+            basis: string | null;
+            body: string;
+            /** @default null */
+            clo_id: number | null;
+            /** @default null */
+            course_id: number | null;
+            /** @enum {string} */
+            level: "section_clo" | "course" | "clo" | "plo" | "program";
+            /** @default null */
+            plo_id: number | null;
+            /** @default null */
+            program_id: number | null;
+            /**
+             * @description The report included the term's sessions
+             * @default false
+             */
+            sessions: boolean;
+            /**
+             * @description A finalized program report
+             * @default null
+             */
+            snapshot_id: number | null;
+            /** @default null */
+            term_id: number | null;
+            /** @default null */
+            unit_id: number | null;
+        };
+        FindingList: {
+            /** @description Whether the caller may add findings here */
+            can_write: boolean;
+            findings: components["schemas"]["Finding"][];
+        };
+        FindingUpdate: {
+            body: string;
         };
         Framework: {
             id: number;
@@ -6716,6 +7215,20 @@ export interface components {
             unit: string;
             unit_id: number;
             warning: boolean;
+        };
+        _Link: {
+            /** Format: date-time */
+            as_of: string;
+            as_of_revision_no: number;
+            period: string | null;
+            /** @description preliminary or finalized */
+            result_status: string;
+            /** Format: date-time */
+            snapshot_finalized_at: string | null;
+            snapshot_id: number | null;
+            term: string | null;
+            /** @description Whether the report included the term's sessions */
+            with_sessions: boolean | null;
         };
         _MapCell: {
             addressed: boolean;

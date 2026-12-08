@@ -17,6 +17,7 @@ export function ResultCardView({
   period,
   extra,
   exclusions,
+  findings,
   children,
 }: {
   heading: ReactNode;
@@ -25,6 +26,8 @@ export function ResultCardView({
   period: string;
   extra?: ReactNode;
   exclusions?: Record<string, number>;
+  /** The "Findings" button (UI design §12), kept apart from the indicators (AC-32.3). */
+  findings?: ReactNode;
   children?: ReactNode;
 }) {
   const t = card.targets;
@@ -83,6 +86,7 @@ export function ResultCardView({
       )}
       {card.attainment_display !== null && <Details card={card} meta={meta} label={label} />}
       {children}
+      {findings && card.attainment_display !== null && <div className={styles.findings}>{findings}</div>}
     </article>
   );
 }

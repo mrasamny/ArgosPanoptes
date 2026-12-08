@@ -1,7 +1,11 @@
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { problemText, useTerms } from "../admin/data";
 import { Breadcrumb } from "../shell/Layout";
 import { Alert, CheckboxField, SelectField, usePageTitle } from "../ui";
+import { FindingsButton } from "../findings/FindingsPanel";
+import type { FindingScope } from "../findings/data";
+import { ExportButton } from "./ExportDialog";
 import { Finalized } from "./Finalized";
 import { ResultCardView, Table } from "./ResultCardView";
 import { useCourseReport, useProgramReport, useReportScope, useSectionReport, type Basis, type CourseReport, type ProgramReport, type Scope, type SectionReport } from "./data";
@@ -130,6 +134,13 @@ function Limitations({ text }: { text: string }) {
   );
 }
 
+/** What a new finding on this report is linked to, in words (AC-32.2). */
+function linkedTo(s: FindingScope, label: string) {
+  if (s.kind === "snapshot") return "this finalized report";
+  const basis = s.kind === "unit" ? s.basis : s.scope.basis;
+  return `the ${basis} results for ${label} as they are now`;
+}
+
 function period(r: { term: string; sessions: boolean }) {
   return `${r.term}${r.sessions ? " (incl. sessions)" : ""}`;
 }
@@ -142,14 +153,28 @@ function ProgramView({ id, scope, outcome, onOutcome }: { id: number; scope: Sco
   if (!q.data) return <p role="status">Loading…</p>;
   return (
     <>
-      <ProgramBody r={q.data} outcome={outcome} onOutcome={onOutcome} />
+      <ProgramBody r={q.data} outcome={outcome} onOutcome={onOutcome} findings={{ kind: "program", program: id, scope }} />
       <Finalized program={id} term={scope.term} />
     </>
   );
 }
 
 /** A program report's content: the live report, or a finalized snapshot (I-8). */
-export function ProgramBody({ r, outcome, onOutcome, title }: { r: ProgramReport; outcome: string; onOutcome: (v: string) => void; title?: string }) {
+export function ProgramBody({
+  r,
+  outcome,
+  onOutcome,
+  title,
+  findings,
+  actions,
+}: {
+  r: ProgramReport;
+  outcome: string;
+  onOutcome: (v: string) => void;
+  title?: string;
+  findings: FindingScope;
+  actions?: ReactNode;
+}) {
   const shown = r.plos.filter((p) => !outcome || String(p.plo_id) === outcome);
   const meets = r.plos.filter((p) => p.card.targets?.mean_met).length;
   const below = r.plos.filter((p) => p.card.targets && !p.card.targets.mean_met).length;
@@ -160,6 +185,10 @@ export function ProgramBody({ r, outcome, onOutcome, title }: { r: ProgramReport
       <p>
         Summary: {r.plos.length} PLOs · {meets} meet the mean target · {below} below · {unassessed} without a result
       </p>
+      <div className={styles.actions}>
+        {actions ?? (findings.kind === "program" && <ExportButton program={r.program_id} term={r.term_id} programLabel={`${r.program} ${r.program_name}`} />)}
+        <FindingsButton scope={findings} target={{ level: "program" }} title={`Program · ${r.program}`} linkedTo={linkedTo(findings, period(r))} />
+      </div>
       <OutcomeFilter label="PLO" value={outcome} onChange={onOutcome} items={r.plos.map((p) => ({ id: p.plo_id, code: p.code }))} />
       {shown.map((p) => (
         <ResultCardView
@@ -173,6 +202,7 @@ export function ProgramBody({ r, outcome, onOutcome, title }: { r: ProgramReport
           card={p.card}
           basis={r.basis as Basis}
           period={period(r)}
+          findings={<FindingsButton scope={findings} target={{ level: "plo", plo: p.plo_id }} title={`${p.code} · ${r.program}`} linkedTo={linkedTo(findings, period(r))} />}
           extra={
             <>
               {` · ${p.sections} ${p.sections === 1 ? "section" : "sections"}`}
@@ -260,15 +290,26 @@ function CourseView({ id, scope, outcome, onOutcome }: { id: number; scope: Scop
   if (!q.data) return <p role="status">Loading…</p>;
   const r: CourseReport = q.data;
   const shown = r.clos.filter((c) => !outcome || String(c.clo_id) === outcome);
+  const fscope: FindingScope = { kind: "course", course: id, scope };
   return (
     <section aria-label="Course report">
       <Header title={`Course report · ${r.course} ${r.title}`} basis={r.basis as Basis} period={period(r)} methodology={r.methodology_version} />
       {r.viewer === "restricted" && <p className={styles.note}>Course-level results only: section detail is not available at your access level.</p>}
       {r.viewer === "instructor" && <p className={styles.note}>Your sections are named; other sections are anonymized and small groups are suppressed.</p>}
       {r.note && <Alert tone="info" title={r.note} />}
+      <div className={styles.actions}>
+        <FindingsButton scope={fscope} target={{ level: "course" }} title={`${r.course}`} linkedTo={linkedTo(fscope, period(r))} />
+      </div>
       <OutcomeFilter label="CLO" value={outcome} onChange={onOutcome} items={r.clos.map((c) => ({ id: c.clo_id, code: c.code }))} />
       {shown.map((c) => (
-        <ResultCardView key={c.clo_id} heading={`${c.code} ${c.description}`} card={c.card} basis={r.basis as Basis} period={period(r)}>
+        <ResultCardView
+          key={c.clo_id}
+          heading={`${c.code} ${c.description}`}
+          card={c.card}
+          basis={r.basis as Basis}
+          period={period(r)}
+          findings={<FindingsButton scope={fscope} target={{ level: "clo", clo: c.clo_id }} title={`${r.course} ${c.code}`} linkedTo={linkedTo(fscope, period(r))} />}
+        >
           {c.units.length > 0 && (
             <Table
               caption={`${c.code}: by section (course result pools the sections' observations)`}
@@ -306,7 +347,22 @@ function SectionView({ id, basis, outcome, onOutcome }: { id: number; basis: Bas
       {r.withheld && <Alert tone="info" title="Evidence for this section was withheld (fewer than 5 students)." />}
       <OutcomeFilter label="CLO" value={outcome} onChange={onOutcome} items={r.clos.map((c) => ({ id: c.clo_id, code: c.code }))} />
       {shown.map((c) => (
-        <ResultCardView key={c.clo_id} heading={`${c.code} ${c.description}`} card={c.card} basis={r.basis as Basis} period={r.label} exclusions={c.exclusions} />
+        <ResultCardView
+          key={c.clo_id}
+          heading={`${c.code} ${c.description}`}
+          card={c.card}
+          basis={r.basis as Basis}
+          period={r.label}
+          exclusions={c.exclusions}
+          findings={
+            <FindingsButton
+              scope={{ kind: "unit", unit: id, basis }}
+              target={{ level: "section_clo", clo: c.clo_id }}
+              title={`${r.label} ${c.code}`}
+              linkedTo={`the ${basis} results of ${r.label} as they are now`}
+            />
+          }
+        />
       ))}
       <Limitations text={r.limitations} />
     </section>

@@ -641,8 +641,9 @@ def test_ac_03_3_only_administrators_change_administration_data(
     for rule in app.url_map.iter_rules():
         if not rule.rule.startswith("/api/v1/") or rule.rule.startswith("/api/v1/auth"):
             continue
-        if rule.endpoint.startswith(("curriculum.", "sections.", "workflow.")):
-            continue  # Directors manage curriculum and sections, and review (I-3, I-4, I-8)
+        if rule.endpoint.startswith(("curriculum.", "sections.", "workflow.", "findings.")):
+            continue  # Directors manage curriculum and sections, review, and record findings
+            # (I-3, I-4, I-8, I-9); instructors record findings on their sections (I-9)
         if rule.endpoint == "reports.finalize_program_report":
             continue  # Directors finalize their program's report (I-8)
         for method in sorted((rule.methods or set()) & {"POST", "PATCH", "PUT", "DELETE"}):

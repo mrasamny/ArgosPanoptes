@@ -19,6 +19,7 @@ from argos.access.policy import authorize
 from argos.api.common import actor, engine, request_id
 from argos.api.security import requires
 from argos.errors import Conflict, Forbidden, NotFound
+from argos.findings import service as findings
 from argos.sections import service as sections
 from argos.workflow import service as workflow
 
@@ -248,4 +249,21 @@ def review_queue(query: dict[str, Any]) -> list[dict[str, Any]]:
 def my_tasks() -> list[dict[str, Any]]:
     """The caller's pending actions (AC-27.7; UI design §5)."""
     with engine().connect() as conn:
-        return workflow.tasks(conn, g.principal, datetime.now(UTC).date())
+        out = workflow.tasks(conn, g.principal, datetime.now(UTC).date())
+        # Findings whose text a correction removed (D-103 – D-105): their author rewrites them.
+        flagged = findings.needing_review(conn, g.principal.user_id)
+        if flagged:
+            out.append(
+                {
+                    "kind": "findings_review",
+                    "text": f"{flagged} {'finding needs' if flagged == 1 else 'findings need'}"
+                    " review after a correction",
+                    "link": "/findings",
+                    "unit_id": None,
+                    "detail": None,
+                    "due": None,
+                    "overdue": False,
+                    "count": flagged,
+                }
+            )
+        return out

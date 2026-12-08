@@ -31,5 +31,7 @@ export default function globalSetup() {
     process.env[`E2E_REPORTS_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
     // And one, in a program with a Director, for the workflow journey (I-8).
     process.env[`E2E_WORKFLOW_${project}`] = tool("e2e_section.py", E2E_PASSWORD, "--workflow");
+    // And one, whose program has a PLO and a period, for findings and export (I-9).
+    process.env[`E2E_FINDINGS_${project}`] = tool("e2e_section.py", E2E_PASSWORD, "--findings");
   }
 }

@@ -656,3 +656,30 @@ Backend paths are under `tests/api/`; `test_workflow.py` is abbreviated **W**. "
 | REV-041 I8-003 (AC-28.3: replacements and combined versions) | Complete | W: `test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled` |
 | REV-042 I8-004 (AC-28.1: period name as finalized) | Complete | W: `test_i8_004_a_renamed_period_keeps_the_finalized_name` |
 | D-131 (BR-R15: Administrator return in the fallback) | Complete | W: `test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fallback`, `test_ac_06_5_no_one_finalizes_a_section_of_a_course_pending_assignment` |
+
+### 5.10 I-9 Findings and Export
+
+Backend paths are under `tests/api/`; `test_findings.py` is abbreviated **F**. "Unit" is `frontend/src/findings/findings.test.tsx`; "e2e" is `frontend/e2e/findings.spec.ts`.
+
+| Criterion | Accepted at I-9 | Tests |
+|---|---|---|
+| AC-32.1 | Complete | F: `test_ac_32_1_who_records_findings_at_which_level` (instructor: section CLO only; CS Director: course, CLO, PLO, program; Mathematics Director: the shared course only; read-only Director and Administrator: read only; invalid targets and text refused; only the author edits); Unit: "lists a result's findings …"; e2e: a PLO finding |
+| AC-32.2 | Complete | F: `test_ac_32_2_a_finding_stays_linked_to_the_result_it_interprets` (basis and revision kept after new evidence and finalization; snapshot and period recorded; a newer snapshot starts empty; a rewrite keeps the link; 412 on a stale version); Unit: the link text and the body sent |
+| AC-32.3 | Complete | Unit: the panel is apart from the card's indicators; F: indicators under their own label in the export (`test_ac_33_1_33_2_33_3_31_4_the_preliminary_package`) |
+| AC-32.4 | Complete | Unit: the warning in the panel; e2e: the warning |
+| D-103 – D-105 (needs review) | Complete for display, task and rewrite; the purge that flags is I-10 | F: `test_d_105_flagged_findings_are_listed_and_cleared_by_rewriting`; Unit: "lists your findings with those needing review first …" |
+| BR-R09, D-129 (findings on hidden results) | Complete | F: `test_br_r09_findings_on_a_result_hidden_from_the_viewer_are_hidden_too` |
+| AC-33.1 | Complete | F: `test_ac_33_1_33_2_33_3_31_4_the_preliminary_package` (six files; the R-06 sections; PLO 2 3.68, N 56; CSC 320 2.50, N 4; the distribution totals 56), `test_ac_33_1_the_finalized_package_and_its_findings`; e2e: the download |
+| AC-33.2 | Complete | F: both package tests (Preliminary or Finalized in every CSV row and in the Markdown); Unit: the dialog's notice; e2e: the notice and the file name |
+| AC-33.3 | Complete | F: `test_ac_33_3_formula_neutralization` (all six starting characters), and a finding beginning with `=` in the package |
+| AC-33.4 | Complete | No Watermark packaging or PDF (D-047, D-088) |
+| AC-31.4 | Complete | F: `test_ac_31_4_a_restricted_viewers_package_hides_what_their_report_hides` (suppressed rows without values, no instrument detail, hidden findings left out, no label), and the label on a full-detail package with small-population detail; Unit: the dialog's notice |
+| AC-27.7 | Findings tasks added (corrections at I-10) | F: `test_d_105_…` |
+| AC-34.1 | Part: finding creation and rewriting, without text | F: `test_ac_32_2_…` |
+| AC-03.1, AC-03.3, AC-03.4 | Re-run for every I-9 operation | F: refusals throughout; `test_admin_reference.py`: findings are instructor and Director actions in the AC-03.3 sweep |
+| NFR-USA-004 (I-9 screens) | axe-core: no violations | e2e: the Findings panel, the Export dialog, "Your findings" |
+| REV-043 I9-001 (BR-R09, D-129: findings on another basis) | Complete | F: `test_i9_001_a_finding_is_never_read_on_another_basis` |
+| REV-043 I9-002 (AC-32.2: report revision and sessions; D-133) | Complete | F: `test_i9_002_a_finding_names_the_report_version_and_scope_it_read`; `tests/db/test_schema.py` (the catalogue covers `with_sessions`) |
+| REV-043 I9-003 (AC-32.2, AC-33.1: findings in a finalized package; D-134) | Complete | F: `test_i9_003_a_finalized_package_holds_findings_on_its_own_official_results` |
+| REV-044 I9-004 (BR-R09, D-129: a result once hidden; D-135) | Complete | F: `test_i9_004_a_finding_on_a_result_once_hidden_stays_hidden_after_refinalization`, `test_br_r09_…` and `test_ac_31_4_…` (CSC 201 for full-detail viewers; CSC 410 visible); Unit: "says when a course finding is shown only to full-detail viewers" |
+| REV-044 I9-005 (D-134: a period with only some sessions) | Complete | F: `test_i9_005_no_course_findings_for_a_period_with_only_some_sessions` |

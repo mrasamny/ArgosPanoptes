@@ -1759,6 +1759,38 @@
         ],
         "type": "object"
       },
+      "ExportSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "period": {
+            "type": "string"
+          },
+          "preliminary": {
+            "type": "boolean"
+          },
+          "small_population": {
+            "description": "The package is labelled for restricted distribution (AC-31.4)",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filename",
+          "files",
+          "period",
+          "preliminary",
+          "small_population"
+        ],
+        "type": "object"
+      },
       "FinalizationPreview": {
         "additionalProperties": false,
         "properties": {
@@ -1810,6 +1842,236 @@
         },
         "required": [
           "period_id"
+        ],
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "clo_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "course_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "full_detail_only": {
+            "description": "Course and CLO findings: shown only to full-detail viewers of the course, because the result it interprets could be hidden from others (D-135)",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "string"
+          },
+          "link": {
+            "$ref": "#/components/schemas/_Link"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "needs_review": {
+            "type": "boolean"
+          },
+          "period_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "plo_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "program_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "subject": {
+            "description": "What it is about, in words",
+            "type": "string"
+          },
+          "term_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "author",
+          "body",
+          "clo_id",
+          "course_id",
+          "created_at",
+          "full_detail_only",
+          "id",
+          "level",
+          "link",
+          "mine",
+          "needs_review",
+          "period_id",
+          "plo_id",
+          "program_id",
+          "subject",
+          "term_id",
+          "unit_id",
+          "updated_at",
+          "version"
+        ],
+        "type": "object"
+      },
+      "FindingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "default": null,
+            "description": "official or preliminary: the results read (not for snapshots)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "clo_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "course_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "level": {
+            "enum": [
+              "section_clo",
+              "course",
+              "clo",
+              "plo",
+              "program"
+            ],
+            "type": "string"
+          },
+          "plo_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "program_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sessions": {
+            "default": false,
+            "description": "The report included the term's sessions",
+            "type": "boolean"
+          },
+          "snapshot_id": {
+            "default": null,
+            "description": "A finalized program report",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "term_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "body",
+          "level"
+        ],
+        "type": "object"
+      },
+      "FindingList": {
+        "additionalProperties": false,
+        "properties": {
+          "can_write": {
+            "description": "Whether the caller may add findings here",
+            "type": "boolean"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "can_write",
+          "findings"
+        ],
+        "type": "object"
+      },
+      "FindingUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
         ],
         "type": "object"
       },
@@ -7197,6 +7459,65 @@
         ],
         "type": "object"
       },
+      "_Link": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "as_of_revision_no": {
+            "type": "integer"
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result_status": {
+            "description": "preliminary or finalized",
+            "type": "string"
+          },
+          "snapshot_finalized_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "term": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "with_sessions": {
+            "description": "Whether the report included the term's sessions",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "as_of",
+          "as_of_revision_no",
+          "period",
+          "result_status",
+          "snapshot_finalized_at",
+          "snapshot_id",
+          "term",
+          "with_sessions"
+        ],
+        "type": "object"
+      },
       "_MapCell": {
         "additionalProperties": false,
         "properties": {
@@ -8789,6 +9110,487 @@
         "summary": "The programs whose curriculum the user may read, and whether they may manage it.",
         "tags": [
           "curriculum"
+        ]
+      }
+    },
+    "/api/v1/exports/programs/{program_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "The period, for current preliminary results",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "A finalized report of the program",
+            "in": "query",
+            "name": "snapshot",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The export package (AC-33.1 \u2013 AC-33.3; R-06): a ZIP of a Markdown report and CSV files\nof PLO results, course-level CLO results, contributions, pooled distributions and\nfindings, with the caller's visibility applied (AC-31.4).",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/exports/programs/{program_id}/summary": {
+      "get": {
+        "parameters": [
+          {
+            "description": "The period, for current preliminary results",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "A finalized report of the program",
+            "in": "query",
+            "name": "snapshot",
+            "required": false,
+            "schema": {
+              "default": null,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "What the package will be: its name and labels, so the dialog can say before download\nthat it is preliminary or for restricted distribution (UI design \u00a713; AC-31.4).",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/findings": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Record a finding on one result, linked to it (AC-32.1, AC-32.2). Instructors: their\nsections' CLOs; Directors with manage scope: courses, CLOs, PLOs and the program, live or\nfinalized. Administrators read findings but do not write them.",
+        "tags": [
+          "findings"
+        ]
+      }
+    },
+    "/api/v1/findings/courses/{course_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "A term (not a session)",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include its sessions",
+            "in": "query",
+            "name": "sessions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "official (finalized only) or preliminary",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "official",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Findings on this course report (term, sessions, basis) and its CLOs' results. Only\nfindings written on the same basis and scope are listed, and a result hidden from the\ncaller in this report hides its findings too (BR-R09; REV-043 I9-001).",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "course_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/findings/mine": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Finding"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The caller's own findings, those needing review first (UI design \u00a75, \u00a712).",
+        "tags": [
+          "findings"
+        ]
+      }
+    },
+    "/api/v1/findings/programs/{program_id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "A term (not a session)",
+            "in": "query",
+            "name": "term",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include its sessions",
+            "in": "query",
+            "name": "sessions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "official (finalized only) or preliminary",
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "official",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Findings on this live program report (term, sessions, basis) and its PLOs.",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "program_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/findings/snapshots/{snapshot_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Findings on a finalized program report: the program's findings for the period, and\nits PLOs' (AC-32.1).",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "snapshot_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/findings/units/{unit_id}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "preliminary",
+              "enum": [
+                "official",
+                "preliminary"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Findings on a section's CLO results on the basis shown (UI design \u00a712).",
+        "tags": [
+          "findings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/api/v1/findings/{finding_id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "finding_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "patch": {
+        "parameters": [
+          {
+            "description": "The record's `version` as last read; a stale value returns 412.",
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finding"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The author rewrites the finding; its link is unchanged (AC-32.2). Rewriting clears\n\"needs review\" (D-103 \u2013 D-105).",
+        "tags": [
+          "findings"
         ]
       }
     },
@@ -12752,6 +13554,10 @@
     {
       "description": "Submit, return, finalize, reopen and reassign; the review queue and tasks",
       "name": "workflow"
+    },
+    {
+      "description": "Findings and export",
+      "name": "findings"
     }
   ]
 }

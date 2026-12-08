@@ -422,7 +422,7 @@ def _own_units(conn: Connection, user_id: int) -> frozenset[int]:
     return frozenset(int(u["id"]) for u in evidence.my_units(conn, user_id))
 
 
-def _viewer(conn: Connection, course_ids: list[int]) -> visibility.Viewer:
+def viewer_for(conn: Connection, course_ids: list[int]) -> visibility.Viewer:
     principal = g.principal
     if principal.is_administrator:
         return visibility.Viewer(all_courses=True)
@@ -434,7 +434,7 @@ def _viewer(conn: Connection, course_ids: list[int]) -> visibility.Viewer:
     return visibility.Viewer(full_courses=full, own_units=_own_units(conn, principal.user_id))
 
 
-def _course_resource(conn: Connection, course_id: int, term_id: int) -> CourseReportResource:
+def course_resource(conn: Connection, course_id: int, term_id: int) -> CourseReportResource:
     course = positions.course(conn, course_id)
     if course is None:
         raise Forbidden(DENIED)
@@ -455,7 +455,7 @@ def _course_resource(conn: Connection, course_id: int, term_id: int) -> CourseRe
 # --- Routes ---------------------------------------------------------------------------------
 
 
-def _hidden_courses(
+def hidden_courses(
     conn: Connection,
     viewer: visibility.Viewer,
     query: dict[str, Any],
@@ -501,7 +501,7 @@ def _hidden_courses(
             for c in (p["card"].get("contribution") or {}).get("courses", [])
         }
     )
-    return visibility.consistent_hidden(every, _viewer(conn, courses))
+    return visibility.consistent_hidden(every, viewer_for(conn, courses))
 
 
 @blp.route("/reports/scope", methods=["GET"])
@@ -533,9 +533,7 @@ def get_scope(query: dict[str, Any]) -> dict[str, Any]:
         courses = [
             {"id": int(r.id), "label": f"{r.subject} {r.number} — {r.title}"}
             for r in course_rows
-            if authorize(
-                principal, "report.course.view", _course_resource(conn, int(r.id), term_id)
-            )
+            if authorize(principal, "report.course.view", course_resource(conn, int(r.id), term_id))
         ]
         units = [
             {"id": u.unit_id, "label": u.label}
@@ -566,14 +564,14 @@ def get_course_report(query: dict[str, Any], course_id: int) -> dict[str, Any]:
     full detail, an instructor's view (aggregates, their sections and anonymized others,
     AC-29.4), or course-level aggregates only (AC-03.2)."""
     with engine().connect() as conn:
-        resource = _course_resource(conn, course_id, query["term"])
+        resource = course_resource(conn, course_id, query["term"])
         if not authorize(g.principal, "report.course.view", resource):
             raise Forbidden(DENIED)
         model = reports.course_report(
             conn, course_id, query["term"], query["sessions"], query["basis"]
         )
-        viewer = _viewer(conn, [course_id])
-        hidden = {} if viewer.full(course_id) else _hidden_courses(conn, viewer, query)
+        viewer = viewer_for(conn, [course_id])
+        hidden = {} if viewer.full(course_id) else hidden_courses(conn, viewer, query)
         return visibility.course(model, viewer, hidden)
 
 
@@ -594,8 +592,8 @@ def get_program_report(query: dict[str, Any], program_id: int) -> dict[str, Any]
             {t["course_id"] for p in model["plos"] for t in p["trace"]}
             | {u["course_id"] for u in model["units"]}
         )
-        viewer = _viewer(conn, courses)
-        hidden = _hidden_courses(conn, viewer, query, {program_id: model})
+        viewer = viewer_for(conn, courses)
+        hidden = hidden_courses(conn, viewer, query, {program_id: model})
         return visibility.program(model, viewer, hidden)
 
 
@@ -741,17 +739,64 @@ def get_snapshot(snapshot_id: int) -> dict[str, Any]:
     """A finalized report as it was finalized, with names as they were then (AC-04.2),
     filtered for the caller like any report (BR-R09)."""
     with engine().connect() as conn:
-        found = snapshots.get(conn, snapshot_id)
-        model = found.pop("model")
+        found, report = snapshot_view(conn, snapshot_id)
         found.pop("manifest")
-        courses = sorted(
-            {t["course_id"] for p in model["plos"] for t in p["trace"]}
-            | {u["course_id"] for u in model["units"]}
-        )
-        viewer = _viewer(conn, courses)
-        query = {"term": model["term_id"], "sessions": model["sessions"], "basis": "official"}
-        hidden = _hidden_courses(conn, viewer, query, extra=[model])
-        return {**found, "report": visibility.program(model, viewer, hidden)}
+        return {**found, "report": report}
+
+
+def _courses(model: dict[str, Any]) -> list[int]:
+    return sorted(
+        {t["course_id"] for p in model["plos"] for t in p["trace"]}
+        | {u["course_id"] for u in model["units"]}
+    )
+
+
+def possibly_hidden_result(
+    conn: Connection, course_id: int, clo_id: int | None, query: dict[str, Any]
+) -> bool:
+    """Whether some viewer without full detail of the course could have this result hidden,
+    in whole or in part (D-135; REV-044 I9-004): the course is possibly hidden in any program
+    report for the scope or any snapshot of the term, whoever may read them, or the course
+    report hides the CLO (or, for the course, any CLO) from such a viewer. Recorded when a
+    finding is written, so a later change to the result cannot reveal what it quoted."""
+    models = [
+        reports.program_report(conn, int(r.id), query["term"], query["sessions"], query["basis"])
+        for r in conn.execute(text("SELECT id FROM program")).all()
+    ]
+    models += [
+        snapshots.get(conn, sid)["model"] for sid, _ in snapshots.for_term(conn, query["term"])
+    ]
+    if course_id in visibility.possibly_hidden(models):
+        return True
+    model = reports.course_report(conn, course_id, query["term"], query["sessions"], query["basis"])
+    shown = visibility.course(model, visibility.Viewer(), {})
+    suppressed = {int(c["clo_id"]) for c in shown["clos"] if c["card"].get("suppressed")}
+    return bool(suppressed) if clo_id is None else clo_id in suppressed
+
+
+def snapshot_view(conn: Connection, snapshot_id: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A snapshot's summary and manifest, and its report filtered for the caller (BR-R09,
+    D-129): the snapshot page and the export use this one path."""
+    found = snapshots.get(conn, snapshot_id)
+    model = found.pop("model")
+    viewer = viewer_for(conn, _courses(model))
+    query = {"term": model["term_id"], "sessions": model["sessions"], "basis": "official"}
+    hidden = hidden_courses(conn, viewer, query, extra=[model])
+    return found, visibility.program(model, viewer, hidden)
+
+
+def period_view(conn: Connection, program_id: int, period: snapshots.Period) -> dict[str, Any]:
+    """The program's current preliminary report over a period (its term and the period's
+    sessions), filtered for the caller like the live report (BR-R09, D-129)."""
+    model = reports.program_report(
+        conn, program_id, period.term_id, period.sessions, "preliminary", terms=period.terms
+    )
+    viewer = viewer_for(conn, _courses(model))
+    query = {"term": period.term_id, "sessions": period.sessions, "basis": "preliminary"}
+    # The live reports for the term, and this period's own model: a period with only some of
+    # the term's sessions differs from both live scopes, so it joins the calculation too.
+    hidden = hidden_courses(conn, viewer, query, extra=[model])
+    return visibility.program(model, viewer, hidden)
 
 
 @blp.route("/reports/snapshots/<int:snapshot_id>/reproduction", methods=["GET"])
