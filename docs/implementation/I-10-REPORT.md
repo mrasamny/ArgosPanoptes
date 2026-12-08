@@ -165,5 +165,6 @@ Each of these follows from the approved designs, or is an implementation detail 
 | 48118264158 | `7e67c94` (instruments without evidence are not listed) | Passed | Passed | Passed | Failed: as above |
 | 48120131440 | `d2e7a63` (an empty keyring file before the first start, also in `setup-host.sh`) | Passed | Passed | Passed | Failed: the restore push tried to set the inbox directory's times, which the restore account does not own |
 | 48122673541 | `8b80efa` (`--omit-dir-times`) | **Passed** | **Passed** | **Passed** (Chromium and Firefox) | **Passed** |
+| 48186725208 | `3664c26` (REV-045 corrections) | **Passed** | **Passed** | **Passed** | **Passed** |
 
 Both drill failures were real defects that a Linux host would also have hit; macOS file sharing hid them. Both are corrected in the shipped files (`setup-host.sh`, `collector.py`), not only in the drill.

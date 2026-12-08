@@ -74,7 +74,7 @@ I-10's backup scope is the application database and the purge ledger.
 | Backend, against MySQL 8.4 | **474 passed** (the identity test replaced by two; the crash test records a full identity) |
 | Backend: ruff, mypy, import-linter | Clean |
 | Operations drill | **Passed** (local) |
-| CI | See `I-10-REPORT.md` §10 |
+| CI | **Passed:** run 48186725208 at `3664c26` (backend, frontend, end-to-end on Chromium and Firefox, operations drill) |
 
 ## 4. Changes Requiring Owner Approval
 
