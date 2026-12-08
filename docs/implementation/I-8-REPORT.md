@@ -6,7 +6,7 @@
 | Branch | `impl/i-8-workflow` (from `main` at `53a5f23`) |
 | Date | 2026-12-07 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-042; Codex recommends approval; awaiting owner approval |
+| Status | **Approved by the owner (D-132)** and merged into `main` |
 
 ## 1. Work Completed
 
