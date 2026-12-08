@@ -102,6 +102,7 @@ def request(
         requested_at = now()
         payload = {
             "unit_id": unit_id,
+            "unit": evidence_purge.identity(conn, unit_id),
             **evidence_purge.contents(conn, unit_id),
             "instrument_names": names,
             "requested_by": ctx.actor.user_id,
@@ -284,9 +285,7 @@ def reconcile(engine: Engine, protocol: Protocol, *, offsite: bool = False) -> R
     committed = {r.envelope.purge_id for r in records.values() if r.envelope.type == "committed"}
     with engine.connect() as conn:
         done = evidence_purge.applied(conn)
-        existing = evidence_purge.existing_units(
-            conn, [int(payloads[r.seq]["unit_id"]) for r in intents.values()]
-        )
+        existing = evidence_purge.matching_units(conn, [payloads[r.seq] for r in intents.values()])
     applied, waiting = [], []
     for purge_id, record in sorted(intents.items(), key=lambda kv: kv[1].seq):
         if purge_id in done:
@@ -294,7 +293,9 @@ def reconcile(engine: Engine, protocol: Protocol, *, offsite: bool = False) -> R
         payload = payloads[record.seq]
         if int(payload["unit_id"]) not in existing:
             # A database restored from before the unit existed holds none of its evidence:
-            # there is nothing to purge (and no unit to record the purge against).
+            # there is nothing to purge, and no unit to record the purge against. If another
+            # section later takes the unit's ID, its course, term or section differ, and it
+            # is not touched.
             log.warning("purge %s: its unit is not in the database; nothing to purge", purge_id)
             continue
         if not _confirmed(protocol, record, offsite):

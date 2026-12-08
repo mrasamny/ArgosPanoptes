@@ -19,7 +19,8 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Connection, bindparam, text
+from sqlalchemy import Connection, text
+from sqlalchemy.exc import NoResultFound
 
 from argos.errors import Conflict
 
@@ -203,15 +204,37 @@ def unit_scope(conn: Connection, unit_id: int) -> Any:
     ).one()
 
 
-def existing_units(conn: Connection, unit_ids: list[int]) -> set[int]:
-    if not unit_ids:
-        return set()
+def identity(conn: Connection, unit_id: int) -> dict[str, int | None]:
+    """What the intent records to recognize the unit at replay: its course, term and
+    section or group, besides its ID (see `matching_units`)."""
+    row = conn.execute(
+        text(
+            "SELECT course_id, term_id, section_id, section_group_id FROM reporting_unit"
+            " WHERE id = :u"
+        ),
+        {"u": unit_id},
+    ).one()
     return {
-        int(i)
-        for i in conn.execute(
-            text("SELECT id FROM reporting_unit WHERE id IN :u").bindparams(
-                bindparam("u", expanding=True)
-            ),
-            {"u": sorted(set(unit_ids))},
-        ).scalars()
+        "course_id": int(row.course_id),
+        "term_id": int(row.term_id),
+        "section_id": None if row.section_id is None else int(row.section_id),
+        "section_group_id": None if row.section_group_id is None else int(row.section_group_id),
     }
+
+
+def matching_units(conn: Connection, intents: list[dict[str, Any]]) -> set[int]:
+    """The intents' units that are in the database **as the same unit**: the ID and the
+    recorded course, term and section or group all agree. A database restored from before
+    a unit existed may later give its ID to another section; that section is never purged
+    by the old intent."""
+    out: set[int] = set()
+    for payload in intents:
+        unit_id = int(payload["unit_id"])
+        try:
+            found = identity(conn, unit_id)
+        except NoResultFound:
+            continue
+        recorded = payload.get("unit")
+        if recorded is None or recorded == found:
+            out.add(unit_id)
+    return out

@@ -892,3 +892,39 @@ def test_local_only_mode_is_refused_once_staging_has_held_copies(
     (protocol.state / PULL_SEEN).write_text("seen\n")
     gate = startup.run(app_engine, timedelta(minutes=30), protocol)
     assert not gate.open and "local-only mode" in (gate.reason or "")
+
+
+def test_an_intent_never_purges_another_section_that_took_its_units_id(
+    world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
+) -> None:
+    """A database restored from before a unit existed can later give the unit's ID to another
+    section. The intent records the unit's course, term and section, and replay purges only
+    a unit that matches them all."""
+    from argos.evidence import purge as evidence_purge
+
+    s = _scenario(world, app, make_user, sign_in_as, app_engine)
+    protocol = _protocol(app)
+    with app_engine.connect() as conn:
+        identity = evidence_purge.identity(conn, s.unit)
+    other = {**identity, "section_id": (identity["section_id"] or 0) + 10**6}
+    protocol.ledger.append(
+        "intent",
+        "fe" * 16,
+        {
+            "unit_id": s.unit,
+            "unit": other,
+            "dataset_ids": [],
+            "version_ids": [],
+            "instrument_names": ["Exam"],
+            "requested_by": s.lab.teacher_id,
+            "requested_at": "2026-12-08T00:00:00.000000Z",
+        },
+    )
+    gate = startup.run(
+        app_engine,
+        timedelta(minutes=30),
+        protocol,
+    )
+    assert gate.open and gate.applied == [] and gate.waiting == []
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 1
+    assert _ok(_get(s.lab.teacher, f"/api/v1/units/{s.unit}"), 200)["correction"]["state"] is None
