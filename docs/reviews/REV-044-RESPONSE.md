@@ -70,7 +70,7 @@ Against `9e79b29`, the finding was included.
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend: Vitest, ESLint, `tsc` | **76 passed** (1 new); clean |
 | End-to-end, Chromium | **15 passed** |
-| CI | Recorded in `I-9-REPORT.md` §10 once the run completes |
+| CI | **Passed:** run 48080714288 at `a1d1958` (backend, frontend, end-to-end on Chromium and Firefox) |
 
 ## 4. Changes Requiring Owner Approval
 

@@ -169,5 +169,6 @@
 | 48053625224 | `aa253e8` | Passed | Passed | Passed |
 | 48070108268 | `5f8df84` (REV-043 corrections) | Passed | Passed | Failed: the new journey selected a program before the Preliminary filter took effect |
 | 48071790063 | `66ab8f4` (the journey waits for the filter) | Passed on rerun* | Passed | Passed |
+| 48080714288 | `a1d1958` (REV-044 corrections) | Passed | Passed | Passed |
 
 \* The first attempt failed `test_privacy_server_safeguards_and_seeded_value` (I-5): the seeded score `7.3141` occurred by chance inside a microsecond timestamp in `user_session` (for example `…:57.314123`). The rerun passed. This is a weakness of that test, not of I-9. A seed that cannot occur in a timestamp or hash would remove it; it is listed under Known Limitations.
