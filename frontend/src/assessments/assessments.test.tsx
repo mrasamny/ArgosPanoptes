@@ -43,6 +43,7 @@ const UNIT = {
   status: "not_started",
   instructors: [{ id: 7, display_name: "A. Rivera", username: "arivera" }],
   can_import: true,
+  correction: { state: null, requested_at: null, recorded_at: null },
 };
 const EMPTY = { instruments: [], declaration: null, withheld: [] };
 

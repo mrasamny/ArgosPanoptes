@@ -73,6 +73,8 @@ const ACTION: Record<string, string> = {
   unstaffed: "Assign",
   pending_assignment: "Assign",
   findings_review: "Review findings",
+  correction: "Open section",
+  system_alert: "System status",
 };
 
 function TaskItem({ task }: { task: Task }) {

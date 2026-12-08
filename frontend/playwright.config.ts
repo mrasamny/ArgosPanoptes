@@ -4,8 +4,16 @@ import { defineConfig, devices } from "@playwright/test";
 // Plain HTTP is allowed only on localhost in development (architecture §17.2a).
 // Its log is kept in ../.e2e/backend.log, which the privacy cases search (plan §10.2a).
 export const BACKEND_LOG = "../.e2e/backend.log";
+// The development server's purge ledger (I-10) lives beside the development database, in
+// deploy/dev/var; local-only mode records a correction at once.
+const ledger =
+  "mkdir -p ../deploy/dev/var/ledger ../deploy/dev/var/mirror ../deploy/dev/var/state && " +
+  "ARGOS_LEDGER_DIR=../deploy/dev/var/ledger ARGOS_LEDGER_MIRROR_DIR=../deploy/dev/var/mirror " +
+  "ARGOS_STATE_DIR=../deploy/dev/var/state ARGOS_BACKUP_MODE=local_only ";
 const backend =
-  "mkdir -p ../.e2e && set -a && . ../deploy/dev/.env && set +a && ARGOS_ENV=development ARGOS_DB_NAME=argos " +
+  "mkdir -p ../.e2e && set -a && . ../deploy/dev/.env && set +a && " +
+  ledger +
+  "ARGOS_ENV=development ARGOS_DB_NAME=argos " +
   `../backend/.venv/bin/flask --app 'argos.api:create_app()' run --host 127.0.0.1 --port 5050 2>&1 | tee -a ${BACKEND_LOG}`;
 
 export default defineConfig({

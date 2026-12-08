@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/v1/admin/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Backups, the purge ledger and corrections not yet recorded (UI design §10.8). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SystemStatus"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assessments": {
         parameters: {
             query?: never;
@@ -1697,7 +1734,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness and database reachability. Reveals no data. */
+        /**
+         * Liveness, database reachability, and whether users are admitted (the restore gate,
+         *     architecture §9.1). Reveals no data.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1794,6 +1834,47 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The banners under the header (UI design §4.1): the caller's corrections not yet
+         *     recorded, and system notices for Administrators. A subset of the task list that every
+         *     screen can ask for cheaply.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Task"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4075,6 +4156,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a correction showing fewer than 5 eligible students on a section with saved
+         *     evidence: all of its evidence, in every version, is removed once the correction is
+         *     recorded (BR-R08; architecture §9.1). The response gives the correction's state.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CorrectionInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Correction"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
         parameters: {
             query?: never;
@@ -5460,6 +5591,12 @@ export interface components {
             offset: number;
             total: number;
         };
+        Backups: {
+            count: number;
+            latest: string | null;
+            /** Format: date-time */
+            latest_at: string | null;
+        };
         BoundClo: {
             clo_id: number;
             code: string;
@@ -5671,6 +5808,20 @@ export interface components {
             label: string;
             mappings: number;
             unit_id: number;
+        };
+        Correction: {
+            /** Format: date-time */
+            recorded_at: string | null;
+            /** Format: date-time */
+            requested_at: string | null;
+            /** @description awaiting_local_write, awaiting_receipt or recorded (UI design §7.5); null when the section has no correction */
+            state: string | null;
+        };
+        CorrectionInput: {
+            /** @description The section's name, typed by the user (UI design §6.9) */
+            confirmation: string;
+            /** @description The instruments named in the correction (AC-15.1) */
+            instrument_names: string[];
         };
         CourseCreate: {
             credits: string;
@@ -6000,6 +6151,7 @@ export interface components {
             database: string;
             purge_guard: string;
             status: string;
+            users_admitted: boolean;
         };
         Identity: {
             id: number;
@@ -6153,6 +6305,12 @@ export interface components {
              * @enum {string|null}
              */
             on_change: "replace" | "new_administration" | null;
+        };
+        LedgerState: {
+            error: string | null;
+            head: number;
+            mirror_complete: boolean;
+            records: number;
         };
         LoginRequest: {
             password: string;
@@ -6364,6 +6522,16 @@ export interface components {
             current_password: string;
             new_password: string;
         };
+        PendingCorrection: {
+            alert: boolean;
+            label: string;
+            /** Format: date-time */
+            requested_at: string;
+            requested_by: number;
+            state: string;
+            term_name: string;
+            unit_id: number;
+        };
         Period: {
             code: string;
             id: number;
@@ -6539,6 +6707,18 @@ export interface components {
         ReassignBody: {
             reason: string;
             user_id: number;
+        };
+        Receipt: {
+            /** Format: date-time */
+            accepted_at: string | null;
+            last_backup: string | null;
+            seq: number;
+            /** Format: date-time */
+            signed_at: string;
+        };
+        Rejected: {
+            at: string;
+            reason: string;
         };
         ReportScope: {
             courses: components["schemas"]["_Option"][];
@@ -6817,8 +6997,28 @@ export interface components {
             /** @description Sections included */
             units: number;
         };
+        Startup: {
+            at: string;
+            open: boolean;
+            purges_completed: number;
+            purges_waiting: number;
+            reason: string | null;
+            restore: boolean;
+        };
         Status: {
             status: string;
+        };
+        SystemStatus: {
+            alerts: string[];
+            backups: components["schemas"]["Backups"] | null;
+            configured: boolean;
+            corrections: components["schemas"]["PendingCorrection"][];
+            ledger: components["schemas"]["LedgerState"] | null;
+            /** @description pull or local_only */
+            mode: string | null;
+            receipt: components["schemas"]["Receipt"] | null;
+            receipt_rejected: components["schemas"]["Rejected"] | null;
+            startup: components["schemas"]["Startup"] | null;
         };
         TargetChange: {
             effective_from_term_id: number;
@@ -6933,6 +7133,8 @@ export interface components {
         UnitDetail: {
             can_import: boolean;
             can_map: boolean;
+            /** @description A correction removing the section's evidence (BR-R08) */
+            correction: components["schemas"]["Correction"];
             course_id: number;
             course_number: string;
             course_title: string;

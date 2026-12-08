@@ -6,6 +6,7 @@ import { Alert } from "../ui";
 import { DEFAULT_HELP, HELP } from "./help";
 import styles from "./Layout.module.css";
 import { SIGN_OUT_FAILED, useSignOut } from "./session";
+import { OperationsBanner } from "./OperationsBanner";
 import { SessionTimeout } from "./SessionTimeout";
 
 /** Header areas (UI design §4.1), shown only when the session's navigation includes them
@@ -129,6 +130,7 @@ export function Layout({ session, banner }: { session: Session; banner?: ReactNo
           {signOutFailed && <Alert tone="error" title={SIGN_OUT_FAILED} />}
           {banner}
           <SessionTimeout session={session} onExpired={onExpired} />
+          <OperationsBanner />
           <Outlet />
         </main>
         {helpOpen && <HelpPanel onClose={() => setHelpOpen(false)} />}

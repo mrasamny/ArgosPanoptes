@@ -272,6 +272,17 @@ def my_tasks() -> list[dict[str, Any]]:
         return out
 
 
+@blp.route("/notices", methods=["GET"])
+@blp.response(200, Task(many=True))
+@requires("workflow.tasks")
+def my_notices() -> list[dict[str, Any]]:
+    """The banners under the header (UI design §4.1): the caller's corrections not yet
+    recorded, and system notices for Administrators. A subset of the task list that every
+    screen can ask for cheaply."""
+    with engine().connect() as conn:
+        return _operations_tasks(conn)
+
+
 CORRECTION_TEXT = {
     purge.AWAITING_RECEIPT: "The section is hidden from all results. The correction is protected"
     " once the off-server copy is confirmed, normally within 15 minutes.",

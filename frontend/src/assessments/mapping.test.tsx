@@ -41,6 +41,7 @@ const UNIT = {
   instructors: [{ id: 7, display_name: "A. Rivera", username: "arivera" }],
   can_import: true,
   can_map: true,
+  correction: { state: null, requested_at: null, recorded_at: null },
 };
 const CLOS = [
   { clo_id: 1, code: "CLO 1", description: "Analyze algorithms." },

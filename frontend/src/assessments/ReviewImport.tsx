@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import adminStyles from "../admin/admin.module.css";
 import { call, problemText } from "../admin/data";
 import styles from "./assessments.module.css";
 import { Alert, Button, TextField, tableStyles } from "../ui";
+import { CorrectionDialog } from "./CorrectionDialog";
 import type { PreviewResult } from "./data";
 import { buildPayload, declaration, REASON_LABEL, type DraftInstrument } from "./evidence";
 
@@ -34,6 +35,7 @@ export function ReviewImport({
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
   const decl = declaration(countText, instruments);
   const names = instruments.map((i) => i.name);
 
@@ -85,13 +87,19 @@ export function ReviewImport({
       await call(api.POST("/api/v1/units/{unit_id}/withheld", { params: { path: { unit_id: unitId } }, body: { instrument_names: names } }));
       onSaved(`Evidence withheld (fewer than 5 students). The instruments were recorded as withheld: ${names.join(", ")}.`);
     } catch (err) {
-      setError(problemText(err));
+      // Saved evidence exists: this is a correction below 5, which removes all of it (BR-R08)
+      // and has its own confirmation (UI design §6.9).
+      if (err instanceof ApiError && err.problem.code === "correction_required") setCorrecting(true);
+      else setError(problemText(err));
       setBusy(false);
     }
   }
 
   return (
     <section className={adminStyles.form} aria-labelledby="review-heading">
+      {correcting && (
+        <CorrectionDialog unitId={unitId} unitLabel={unitLabel} names={names} onCancel={() => setCorrecting(false)} onDone={onSaved} />
+      )}
       <h3 id="review-heading">Check and save — {unitLabel}</h3>
       <p>
         Instruments in this {format === "manual" ? "entry" : "file"}: {names.join(", ")}

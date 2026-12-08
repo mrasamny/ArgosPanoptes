@@ -33,5 +33,7 @@ export default function globalSetup() {
     process.env[`E2E_WORKFLOW_${project}`] = tool("e2e_section.py", E2E_PASSWORD, "--workflow");
     // And one, whose program has a PLO and a period, for findings and export (I-9).
     process.env[`E2E_FINDINGS_${project}`] = tool("e2e_section.py", E2E_PASSWORD, "--findings");
+    // And one whose evidence a correction below 5 removes (I-10).
+    process.env[`E2E_PURGE_${project}`] = tool("e2e_section.py", E2E_PASSWORD);
   }
 }

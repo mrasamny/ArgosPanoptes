@@ -205,6 +205,33 @@
         ],
         "type": "object"
       },
+      "Backups": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "latest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "latest",
+          "latest_at"
+        ],
+        "type": "object"
+      },
       "BoundClo": {
         "additionalProperties": false,
         "properties": {
@@ -1074,6 +1101,65 @@
           "label",
           "mappings",
           "unit_id"
+        ],
+        "type": "object"
+      },
+      "Correction": {
+        "additionalProperties": false,
+        "properties": {
+          "recorded_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requested_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "awaiting_local_write, awaiting_receipt or recorded (UI design \u00a77.5); null when the section has no correction",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "recorded_at",
+          "requested_at",
+          "state"
+        ],
+        "type": "object"
+      },
+      "CorrectionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmation": {
+            "description": "The section's name, typed by the user (UI design \u00a76.9)",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "instrument_names": {
+            "description": "The instruments named in the correction (AC-15.1)",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "confirmation",
+          "instrument_names"
         ],
         "type": "object"
       },
@@ -2371,12 +2457,16 @@
           },
           "status": {
             "type": "string"
+          },
+          "users_admitted": {
+            "type": "boolean"
           }
         },
         "required": [
           "database",
           "purge_guard",
-          "status"
+          "status",
+          "users_admitted"
         ],
         "type": "object"
       },
@@ -2949,6 +3039,33 @@
           "instrument_type",
           "key",
           "name"
+        ],
+        "type": "object"
+      },
+      "LedgerState": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head": {
+            "type": "integer"
+          },
+          "mirror_complete": {
+            "type": "boolean"
+          },
+          "records": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "error",
+          "head",
+          "mirror_complete",
+          "records"
         ],
         "type": "object"
       },
@@ -3794,6 +3911,43 @@
         ],
         "type": "object"
       },
+      "PendingCorrection": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "requested_by": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          },
+          "term_name": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alert",
+          "label",
+          "requested_at",
+          "requested_by",
+          "state",
+          "term_name",
+          "unit_id"
+        ],
+        "type": "object"
+      },
       "Period": {
         "additionalProperties": false,
         "properties": {
@@ -4577,6 +4731,54 @@
         "required": [
           "reason",
           "user_id"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_backup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted_at",
+          "last_backup",
+          "seq",
+          "signed_at"
+        ],
+        "type": "object"
+      },
+      "Rejected": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "reason"
         ],
         "type": "object"
       },
@@ -5749,6 +5951,41 @@
         ],
         "type": "object"
       },
+      "Startup": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "purges_completed": {
+            "type": "integer"
+          },
+          "purges_waiting": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "restore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "open",
+          "purges_completed",
+          "purges_waiting",
+          "reason",
+          "restore"
+        ],
+        "type": "object"
+      },
       "Status": {
         "additionalProperties": false,
         "properties": {
@@ -5758,6 +5995,95 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "SystemStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "backups": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Backups"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/PendingCorrection"
+            },
+            "type": "array"
+          },
+          "ledger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "description": "pull or local_only",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Receipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt_rejected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rejected"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Startup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "alerts",
+          "backups",
+          "configured",
+          "corrections",
+          "ledger",
+          "mode",
+          "receipt",
+          "receipt_rejected",
+          "startup"
         ],
         "type": "object"
       },
@@ -6163,6 +6489,10 @@
           "can_map": {
             "type": "boolean"
           },
+          "correction": {
+            "$ref": "#/components/schemas/Correction",
+            "description": "A correction removing the section's evidence (BR-R08)"
+          },
           "course_id": {
             "type": "integer"
           },
@@ -6221,6 +6551,7 @@
         "required": [
           "can_import",
           "can_map",
+          "correction",
           "course_id",
           "course_number",
           "course_title",
@@ -8109,6 +8440,29 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/system": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Backups, the purge ledger and corrections not yet recorded (UI design \u00a710.8).",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/api/v1/assessments": {
       "get": {
         "responses": {
@@ -9792,7 +10146,7 @@
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
-        "summary": "Liveness and database reachability. Reveals no data.",
+        "summary": "Liveness, database reachability, and whether users are admitted (the restore gate,\narchitecture \u00a79.1). Reveals no data.",
         "tags": [
           "health"
         ]
@@ -9870,6 +10224,32 @@
         "summary": "AC-01.2: the reduced form. An instructor account is created with a one-time password\n(shown once; changed at first sign-in) and assigned to sections the caller manages. It\nhas no role: its only access is to those sections. Both actions are audited.",
         "tags": [
           "sections"
+        ]
+      }
+    },
+    "/api/v1/notices": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Task"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The banners under the header (UI design \u00a74.1): the caller's corrections not yet\nrecorded, and system notices for Administrators. A subset of the task list that every\nscreen can ask for cheaply.",
+        "tags": [
+          "workflow"
         ]
       }
     },
@@ -12170,6 +12550,53 @@
         }
       ]
     },
+    "/api/v1/units/{unit_id}/corrections": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "unit_id",
+          "required": true,
+          "schema": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Correction"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Confirm a correction showing fewer than 5 eligible students on a section with saved\nevidence: all of its evidence, in every version, is removed once the correction is\nrecorded (BR-R08; architecture \u00a79.1). The response gives the correction's state.",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/api/v1/units/{unit_id}/datasets/{dataset_id}/versions": {
       "get": {
         "responses": {
@@ -13558,6 +13985,10 @@
     {
       "description": "Findings and export",
       "name": "findings"
+    },
+    {
+      "description": "Corrections that remove evidence, and system status",
+      "name": "operations"
     }
   ]
 }

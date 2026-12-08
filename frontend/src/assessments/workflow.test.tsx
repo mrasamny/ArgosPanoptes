@@ -40,6 +40,7 @@ const UNIT = {
   instructors: [{ id: 7, display_name: "A. Rivera", username: "arivera" }],
   can_import: true,
   can_map: true,
+  correction: { state: null, requested_at: null, recorded_at: null },
 };
 const STATE = {
   unit_id: 81,

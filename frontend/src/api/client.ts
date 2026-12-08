@@ -10,6 +10,8 @@ export interface Problem {
   status: number;
   detail?: string;
   errors?: Record<string, unknown>;
+  /** A stable reason the client can act on, such as `correction_required`. */
+  code?: string;
 }
 
 export class ApiError extends Error {

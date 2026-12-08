@@ -11,6 +11,7 @@ export const ADMIN_AREAS = [
   { to: "/admin/frameworks", title: "Frameworks", text: "Accreditation agencies, frameworks, versions and outcomes." },
   { to: "/admin/settings", title: "Settings", text: "Institution-wide targets and thresholds." },
   { to: "/admin/audit", title: "Audit log", text: "Search every recorded change and sign-in." },
+  { to: "/admin/system", title: "System status", text: "Backups, the purge ledger and corrections not yet recorded." },
 ];
 
 export function AdminHome() {

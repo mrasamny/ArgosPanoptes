@@ -14,6 +14,7 @@ import { Alert } from "./ui";
 // The Admin area is loaded on first use (route-level code splitting, UI design §16).
 const AdminHome = lazy(() => import("./admin/AdminHome").then((m) => ({ default: m.AdminHome })));
 const ReportsPage = lazy(() => import("./reports/ReportsPage").then((m) => ({ default: m.ReportsPage })));
+const SystemPage = lazy(() => import("./admin/SystemPage").then((m) => ({ default: m.SystemPage })));
 const AuditPage = lazy(() => import("./admin/AuditPage").then((m) => ({ default: m.AuditPage })));
 const FrameworksPage = lazy(() => import("./admin/FrameworksPage").then((m) => ({ default: m.FrameworksPage })));
 const OrganizationPage = lazy(() => import("./admin/OrganizationPage").then((m) => ({ default: m.OrganizationPage })));
@@ -107,6 +108,7 @@ export function AppRoutes() {
             <Route path="frameworks" element={<FrameworksPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="audit" element={<AuditPage />} />
+            <Route path="system" element={<SystemPage />} />
           </Route>
           <Route path="/curriculum" element={<AreaOnly area="curriculum" />}>
             <Route index element={<CurriculumHome />} />

@@ -2,11 +2,12 @@ import { type ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { Link, useParams, useSearchParams } from "react-router";
 import adminStyles from "../admin/admin.module.css";
-import { problemText, useInvalidate } from "../admin/data";
+import { formatDateTime, problemText, useInvalidate } from "../admin/data";
 import { STATUS } from "../sections/data";
 import { Breadcrumb } from "../shell/Layout";
 import { Alert, Button, tableStyles, usePageTitle } from "../ui";
 import styles from "./assessments.module.css";
+import { CORRECTION_TEXT } from "./CorrectionDialog";
 import { AKEYS, EDITABLE, FORMAT, useChecklist, useMappings, useUnit, useUnitEvidence, type Unit, type UnitEvidence } from "./data";
 import type { DraftInstrument } from "./evidence";
 import { REASON_LABEL } from "./evidence";
@@ -188,6 +189,7 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
           <Alert tone="info" title="This section can be submitted, but it cannot be finalized until an Administrator assigns a responsible program." />
         )}
         {workflow.data && <WorkflowBanner state={workflow.data} />}
+        <CorrectionState unit={unit} />
       </section>
       {workflow.data && <ReviewActions unitId={unit.id} label={unit.label} state={workflow.data} onNotify={notify} />}
 
@@ -308,5 +310,21 @@ function Saved({ evidence }: { evidence: UnitEvidence }) {
         </section>
       ))}
     </>
+  );
+}
+
+/** A correction that removes the section's evidence, as the server reports it (UI design
+ * §7.5): held until it is recorded, then the withheld state. */
+function CorrectionState({ unit }: { unit: Unit }) {
+  const state = unit.correction.state;
+  if (!state) return null;
+  const shown = CORRECTION_TEXT[state];
+  if (!shown) return null;
+  const when = state === "recorded" ? unit.correction.recorded_at : unit.correction.requested_at;
+  return (
+    <Alert tone={state === "recorded" ? "info" : "warning"} title={shown.title}>
+      {shown.text}
+      {when ? ` (${state === "recorded" ? "recorded" : "requested"} ${formatDateTime(when)})` : ""}
+    </Alert>
   );
 }

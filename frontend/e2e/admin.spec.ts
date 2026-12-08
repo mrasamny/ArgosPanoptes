@@ -99,6 +99,7 @@ test("an Administrator proves TOTP, then uses every Admin screen accessibly", as
   for (const [path, heading] of [
     ["/admin/frameworks", "Frameworks"],
     ["/admin/settings", "Settings"],
+    ["/admin/system", "System status"],
     ["/admin/audit", "Audit log"],
   ] as const) {
     await page.goto(path);

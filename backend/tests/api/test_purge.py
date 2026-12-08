@@ -493,6 +493,10 @@ def test_pull_mode_holds_the_section_until_stagings_receipt_covers_the_intent(
         assert "correction not yet recorded" in task["text"]
         assert "normally within 15 minutes" in task["detail"]
     assert all(t["kind"] != "correction" for t in _tasks(s.director))
+    # The banner's cheap subset of the task list (UI design §4.1).
+    notices = _ok(_get(s.lab.teacher, "/api/v1/notices"), 200)
+    assert [n["kind"] for n in notices] == ["correction"]
+    assert _ok(_get(s.director, "/api/v1/notices"), 200) == []
 
     # A forged receipt, and one naming a hash this ledger does not hold, are refused.
     other, _ = st.generate_key()
