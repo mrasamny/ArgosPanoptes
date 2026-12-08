@@ -144,6 +144,7 @@
 
 - **Viewing a result as of a finding's revision.** A live finding records the revision and basis it read (AC-32.2), and the panel and export state them. A finding on a finalized report opens that report. For a live finding there is no screen that recomputes the result at that revision. The data supports it, because versions are append-only (database design §5.10).
 - **Input for I-10 (the purge).** Course and CLO findings store the report's term, the base term. The D-104 query in database design §7.2 matches `f.term_id = :term` with the unit's term. For a section in a session, I-10 must therefore also match the session's parent term. This changes no approved design; it is noted so that I-10 implements the query to its stated intent.
+- **A chance collision in an I-5 privacy test.** `test_privacy_server_safeguards_and_seeded_value` searches every table for the seeded score `7.3141`, which can occur inside a microsecond timestamp. It failed once in CI for that reason (§10). Choosing a seed that cannot appear in a timestamp would remove the risk; it is left unchanged here, since it is outside I-9.
 - **Cost.** A restricted viewer's course findings list builds that course report's suppression, the same work as opening the course report. An export builds the report once, like the report screen. Both go to the I-12 load test.
 
 ## 8. Outstanding Questions and Actions for the Owner
@@ -163,3 +164,7 @@
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
 | 48053625224 | `aa253e8` | Passed | Passed | Passed |
+| 48070108268 | `5f8df84` (REV-043 corrections) | Passed | Passed | Failed: the new journey selected a program before the Preliminary filter took effect |
+| 48071790063 | `66ab8f4` (the journey waits for the filter) | Passed on rerun* | Passed | Passed |
+
+\* The first attempt failed `test_privacy_server_safeguards_and_seeded_value` (I-5): the seeded score `7.3141` occurred by chance inside a microsecond timestamp in `user_session` (for example `…:57.314123`). The rerun passed. This is a weakness of that test, not of I-9. A seed that cannot occur in a timestamp or hash would remove it; it is listed under Known Limitations.

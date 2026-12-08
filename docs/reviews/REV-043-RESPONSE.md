@@ -101,7 +101,7 @@ Against `b790026`, all three were included.
 | Backend: ruff, mypy, import-linter | Clean |
 | Frontend: Vitest, ESLint, `tsc` | **75 passed**; clean |
 | End-to-end, Chromium | **15 passed** |
-| CI | Recorded in `I-9-REPORT.md` §10 once the run completes |
+| CI | **Passed:** run 48071790063 at `66ab8f4` (backend, frontend, end-to-end on Chromium and Firefox). Run 48070108268 at `5f8df84` had failed in the new end-to-end journey: the test selected a program before the Preliminary filter took effect. `66ab8f4` waits for the filter. The backend job of 48071790063 passed on rerun after a chance collision in an I-5 privacy test (`I-9-REPORT.md` §10). |
 
 ## 4. Changes Requiring Owner Approval
 
