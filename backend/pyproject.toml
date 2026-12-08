@@ -29,6 +29,8 @@ dev = [
 [project.scripts]
 argos-break-glass = "argos.identity.break_glass:main"
 argos-encrypt-secret = "argos.fieldcrypt:main"
+argos-ops = "argos.ops.cli:main"
+argos-staging = "argos.ledger.cli:main"
 
 [build-system]
 requires = ["setuptools>=75"]
