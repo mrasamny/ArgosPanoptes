@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from flask import Flask, Response, request
 from flask_smorest import Api
 from sqlalchemy import Engine
@@ -21,6 +24,7 @@ from argos.api import (
     reports,
     sections,
     security,
+    spa,
     terms,
     users,
     workflow,
@@ -97,8 +101,14 @@ def create_app(
     app.extensions["argos_api"] = api
     errors.register(app)  # after Api, so problem details replace its default errors
     security.check_declarations(app)
+    spa_dir = os.environ.get("ARGOS_SPA_DIR", "")
+    if spa_dir:
+        spa.install(app, Path(spa_dir))
     if run_startup:
         app.config["ARGOS_GATE"] = startup.run(
             app.config["ARGOS_ENGINE"], settings.idle_timeout, protocol
         )
+        # gunicorn runs the factory once, before forking (--preload): no pooled connection
+        # may be shared with the workers.
+        app.config["ARGOS_ENGINE"].dispose()
     return app

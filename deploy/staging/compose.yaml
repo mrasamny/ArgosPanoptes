@@ -1,0 +1,44 @@
+# Staging (D-095, D-100). Staging runs the same `assessment` project as production, with its
+# own synthetic data (deploy/production/compose.yaml, ARGOS_ENV=staging,
+# ARGOS_BACKUP_MODE=local_only: nothing pulls staging's own backups), plus this `collector`
+# project, which pulls production's ledger and encrypted dumps and returns signed receipts
+# (architecture §9.1). The collector holds ciphertext only and no key that can read it.
+#
+#   docker compose -p collector -f deploy/staging/compose.yaml --env-file /etc/argos/collector.env up -d
+#
+# /etc/argos/collector.env: ARGOS_IMAGE, ARGOS_PRODUCTION_HOST (production's address),
+# ARGOS_COLLECTOR_ROOT_HOST (/srv/argos-collector), ARGOS_COLLECTOR_KEYS_HOST
+# (/etc/argos/collector-keys: staging-receipt.key, pull, receipt, known_hosts),
+# ARGOS_MONTHLY_KEEP (set before go-live), ARGOS_DUMP_PULL_HOUR (UTC).
+
+name: collector
+
+services:
+  collector:
+    image: ${ARGOS_IMAGE:?the application image tag}
+    command: ["argos-staging", "run"]
+    user: "10001:10001"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    ulimits:
+      core: 0
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    restart: unless-stopped
+    environment:
+      ARGOS_COLLECTOR_ROOT: /srv/collector
+      ARGOS_STAGING_SIGNING_KEY: /run/collector/staging-receipt.key
+      ARGOS_PRODUCTION_PULL: argos-pull@${ARGOS_PRODUCTION_HOST:?}
+      ARGOS_PRODUCTION_RECEIPT: argos-receipt@${ARGOS_PRODUCTION_HOST:?}
+      ARGOS_PULL_KEY: /run/collector/pull
+      ARGOS_RECEIPT_KEY: /run/collector/receipt
+      ARGOS_PRODUCTION_KNOWN_HOSTS: /run/collector/known_hosts
+      ARGOS_MONTHLY_KEEP: ${ARGOS_MONTHLY_KEEP:-12}
+      ARGOS_DUMP_PULL_HOUR: ${ARGOS_DUMP_PULL_HOUR:-3}
+      HOME: /tmp
+    volumes:
+      - ${ARGOS_COLLECTOR_ROOT_HOST:-/srv/argos-collector}:/srv/collector:Z
+      - ${ARGOS_COLLECTOR_KEYS_HOST:-/etc/argos/collector-keys}:/run/collector:ro,Z
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}

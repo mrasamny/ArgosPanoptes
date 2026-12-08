@@ -20,7 +20,9 @@
 
 from __future__ import annotations
 
+import fcntl
 import logging
+import os
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
@@ -77,7 +79,16 @@ def run(engine: Engine, idle_timeout: timedelta, protocol: Protocol | None = Non
         delete_expired(conn, utcnow(), idle_timeout)
     if protocol is None:
         return Gate(True)
-    gate = replay(engine, protocol)
+    # One replay at a time on the host (the application and `argos-ops replay`); a second one
+    # waits and then finds the work done.
+    protocol.state.mkdir(parents=True, exist_ok=True)
+    fd = os.open(protocol.state / ".startup.lock", os.O_RDWR | os.O_CREAT, 0o640)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        gate = replay(engine, protocol)
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
     try:
         protocol.write_json(STARTUP, gate.summary())
     except OSError as err:

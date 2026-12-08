@@ -28,6 +28,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import Connection, Engine, text
+from sqlalchemy.exc import IntegrityError
 
 from argos.audit import service as audit
 from argos.errors import Conflict, Invalid, ServiceError
@@ -160,6 +161,14 @@ def apply(engine: Engine, purge_id: str, seq: int, payload: dict[str, Any]) -> b
             else:
                 transaction.rollback()
             return applied
+        except IntegrityError:
+            # Another process (the ops loop, or a replay) applied this purge concurrently:
+            # `purges_applied` is keyed by the purge ID, so only one commit can succeed.
+            transaction.rollback()
+            with engine.connect() as conn:
+                if purge_id in evidence_purge.applied(conn):
+                    return False
+            raise
         except BaseException:
             transaction.rollback()
             raise

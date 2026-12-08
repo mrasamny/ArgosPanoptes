@@ -42,4 +42,6 @@ def run(engine: Engine, protocol: Protocol, interval: int = INTERVAL_SECONDS) ->
             tick(engine, protocol)
         except (rec.LedgerError, ServiceError, OSError) as err:
             log.error("ops tick failed: %s", err)
+        except Exception:  # the loop must survive anything; the status page shows the cause
+            log.exception("ops tick failed unexpectedly")
         time.sleep(interval)

@@ -1,0 +1,21 @@
+# Build contexts hold code only: no environments, data, keys or local state.
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+.git
+.e2e
+.claude
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+deploy/drill/var
+docs
+prompts

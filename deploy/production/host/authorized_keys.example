@@ -1,0 +1,13 @@
+# Production: the three restricted accounts used by staging (architecture §9.1; D-100).
+# Replace STAGING_ADDRESS and the keys. `restrict` turns off forwarding, PTYs and agent use.
+# Staging's address is also the only source firewalld accepts for SSH on these accounts.
+
+# ~argos-pull/.ssh/authorized_keys — read-only, the ledger and the dumps only:
+restrict,from="STAGING_ADDRESS",command="/usr/local/bin/rrsync -ro /srv/argos/pull" ssh-ed25519 AAAA…pull-key… argos-staging-pull
+
+# ~argos-receipt/.ssh/authorized_keys — accepts a receipt on standard input, nothing else:
+restrict,from="STAGING_ADDRESS",command="/usr/local/bin/argos-receive-receipt" ssh-ed25519 AAAA…receipt-key… argos-staging-receipt
+
+# ~argos-restore/.ssh/authorized_keys — EMPTY in normal operation. During a restore only, the
+# operator adds the line `argos-staging restore-key` prints (write-only, one inbox, 7 days):
+# restrict,from="STAGING_ADDRESS",expiry-time="YYYYMMDDHHMMZ",command="/usr/local/bin/rrsync -wo /srv/argos/restore-inbox" ssh-ed25519 AAAA… argos-restore-temp

@@ -217,6 +217,7 @@ class SshTransport:
     def _ssh(self, key: Path) -> list[str]:
         return [
             SSH,
+            "-T",
             "-i",
             str(key),
             "-o",

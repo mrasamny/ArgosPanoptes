@@ -272,3 +272,4 @@ $RECYCLE.BIN/
 
 # End-to-end backend log, searched by the privacy cases (synthetic data only)
 .e2e/
+deploy/drill/var/

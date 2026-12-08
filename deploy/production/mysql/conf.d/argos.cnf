@@ -1,0 +1,18 @@
+# Database design §12.2 and architecture §17.3 (ADR-012; D-103): staging and production.
+[mysqld]
+# No binary log, general log or slow query log: they would keep purged values (DB-09).
+skip-log-bin
+general_log = OFF
+slow_query_log = OFF
+# Encryption at rest with the keyring component (mysql/keyring/): every table, the redo and
+# undo logs (NFR-SEC-002).
+default_table_encryption = ON
+table_encryption_privilege_check = ON
+innodb_redo_log_encrypt = ON
+innodb_undo_log_encrypt = ON
+sql_mode = STRICT_ALL_TABLES,ONLY_FULL_GROUP_BY,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+default-time-zone = +00:00
+character-set-server = utf8mb4
+collation-server = utf8mb4_0900_ai_ci
+local_infile = OFF
+transaction_isolation = REPEATABLE-READ

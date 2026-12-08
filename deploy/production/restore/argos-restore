@@ -1,0 +1,72 @@
+#!/bin/bash
+# Restore the `assessment` project on production (AC-35.1, AC-35.2; architecture §9.1, §17.4).
+# Run as root on the production host, in this order:
+#
+#   argos-restore begin
+#       Stop the application and set the restore marker. From now on users are admitted only
+#       after replay: in pull mode, only once staging has delivered its ledger with a head
+#       signed after this moment (ARCH-004-02).
+#   (After a host loss, or in pull mode: on staging, `argos-staging restore-key` and, once the
+#    printed line is installed for argos-restore, `argos-staging restore-push`.)
+#   argos-restore load DUMP IDENTITY
+#       Decrypt DUMP with the owner's offline age identity (plaintext only in the pipe) and
+#       load it; re-apply the application account's grants; apply any newer migrations.
+#       DUMP: a local dump (backup/dumps/) or one staging pushed (restore-inbox/dumps/).
+#   argos-restore finish
+#       Start the stack. Startup replays the ledger and admits users only if the gate passes.
+#       Then the temporary restore key is removed and the restore inbox emptied.
+#
+# Environment: ARGOS_ENV_FILE (/etc/argos/argos.env), ARGOS_HOST_ROOT (/srv/argos),
+# ARGOS_COMPOSE_PROJECT (assessment), ARGOS_RESTORE_KEYS (the restore account's
+# authorized_keys).
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+ENV_FILE=${ARGOS_ENV_FILE:-/etc/argos/argos.env}
+ROOT=${ARGOS_HOST_ROOT:-/srv/argos}
+RESTORE_KEYS=${ARGOS_RESTORE_KEYS:-/var/lib/argos-restore/.ssh/authorized_keys}
+PROJECT=${ARGOS_COMPOSE_PROJECT:-assessment}
+compose() { docker compose -p "$PROJECT" -f "$HERE/compose.yaml" --env-file "$ENV_FILE" "$@"; }
+
+case "${1:-}" in
+  begin)
+    compose stop app ops backup || true
+    compose run --rm --no-deps -T ops argos-ops restore-begin
+    echo "Restore marker set. Next: load a dump (and, in pull mode, have staging push its ledger)."
+    ;;
+  load)
+    dump=${2:?usage: argos-restore load DUMP IDENTITY}
+    identity=${3:?usage: argos-restore load DUMP IDENTITY}
+    compose up -d --wait mysql
+    image=$(sed -n 's/^ARGOS_BACKUP_IMAGE=//p' "$ENV_FILE" | tail -1)
+    : "${image:?ARGOS_BACKUP_IMAGE is not set in $ENV_FILE}"
+    docker run --rm -i --network none --read-only \
+      -v "$(realpath "$dump"):/in/dump.age:ro,z" -v "$(realpath "$identity"):/in/identity:ro,z" \
+      --entrypoint age "$image" --decrypt --identity /in/identity /in/dump.age \
+      | compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
+    compose run --rm -T migrate python -m migrations.regrant
+    compose run --rm -T migrate
+    echo "Loaded $(basename "$dump"). Next: argos-restore finish."
+    ;;
+  finish)
+    compose up -d app ops backup
+    for _ in $(seq 1 60); do
+      status=$(compose exec -T app python -c "import json,urllib.request;print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health'))['users_admitted'])" 2>/dev/null || true)
+      [ "$status" = "True" ] && break
+      sleep 5
+    done
+    cat "$ROOT/state/startup.json" || true
+    if [ "${status:-}" != "True" ]; then
+      echo "Users are NOT admitted: the gate is closed (see the reason above). Nothing was removed." >&2
+      exit 1
+    fi
+    : > "$RESTORE_KEYS"
+    find "$ROOT/restore-inbox" -mindepth 1 -delete
+    echo "Restored; users are admitted. The temporary restore key and the inbox were removed."
+    echo "Reinstall staging's normal pull and receipt keys if they were replaced."
+    ;;
+  *)
+    sed -n '2,22p' "$0"
+    exit 2
+    ;;
+esac

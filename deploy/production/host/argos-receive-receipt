@@ -1,0 +1,21 @@
+#!/bin/bash
+# Forced command of staging's receipt key on production (architecture §9.1; D-100):
+#   command="/usr/local/bin/argos-receive-receipt",restrict,from="<staging address>" ssh-ed25519 …
+# It accepts one receipt on standard input, at most 4 KiB, and places it in the receipt inbox
+# for the ops container, which checks staging's signature and its own chain before storing
+# it. It accepts nothing else: no arguments, no paths, no shell.
+set -euo pipefail
+umask 007
+INBOX=${ARGOS_RECEIPT_INBOX:-/srv/argos/receipts}
+name="receipt-$(date -u +%Y%m%dT%H%M%S%N)-$$"
+tmp="$INBOX/.$name"
+trap 'rm -f "$tmp"' EXIT
+head -c 4097 > "$tmp"
+size=$(stat -c %s "$tmp")
+if [ "$size" -eq 0 ] || [ "$size" -gt 4096 ]; then
+  echo "refused: a receipt is 1 to 4096 bytes" >&2
+  exit 1
+fi
+mv "$tmp" "$INBOX/$name"
+trap - EXIT
+echo "received"

@@ -1,0 +1,161 @@
+# The `assessment` Compose project for staging and production (architecture §17.1, §17.4;
+# ADR-010, ADR-012). nginx (`edge`) and Authentik (`authentik`) are separate projects.
+#
+#   docker compose -p assessment -f deploy/production/compose.yaml --env-file /etc/argos/argos.env up -d
+#
+# Host directories (created by host/setup-host.sh) live under ARGOS_HOST_ROOT (/srv/argos):
+#   ledger/            the purge-ledger volume (its own file system where possible)
+#   backup/mirror/     the ledger mirror, on the local backup volume
+#   backup/dumps/      encrypted nightly dumps, on the local backup volume (staging pulls them)
+#   state/             receipts accepted, the restore marker, the last startup's replay
+#   receipts/          the inbox staging's receipts arrive in (host forced command)
+#   restore-inbox/     what staging pushes during a restore (temporary key only)
+#   mysql/, keyring/   MySQL's data and its keyring (encryption at rest)
+# The group `argos` (gid 10001) owns them; the containers run in that group, never as root.
+
+name: assessment
+
+x-hardening: &hardening
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  ulimits:
+    core: 0
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "20m", max-file: "5"}
+
+x-app-env: &app-env
+  ARGOS_ENV: ${ARGOS_ENV:?production or staging}
+  ARGOS_DB_HOST: mysql
+  ARGOS_DB_PORT: "3306"
+  ARGOS_DB_NAME: argos
+  ARGOS_DB_APP_PASSWORD: ${ARGOS_DB_APP_PASSWORD:?}
+  ARGOS_SECRET_KEY: ${ARGOS_SECRET_KEY:?}
+  ARGOS_THROTTLE_KEY: ${ARGOS_THROTTLE_KEY:?}
+  ARGOS_FIELD_KEYS: ${ARGOS_FIELD_KEYS:?}
+  ARGOS_LOCAL_LOGIN: ${ARGOS_LOCAL_LOGIN:-enabled}
+  ARGOS_OIDC_ISSUER: ${ARGOS_OIDC_ISSUER:-}
+  ARGOS_OIDC_CLIENT_ID: ${ARGOS_OIDC_CLIENT_ID:-}
+  ARGOS_OIDC_CLIENT_SECRET_ENCRYPTED: ${ARGOS_OIDC_CLIENT_SECRET_ENCRYPTED:-}
+  ARGOS_OIDC_REDIRECT_URI: ${ARGOS_OIDC_REDIRECT_URI:-}
+  ARGOS_OIDC_ACR_ALLOWLIST: ${ARGOS_OIDC_ACR_ALLOWLIST:-}
+  # The purge protocol (architecture §9.1; D-100).
+  ARGOS_BACKUP_MODE: ${ARGOS_BACKUP_MODE:?pull or local_only}
+  ARGOS_LEDGER_DIR: /srv/argos/ledger
+  ARGOS_LEDGER_MIRROR_DIR: /srv/argos/mirror
+  ARGOS_LEDGER_KEY_FILE: /run/argos/ledger.key
+  ARGOS_STATE_DIR: /srv/argos/state
+  ARGOS_RECEIPT_INBOX: /srv/argos/receipts
+  ARGOS_RESTORE_INBOX: /srv/argos/restore-inbox
+  ARGOS_BACKUP_DIR: /srv/argos/dumps
+  ARGOS_STAGING_PUBLIC_KEY_FILE: ${ARGOS_STAGING_PUBLIC_KEY_FILE_IN_CONTAINER:-}
+
+x-app-volumes: &app-volumes
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/ledger:/srv/argos/ledger:z
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/backup/mirror:/srv/argos/mirror:z
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/state:/srv/argos/state:z
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/receipts:/srv/argos/receipts:z
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/restore-inbox:/srv/argos/restore-inbox:ro,z
+  - ${ARGOS_HOST_ROOT:-/srv/argos}/backup/dumps:/srv/argos/dumps:ro,z
+  - ${ARGOS_KEYS_DIR:-/etc/argos/keys}:/run/argos:ro,z
+
+services:
+  mysql:
+    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    restart: unless-stopped
+    # The image's entrypoint drops from root to the mysql user itself.
+    security_opt: ["no-new-privileges:true"]
+    ulimits:
+      core: 0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      ARGOS_DB_NAMES: argos
+      ARGOS_DB_APP_PASSWORD: ${ARGOS_DB_APP_PASSWORD:?}
+      ARGOS_DB_MIGRATE_PASSWORD: ${ARGOS_DB_MIGRATE_PASSWORD:?}
+      ARGOS_DB_BACKUP_PASSWORD: ${ARGOS_DB_BACKUP_PASSWORD:?}
+    volumes:
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro,z
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro,z
+      - ./mysql/keyring/mysqld.my:/usr/sbin/mysqld.my:ro,z
+      - ./mysql/keyring/component_keyring_file.cnf:/usr/lib64/mysql/plugin/component_keyring_file.cnf:ro,z
+      - ${ARGOS_HOST_ROOT:-/srv/argos}/mysql:/var/lib/mysql:Z
+      - ${ARGOS_HOST_ROOT:-/srv/argos}/keyring:/var/lib/mysql-keyring:Z
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  migrate:
+    image: ${ARGOS_IMAGE:?the application image tag}
+    command: ["alembic", "upgrade", "head"]
+    working_dir: /opt/argos
+    environment:
+      ARGOS_DB_HOST: mysql
+      ARGOS_DB_PORT: "3306"
+      ARGOS_DB_NAME: argos
+      ARGOS_DB_MIGRATE_PASSWORD: ${ARGOS_DB_MIGRATE_PASSWORD:?}
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    tmpfs: ["/tmp"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    networks: [internal]
+    restart: "no"
+
+  app:
+    <<: *hardening
+    image: ${ARGOS_IMAGE:?}
+    user: "10001:10001"
+    environment: *app-env
+    volumes: *app-volumes
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [internal, edge]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request;h=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health'));raise SystemExit(0 if h['database']=='ok' else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  # The purge protocol's loop: staging's receipts, and corrections waiting for them
+  # (architecture §9.1). The same image as `app`, no network exposure.
+  ops:
+    <<: *hardening
+    image: ${ARGOS_IMAGE:?}
+    user: "10001:10001"
+    command: ["argos-ops", "run"]
+    environment: *app-env
+    volumes: *app-volumes
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [internal]
+
+  backup:
+    <<: *hardening
+    image: ${ARGOS_BACKUP_IMAGE:?the backup image tag}
+    user: "999:10001"
+    environment:
+      ARGOS_DB_HOST: mysql
+      ARGOS_DB_NAME: argos
+      ARGOS_DB_BACKUP_PASSWORD: ${ARGOS_DB_BACKUP_PASSWORD:?}
+      ARGOS_BACKUP_RECIPIENT: ${ARGOS_BACKUP_RECIPIENT:?the owner's age public key}
+      ARGOS_BACKUP_HOUR: ${ARGOS_BACKUP_HOUR:-2}
+      ARGOS_DUMP_DIR: /srv/argos/dumps
+    volumes:
+      - ${ARGOS_HOST_ROOT:-/srv/argos}/backup/dumps:/srv/argos/dumps:z
+    depends_on:
+      mysql: {condition: service_healthy}
+    networks: [internal]
+
+networks:
+  internal:
+    internal: true
+  edge:
+    external: true
+    name: ${ARGOS_EDGE_NETWORK:-edge}
