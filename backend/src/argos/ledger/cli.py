@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if command == "pull-ledger":
         statement = collector.pull_ledger()
-        sys.stdout.write(f"receipt for record {statement.seq if statement else 0}\n")
+        sys.stdout.write(f"receipt for record {statement.seq}\n")
         return 0
     if command == "pull-dumps":
         sys.stdout.write("\n".join(collector.pull_dumps()) + "\n")

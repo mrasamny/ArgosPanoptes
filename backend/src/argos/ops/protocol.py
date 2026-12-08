@@ -117,7 +117,11 @@ class Protocol:
         found = st.verify(raw, self.staging_key, "receipt")
         records = self.ledger.assembled()
         mine = records.get(found.seq)
-        if mine is None or mine.sha256 != found.sha256:
+        if found.seq == 0:
+            # Staging holds an empty ledger: the pull works, and the receipt covers nothing.
+            if found.sha256 != rec.ZERO_HASH:
+                raise rec.ChainError("a receipt for an empty ledger must name no record")
+        elif mine is None or mine.sha256 != found.sha256:
             raise rec.ChainError(
                 f"the receipt names record {found.seq}, which this ledger does not hold as signed"
             )

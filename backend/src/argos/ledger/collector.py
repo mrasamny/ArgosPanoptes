@@ -106,22 +106,22 @@ class Collector:
                 )
         return records, head
 
-    def pull_ledger(self) -> st.Statement | None:
-        """Pull, check, store, and return the signed receipt sent to production (None while
-        the ledger is empty). Raises on any failure, after recording it; no receipt is sent."""
+    def pull_ledger(self) -> st.Statement:
+        """Pull, check, store, and return the signed receipt sent to production. An empty
+        ledger gets a receipt for record 0, which covers nothing but tells production the
+        pull works. Raises on any failure, after recording it; no receipt is sent."""
         self.ledger.path.mkdir(parents=True, exist_ok=True)
         try:
             with tempfile.TemporaryDirectory(dir=self.root, prefix=".incoming-") as tmp:
                 incoming = Path(tmp)
                 self.transport.fetch_ledger(incoming)
-                records, head = self.check(incoming)
+                records, found = self.check(incoming)
                 for seq in sorted(records):
                     if not self.ledger.holds(records[seq]):
                         self.ledger.put(records[seq])
-                if head is None:
-                    self._record(ledger_pull_ok=self._now(), ledger_pull_error=None)
-                    return None
-                self.ledger.set_head(head)
+                if found is not None:
+                    self.ledger.set_head(found)
+            head = found or rec.Head(0, rec.ZERO_HASH)
             statement = st.Statement(
                 "receipt", head.seq, head.sha256, self.clock(), self.latest_dump()
             )

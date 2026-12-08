@@ -87,7 +87,7 @@ def test_a_good_pull_returns_a_receipt_production_accepts(rig: Rig) -> None:
     rig.intent()
     _dump(rig, "20261207T020000Z")
     statement = rig.collector.pull_ledger()
-    assert statement is not None and statement.seq == 2
+    assert statement.seq == 2
     assert len(rig.transport.receipts) == 1
     accepted = rig.protocol().accept_receipt(rig.transport.receipts[0])
     assert accepted.seq == 2 and rig.protocol().covered(2)
@@ -220,3 +220,16 @@ def test_the_restore_head_is_signed_now_over_what_staging_holds(rig: Rig) -> Non
     statement = st.verify(rig.collector.restore_head(), st.load_public(rig.public), "restore_head")
     assert statement.head == read_head(rig.collector.ledger.path)
     assert datetime.now(UTC) - statement.signed_at < timedelta(minutes=1)
+
+
+def test_an_empty_ledger_still_gets_a_receipt_that_covers_nothing(rig: Rig) -> None:
+    """Pull mode reports a working pull before any correction exists (system status)."""
+    statement = rig.collector.pull_ledger()
+    assert (statement.seq, statement.sha256) == (0, rec.ZERO_HASH)
+    protocol = rig.protocol()
+    protocol.accept_receipt(rig.transport.receipts[0])
+    assert protocol.receipt_accepted_at() is not None and not protocol.covered(1)
+    # A receipt naming record 0 with any other hash is refused.
+    forged = st.sign(st.Statement("receipt", 0, "a" * 64, datetime.now(UTC)), rig.collector.key)
+    with pytest.raises(rec.ChainError, match="empty ledger"):
+        protocol.accept_receipt(forged)
