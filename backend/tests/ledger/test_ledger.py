@@ -235,8 +235,9 @@ def test_statements_verify_only_with_stagings_key() -> None:
     assert found.head == rec.Head(3, "a" * 64)
     assert found.last_backup == "dump.age"
     with pytest.raises(st.StatementError, match="signature"):
-        st.verify(st.sign(statement, st.load_private(other_private)), st.load_public(public),
-                  "receipt")
+        st.verify(
+            st.sign(statement, st.load_private(other_private)), st.load_public(public), "receipt"
+        )
     with pytest.raises(st.StatementError, match="expected"):
         st.verify(raw, st.load_public(public), "restore_head")
     tampered = raw.replace(b'"seq":3', b'"seq":4')
