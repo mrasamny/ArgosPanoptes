@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Flask
+from flask import Flask, Response, request
 from flask_smorest import Api
 from sqlalchemy import Engine
 
@@ -15,6 +15,7 @@ from argos.api import (
     health,
     mapping,
     meta,
+    operations,
     org,
     reference,
     reports,
@@ -25,9 +26,14 @@ from argos.api import (
     workflow,
 )
 from argos.api import logging as api_logging
+from argos.api.errors import problem
 from argos.config import Settings, load_settings
 from argos.db import make_engine
+from argos.ops import protocol as ops_protocol
 from argos.ops import startup
+
+OPEN_WHILE_CLOSED = ("/api/v1/health",)
+"""What answers while users are not admitted (the restore gate, architecture §9.1)."""
 
 BLUEPRINTS = (
     health.blp,
@@ -44,6 +50,7 @@ BLUEPRINTS = (
     reports.blp,
     workflow.blp,
     findings.blp,
+    operations.blp,
 )
 
 API_DESCRIPTION = (
@@ -70,7 +77,19 @@ def create_app(
         OPENAPI_URL_PREFIX=None,  # published only through the authenticated /openapi.json
         API_SPEC_OPTIONS={"info": {"description": API_DESCRIPTION}},
     )
+    protocol = ops_protocol.from_settings(settings.ops)
+    app.config["ARGOS_PROTOCOL"] = protocol
+    app.config["ARGOS_GATE"] = startup.Gate(True)
     api_logging.install(app)
+
+    @app.before_request
+    def _gate() -> Response | None:
+        # Fail closed: until replay has checked the ledger, no user is admitted (AC-35.2).
+        gate = app.config["ARGOS_GATE"]
+        if gate.open or request.path in OPEN_WHILE_CLOSED:
+            return None
+        return problem(503, startup.CLOSED_MESSAGE)
+
     security.install(app)
     api = Api(app)
     for blueprint in BLUEPRINTS:
@@ -79,5 +98,7 @@ def create_app(
     errors.register(app)  # after Api, so problem details replace its default errors
     security.check_declarations(app)
     if run_startup:
-        startup.run(app.config["ARGOS_ENGINE"], settings.idle_timeout)
+        app.config["ARGOS_GATE"] = startup.run(
+            app.config["ARGOS_ENGINE"], settings.idle_timeout, protocol
+        )
     return app

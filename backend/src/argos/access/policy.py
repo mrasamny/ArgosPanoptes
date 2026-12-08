@@ -171,6 +171,7 @@ for _action in (
     "framework.manage",
     "setting.manage",
     "audit.read",
+    "system.status.read",
 ):
     rule(_action)(_administrator)
 

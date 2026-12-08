@@ -21,13 +21,14 @@ from flask_smorest import Blueprint
 from marshmallow import Schema, fields, validate
 
 from argos.access.policy import authorize
-from argos.api.common import actor, engine, request_id
+from argos.api.common import actor, engine, protocol, request_id
 from argos.api.errors import ApiError
 from argos.api.sections import Person
 from argos.api.security import requires
 from argos.errors import Invalid
 from argos.evidence import payload as pl
 from argos.evidence import service as evidence
+from argos.ops import purge
 from argos.sections import service as sections
 
 blp = Blueprint(
@@ -229,9 +230,27 @@ class UnitSchema(Schema):
     instructors = fields.List(fields.Nested(Person), required=True)
 
 
+class Correction(Schema):
+    state = fields.String(
+        allow_none=True,
+        required=True,
+        metadata={
+            "description": "awaiting_local_write, awaiting_receipt or recorded (UI design §7.5);"
+            " null when the section has no correction"
+        },
+    )
+    requested_at = fields.DateTime(allow_none=True, required=True)
+    recorded_at = fields.DateTime(allow_none=True, required=True)
+
+
 class UnitDetail(UnitSchema):
     can_import = fields.Boolean(required=True)
     can_map = fields.Boolean(required=True)
+    correction = fields.Nested(
+        Correction,
+        required=True,
+        metadata={"description": "A correction removing the section's evidence (BR-R08)"},
+    )
 
 
 class MyUnit(UnitSchema):
@@ -406,10 +425,12 @@ def get_unit(unit_id: int) -> dict[str, Any]:
     with engine().connect() as conn:
         unit = evidence.get_unit(conn, unit_id)
         position = sections.unit_position(conn, unit_id)
+        correction = purge.correction(conn, protocol(), unit_id)
     return {
         **unit,
         "can_import": bool(authorize(g.principal, "unit.evidence.import", position)),
         "can_map": bool(authorize(g.principal, "unit.mapping.edit", position)),
+        "correction": correction,
     }
 
 

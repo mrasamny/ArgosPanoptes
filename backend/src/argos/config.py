@@ -11,6 +11,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from datetime import timedelta
+from pathlib import Path
 from urllib.parse import quote_plus
 
 from argos.fieldcrypt import FieldCryptError, decrypt_text
@@ -66,6 +67,83 @@ class OidcSettings:
             )
 
 
+BACKUP_MODES = ("pull", "local_only")
+
+
+@dataclass(frozen=True)
+class OpsSettings:
+    """The purge ledger and backups (architecture §9.1, §17.4; D-099, D-100). Required in
+    staging and production; optional in development and tests, where corrections that
+    remove evidence are then unavailable."""
+
+    ledger_dir: Path
+    """The ledger volume."""
+    mirror_dir: Path
+    """The ledger mirror on the local backup volume."""
+    ledger_key: bytes
+    state_dir: Path
+    """Accepted receipts, the restore marker and the last startup's replay."""
+    mode: str
+    """`pull` (staging pulls and returns signed receipts) or `local_only` (D-100)."""
+    staging_public_key: bytes | None = None
+    receipt_inbox: Path | None = None
+    restore_inbox: Path | None = None
+    backup_dir: Path | None = None
+    """The local backup volume's dump directory, read for system status only."""
+
+
+def _path(name: str) -> Path | None:
+    value = os.environ.get(name, "").strip()
+    return Path(value) if value else None
+
+
+def _ledger_key() -> bytes:
+    value = os.environ.get("ARGOS_LEDGER_KEY", "").strip()
+    key_file = _path("ARGOS_LEDGER_KEY_FILE")
+    if not value and key_file is not None:
+        value = key_file.read_text().strip()
+    try:
+        key = bytes.fromhex(value)
+    except ValueError as err:
+        raise ConfigError("the ledger key is not hexadecimal") from err
+    if len(key) != 32:
+        raise ConfigError("ARGOS_LEDGER_KEY (or its file) must hold 32 bytes as 64 hex digits")
+    return key
+
+
+def ops_settings(required: bool) -> OpsSettings | None:
+    ledger = _path("ARGOS_LEDGER_DIR")
+    if ledger is None:
+        if required:
+            raise ConfigError("ARGOS_LEDGER_DIR is not set; staging and production need the ledger")
+        return None
+    mirror = _path("ARGOS_LEDGER_MIRROR_DIR")
+    state = _path("ARGOS_STATE_DIR")
+    if mirror is None or state is None:
+        raise ConfigError(
+            "ARGOS_LEDGER_MIRROR_DIR and ARGOS_STATE_DIR are required with the ledger"
+        )
+    if mirror.resolve() == ledger.resolve():
+        raise ConfigError("the ledger mirror must not be the ledger volume itself")
+    mode = os.environ.get("ARGOS_BACKUP_MODE", "").strip()
+    if mode not in BACKUP_MODES:
+        raise ConfigError("ARGOS_BACKUP_MODE must be pull or local_only")
+    public = _path("ARGOS_STAGING_PUBLIC_KEY_FILE")
+    if mode == "pull" and public is None:
+        raise ConfigError("pull mode needs ARGOS_STAGING_PUBLIC_KEY_FILE (staging's receipt key)")
+    return OpsSettings(
+        ledger_dir=ledger,
+        mirror_dir=mirror,
+        ledger_key=_ledger_key(),
+        state_dir=state,
+        mode=mode,
+        staging_public_key=public.read_bytes() if public is not None else None,
+        receipt_inbox=_path("ARGOS_RECEIPT_INBOX"),
+        restore_inbox=_path("ARGOS_RESTORE_INBOX"),
+        backup_dir=_path("ARGOS_BACKUP_DIR"),
+    )
+
+
 @dataclass(frozen=True)
 class Settings:
     env: str
@@ -85,6 +163,7 @@ class Settings:
     local_login_enabled: bool = True
     """False disables local sign-in for everyone except the break-glass account (AC-02.7)."""
     oidc: OidcSettings | None = None
+    ops: OpsSettings | None = None
     extra: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -178,6 +257,7 @@ def load_settings(database: str | None = None) -> Settings:
         field_keys=field_keys,
         local_login_enabled=_flag("ARGOS_LOCAL_LOGIN", True),
         oidc=_oidc_settings(field_keys),
+        ops=ops_settings(required=not development),
         secure_cookies=not insecure,
         # The __Host- prefix requires Secure, Path=/ and no Domain: the cookie cannot be
         # set by a sibling host or a sub-path (architecture §12.1).

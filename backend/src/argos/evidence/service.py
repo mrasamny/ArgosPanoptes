@@ -32,10 +32,17 @@ from argos.db.revision import versioning
 from argos.engine import METHODOLOGY_VERSION, Dataset, format_fixed
 from argos.errors import Conflict, Invalid, NotFound
 from argos.evidence import payload as pl
+from argos.evidence import purge
 
 WRITABLE = ("not_started", "in_progress", "returned")
 """Evidence can be added while the assessment is a draft (UI design §6.2): not after it is
 submitted or finalized (AC-16.4), and not while it is marked not required."""
+
+
+CORRECTION_REQUIRED = (
+    "This section already has saved evidence. A correction showing fewer than 5 eligible"
+    " students removes all of it, in every version (BR-R08), and must be confirmed."
+)
 
 
 @dataclass(frozen=True)
@@ -1095,6 +1102,7 @@ def commit(engine: Engine, ctx: Context, unit_id: int, payload: pl.Payload) -> d
         conn = rev.connection
         status = unit_status(conn, unit_id, lock=True)
         require_writable(status)
+        purge.require_not_held(conn, unit_id)
         _check_unit_count(conn, unit_id, payload)
         unit = get_unit(conn, unit_id)
         plans = []
@@ -1168,18 +1176,11 @@ def withhold(engine: Engine, ctx: Context, unit_id: int, instrument_names: Seque
         conn = rev.connection
         status = unit_status(conn, unit_id, lock=True)
         require_writable(status)
-        retained = conn.execute(
-            text("SELECT 1 FROM evidence_version WHERE reporting_unit_id = :u LIMIT 1"),
-            {"u": unit_id},
-        ).first()
-        if retained is not None:
-            # A correction below 5 removes all of the unit's evidence (BR-R08). That flow,
-            # with its confirmation, ledger and snapshot reissue, is I-10.
-            raise Conflict(
-                "This section already has saved evidence. A correction that shows fewer than 5"
-                " eligible students removes all of it; that correction is not yet available."
-                " Contact an Administrator."
-            )
+        purge.require_not_held(conn, unit_id)
+        if purge.retained(conn, unit_id):
+            # A correction below 5 removes all of the unit's evidence (BR-R08). It has its
+            # own confirmation, ledger and snapshot reissue (UI design §6.9; ops.purge).
+            raise Conflict(CORRECTION_REQUIRED, code="correction_required")
         record_id = int(
             conn.execute(
                 text(

@@ -6,9 +6,11 @@ from __future__ import annotations
 class ServiceError(Exception):
     status = 400
 
-    def __init__(self, detail: str) -> None:
+    def __init__(self, detail: str, *, code: str | None = None) -> None:
         super().__init__(detail)
         self.detail = detail
+        self.code = code
+        """A stable machine-readable reason, for the client to choose a dialog."""
 
 
 class NotFound(ServiceError):

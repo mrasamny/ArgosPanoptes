@@ -567,3 +567,49 @@ def needing_review(conn: Connection, user_id: int) -> int:
             {"a": user_id},
         ).scalar_one()
     )
+
+
+# --- The BR-R08 purge (database design §7.2, §7.3; D-103 – D-105) ----------------------------
+
+
+def purge_unit(conn: Connection, unit_id: int, course_id: int, terms: list[int]) -> dict[str, int]:
+    """Inside the purge transaction: delete the findings recorded on the unit (D-103 (b));
+    keep and flag every other finding whose scope includes it, replacing its text with the
+    fixed notice (D-104, D-105). `terms` are the unit's term and, for a session, its base
+    term, since course and program findings record the base term (I-9 report §7)."""
+    deleted = conn.execute(
+        text("DELETE FROM finding WHERE reporting_unit_id = :u"), {"u": unit_id}
+    ).rowcount
+    flagged = conn.execute(
+        text(
+            "UPDATE finding f LEFT JOIN clo c ON c.id = f.clo_id LEFT JOIN plo p ON p.id = f.plo_id"
+            " SET f.needs_review = TRUE, f.body = :notice, f.updated_at = UTC_TIMESTAMP(6),"
+            " f.row_version = f.row_version + 1"
+            " WHERE f.snapshot_id IS NULL"
+            " AND (f.term_id IN :terms OR f.period_id IN"
+            "  (SELECT pt.period_id FROM period_term pt WHERE pt.term_id IN :terms))"
+            " AND ((f.finding_level IN ('course', 'clo')"
+            "       AND COALESCE(f.course_id, c.course_id) = :course)"
+            "  OR (f.finding_level IN ('plo', 'program')"
+            "      AND COALESCE(f.program_id, p.program_id) IN"
+            "       (SELECT pc.program_id FROM program_course pc WHERE pc.course_id = :course)))"
+        ).bindparams(bindparam("terms", expanding=True)),
+        {"notice": CLEARED_NOTICE, "terms": terms, "course": course_id},
+    ).rowcount
+    return {"findings_deleted": int(deleted), "findings_flagged": int(flagged)}
+
+
+def relink_snapshot(conn: Connection, old: int, new: int) -> int:
+    """A reissue's findings move to the reissued snapshot, flagged, with the fixed notice in
+    place of their text (D-103 (b), D-105). Must run before the original is deleted (the
+    foreign key restricts it)."""
+    return int(
+        conn.execute(
+            text(
+                "UPDATE finding SET snapshot_id = :new, needs_review = TRUE, body = :notice,"
+                " updated_at = UTC_TIMESTAMP(6), row_version = row_version + 1"
+                " WHERE snapshot_id = :old"
+            ),
+            {"new": new, "old": old, "notice": CLEARED_NOTICE},
+        ).rowcount
+    )

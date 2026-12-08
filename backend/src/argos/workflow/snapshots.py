@@ -637,3 +637,158 @@ def course_revisions(conn: Connection, recorded: dict[str, Any]) -> dict[int, in
         course = int(r.course_id)
         out[course] = max(out.get(course, 0), units[int(r.id)])
     return out
+
+
+# --- Reissue under BR-R08 (AC-16.6, AC-28.4; database design §7.2) -----------------------------
+
+REISSUE_NOTE = "Amended under the small-population rule"
+"""The audited note on a reissued snapshot (AC-16.6): system text, never typed."""
+
+_NAMES = DESCRIPTIVE - {"caution", "limitations", "withheld_sections", "units"}
+_ID_KEYS = ("plo_id", "clo_id", "unit_id", "course_id", "evidence_version_id")
+
+
+def containing(conn: Connection, unit_id: int) -> list[int]:
+    """The snapshots that include the unit (database design §5.10 index)."""
+    return [
+        int(i)
+        for i in conn.execute(
+            text(
+                "SELECT snapshot_id FROM snapshot_reporting_unit WHERE reporting_unit_id = :u"
+                " ORDER BY snapshot_id"
+            ),
+            {"u": unit_id},
+        ).scalars()
+    ]
+
+
+def _element_key(node: Any) -> tuple[tuple[str, Any], ...]:
+    return tuple((k, node[k]) for k in _ID_KEYS if isinstance(node, dict) and k in node)
+
+
+def _carry_names(new: Any, old: Any) -> None:
+    """Copy names and states from the original model into the reissued one wherever the same
+    entity appears (AC-04.2: a finalized report keeps the names it was finalized with)."""
+    if isinstance(new, dict) and isinstance(old, dict):
+        for key in new:
+            if key not in old:
+                continue
+            if key in _NAMES:
+                new[key] = copy.deepcopy(old[key])
+            else:
+                _carry_names(new[key], old[key])
+    elif isinstance(new, list) and isinstance(old, list):
+        keyed = {_element_key(o): o for o in old if _element_key(o)}
+        if keyed and len(keyed) == len(old):
+            for item in new:
+                match = keyed.get(_element_key(item))
+                if match is not None:
+                    _carry_names(item, match)
+        elif len(new) == len(old):
+            for item, match in zip(new, old, strict=True):
+                _carry_names(item, match)
+
+
+def _reissued_model(
+    new: dict[str, Any], original: dict[str, Any], unit_id: int, course_id: int
+) -> dict[str, Any]:
+    out: dict[str, Any] = _jsonable(new)
+    _carry_names(out, original)
+    if isinstance(original.get("units"), list):
+        # The units as they were at finalization, with the purged unit now withheld.
+        out["units"] = [
+            {**u, "state": "withheld"} if int(u["unit_id"]) == unit_id else u
+            for u in copy.deepcopy(original["units"])
+        ]
+    old_plos = {int(p["plo_id"]): p for p in original.get("plos") or []}
+    for plo in out.get("plos") or []:
+        before = old_plos.get(int(plo["plo_id"]))
+        if before is None:
+            continue
+        courses = {
+            int(c["course_id"])
+            for c in out.get("coverage_map") or []
+            if int(c["plo_id"]) == int(plo["plo_id"])
+        }
+        plo["withheld_sections"] = int(before.get("withheld_sections") or 0) + (
+            1 if course_id in courses else 0
+        )
+    return out
+
+
+def reissue(conn: Connection, snapshot_id: int, unit_id: int, course_id: int) -> int:
+    """Inside the purge transaction, after the unit's evidence is deleted: store the snapshot
+    again without the unit (AC-16.6). The report is recalculated from the original manifest,
+    with the unit removed, at the original report revision; it must reproduce (AC-28.2).
+    The original's finalizer and methodology are kept, and its finalization time is recorded
+    (`reissue_of_finalized_at`). The caller relinks findings and deletes the original."""
+    row = conn.execute(
+        text(
+            "SELECT program_id, methodology_version_id, finalized_by, finalized_at, report_model,"
+            " manifest FROM program_report_snapshot WHERE id = :s"
+        ),
+        {"s": snapshot_id},
+    ).one()
+    original_model, recorded = _load(row.report_model), _load(row.manifest)
+    program_id = int(row.program_id)
+    period = recorded_scope(recorded)
+    pinned = {
+        int(u["unit_id"]): int(u["finalized_revision_no"])
+        for u in recorded["units"]
+        if int(u["unit_id"]) != unit_id
+    }
+    model_ = _report(
+        conn,
+        program_id,
+        period,
+        pinned=pinned,
+        expected=set(recorded["expected_clos"]),
+        revision=int(recorded["report_revision"]),
+    )
+    again = manifest(conn, program_id, period, model_)
+    differences = reproduce(conn, program_id, period, model_, again)
+    if differences:
+        raise Conflict(
+            "The reissued report could not be reproduced from its recorded versions: "
+            + ", ".join(differences[:5])
+        )
+    stored_model = _reissued_model(model_, original_model, unit_id, course_id)
+    body = json.dumps(
+        {"report_model": stored_model, "manifest": again}, sort_keys=True, default=str
+    )
+    new_id = int(
+        conn.execute(
+            text(
+                "INSERT INTO program_report_snapshot (program_id, period_id,"
+                " methodology_version_id, finalized_by, finalized_at, report_model, manifest,"
+                " content_sha256, reissue_of_finalized_at, reissue_note) VALUES (:p, :pe, :m,"
+                " :u, UTC_TIMESTAMP(6), :rm, :mf, :h, :was, :note)"
+            ),
+            {
+                "p": program_id,
+                "pe": period.id,
+                "m": row.methodology_version_id,
+                "u": row.finalized_by,
+                "rm": json.dumps(stored_model, default=str),
+                "mf": json.dumps(again, default=str),
+                "h": hashlib.sha256(body.encode()).digest(),
+                "was": row.finalized_at,
+                "note": REISSUE_NOTE,
+            },
+        ).lastrowid
+    )
+    for u in again["units"]:
+        conn.execute(
+            text(
+                "INSERT INTO snapshot_reporting_unit (snapshot_id, reporting_unit_id)"
+                " VALUES (:s, :u)"
+            ),
+            {"s": new_id, "u": u["unit_id"]},
+        )
+    return new_id
+
+
+def delete_reissued(conn: Connection, snapshot_id: int) -> None:
+    """Delete the original of a reissued snapshot (AC-16.6). Refused by its trigger outside
+    the purge transaction."""
+    conn.execute(text("DELETE FROM program_report_snapshot WHERE id = :s"), {"s": snapshot_id})

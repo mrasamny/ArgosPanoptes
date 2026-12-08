@@ -18,6 +18,9 @@ blp = Blueprint("health", __name__, url_prefix="/api/v1", description="Health")
 @blp.response(200, HealthResponse)
 @public
 def health() -> dict[str, Any]:
-    """Liveness and database reachability. Reveals no data."""
+    """Liveness, database reachability, and whether users are admitted (the restore gate,
+    architecture §9.1). Reveals no data."""
     result = check(current_app.config["ARGOS_ENGINE"])
-    return {"status": "ok" if result["purge_guard"] == "ok" else "alert", **result}
+    admitted = bool(current_app.config["ARGOS_GATE"].open)
+    ok = result["purge_guard"] == "ok" and admitted
+    return {"status": "ok" if ok else "alert", "users_admitted": admitted, **result}

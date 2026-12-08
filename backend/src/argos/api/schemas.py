@@ -81,3 +81,4 @@ class HealthResponse(Schema):
     status = fields.String(required=True)
     database = fields.String(required=True)
     purge_guard = fields.String(required=True)
+    users_admitted = fields.Boolean(required=True)

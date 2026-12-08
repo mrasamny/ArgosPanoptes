@@ -62,7 +62,7 @@ def register(app: Flask) -> None:
 
     @app.errorhandler(ServiceError)
     def _service_error(err: ServiceError) -> Response:
-        return problem(err.status, err.detail)
+        return problem(err.status, err.detail, **({"code": err.code} if err.code else {}))
 
     @app.errorhandler(HTTPException)
     def _http_error(err: HTTPException) -> Response:

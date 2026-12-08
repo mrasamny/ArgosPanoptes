@@ -60,3 +60,8 @@ class Created(Schema):
     """The id of a created record (shared, so the OpenAPI document has one schema)."""
 
     id = fields.Integer(required=True)
+
+
+def protocol() -> Any:
+    """The purge protocol (`ops.protocol.Protocol`), or None where it is not configured."""
+    return current_app.config.get("ARGOS_PROTOCOL")

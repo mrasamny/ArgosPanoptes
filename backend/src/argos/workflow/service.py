@@ -34,6 +34,7 @@ from argos.access.scope import covers
 from argos.audit import service as audit
 from argos.db.revision import versioning
 from argos.errors import Conflict, Invalid, NotFound
+from argos.evidence import purge
 from argos.mapping import service as mapping
 from argos.sections import service as sections
 
@@ -174,6 +175,7 @@ def submit(conn: Connection, ctx: Context, unit_id: int, note: str | None) -> st
             if row.status != "not_required"
             else "This section's assessment is marked not required."
         )
+    purge.require_not_held(conn, unit_id)
     blocking = [i for i in mapping.checklist(conn, unit_id) if i["severity"] == "blocking"]
     if blocking:
         raise Conflict(" ".join(i["message"] for i in blocking))
@@ -723,3 +725,27 @@ def units_status(conn: Connection, unit_ids: list[int]) -> dict[int, str]:
             {"ids": unit_ids},
         ).all()
     }
+
+
+# --- The BR-R08 purge (database design §7.2, §7.3) ------------------------------------------
+
+
+def clear_unit_text(conn: Connection, unit_id: int) -> None:
+    """Inside the purge transaction: clear the unit's own reasons and comments, which could
+    quote its statistics (REV-020 DB-001-02). The finalized cycles' triggers allow this only
+    while the purge guard is present. The events themselves, and their audit records, stay."""
+    conn.execute(
+        text(
+            "UPDATE assessment_event e JOIN unit_assessment ua ON ua.id = e.unit_assessment_id"
+            " SET e.comment = NULL WHERE ua.reporting_unit_id = :u AND e.comment IS NOT NULL"
+        ),
+        {"u": unit_id},
+    )
+    conn.execute(
+        text(
+            "UPDATE unit_assessment SET status_reason = NULL, reopen_reason = NULL"
+            " WHERE reporting_unit_id = :u"
+            " AND (status_reason IS NOT NULL OR reopen_reason IS NOT NULL)"
+        ),
+        {"u": unit_id},
+    )

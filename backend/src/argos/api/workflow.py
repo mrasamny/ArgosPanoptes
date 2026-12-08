@@ -14,12 +14,14 @@ from typing import Any
 from flask import g
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields, validate
+from sqlalchemy import Connection
 
 from argos.access.policy import authorize
-from argos.api.common import actor, engine, request_id
+from argos.api.common import actor, engine, protocol, request_id
 from argos.api.security import requires
 from argos.errors import Conflict, Forbidden, NotFound
 from argos.findings import service as findings
+from argos.ops import purge, status
 from argos.sections import service as sections
 from argos.workflow import service as workflow
 
@@ -266,4 +268,52 @@ def my_tasks() -> list[dict[str, Any]]:
                     "count": flagged,
                 }
             )
+        out.extend(_operations_tasks(conn))
         return out
+
+
+CORRECTION_TEXT = {
+    purge.AWAITING_RECEIPT: "The section is hidden from all results. The correction is protected"
+    " once the off-server copy is confirmed, normally within 15 minutes.",
+    purge.AWAITING_LOCAL_WRITE: "The section is hidden from all results. The correction could"
+    " not be recorded on this server yet; an Administrator has been alerted.",
+}
+"""UI design §7.5: the text for each state the server reports."""
+
+
+def _operations_tasks(conn: Connection) -> list[dict[str, Any]]:
+    """Corrections not yet recorded, for their submitter and Administrators; system alerts,
+    for Administrators (UI design §5.3, §7.5). The task list is the only notification
+    channel (AC-27.7)."""
+    principal = g.principal
+    out = []
+    for c in purge.pending(conn, protocol()):
+        if c["requested_by"] != principal.user_id and not principal.is_administrator:
+            continue
+        out.append(
+            {
+                "kind": "correction",
+                "text": f"{c['label']} ({c['term_name']}): correction not yet recorded",
+                "link": f"/assessments/{c['unit_id']}",
+                "unit_id": c["unit_id"],
+                "detail": CORRECTION_TEXT[c["state"]],
+                "due": None,
+                "overdue": bool(c["alert"]),
+                "count": None,
+            }
+        )
+    if principal.is_administrator:
+        for alert in status.system(conn, protocol())["alerts"]:
+            out.append(
+                {
+                    "kind": "system_alert",
+                    "text": alert,
+                    "link": "/admin/system",
+                    "unit_id": None,
+                    "detail": None,
+                    "due": None,
+                    "overdue": True,
+                    "count": None,
+                }
+            )
+    return out

@@ -86,6 +86,12 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "the purge ledger needs no database or web framework (architecture §9.1)"
+type = "forbidden"
+source_modules = ["argos.ledger"]
+forbidden_modules = ["flask", "flask_smorest", "sqlalchemy", "marshmallow"]
+
+[[tool.importlinter.contracts]]
 name = "only api handles HTTP: Flask is imported by api and the app factory only"
 type = "forbidden"
 source_modules = [
@@ -102,7 +108,11 @@ type = "layers"
 containers = ["argos"]
 layers = [
     "api",
-    "workflow | findings | ops",
+    # ops completes the purge at startup and on each receipt (architecture §9.1, step 3),
+    # which reissues snapshots (workflow) and clears findings (findings), so it sits above
+    # them (I-10 report §5).
+    "ops",
+    "workflow | findings",
     "reporting",
     "resolution",
     "mapping",
@@ -114,5 +124,7 @@ layers = [
     # record in the same transaction (architecture §5.1 rules), so it sits below them all.
     "audit",
     "db",
-    "engine",
+    # The purge ledger works on files only, so staging can check a chain without the
+    # application (architecture §9.1).
+    "engine | ledger",
 ]
