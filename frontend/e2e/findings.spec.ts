@@ -55,7 +55,9 @@ test("a Director records a finding and exports the program's package, accessibly
   await signIn(other, director);
   await other.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).click();
   await other.getByLabel("Term").selectOption({ label: termName });
+  // Wait for each filter to take effect, as the report journey does: the address keeps them.
   await other.getByRole("radio", { name: /Preliminary/ }).click();
+  await expect(other.getByRole("radio", { name: /Preliminary/ })).toBeChecked();
   await other.getByLabel("Program").selectOption({ index: 1 });
   await expect(other.getByRole("heading", { name: /Program report .* PRELIMINARY/ })).toBeVisible();
   const card = other.getByRole("article").filter({ has: other.getByRole("heading", { name: /^PLO 1 / }) });
