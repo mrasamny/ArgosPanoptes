@@ -79,6 +79,30 @@ const MAPPINGS = {
 const EVIDENCE = { instruments: [], declaration: null, withheld: [] };
 const CHECKLIST = [{ code: "clo_unmapped", severity: "warning", step: "mapping", message: "CLO 2 has no evidence in this section." }];
 
+const WORKFLOW = {
+  unit_id: 81,
+  cycle_no: 1,
+  status: "in_progress",
+  assignee: null,
+  assignee_id: null,
+  submitted_by: null,
+  submitted_at: null,
+  submitted_note: null,
+  finalized_by: null,
+  finalized_at: null,
+  returned: null,
+  reopened: null,
+  pending_assignment: false,
+  fallback: false,
+  can_submit: true,
+  can_return: false,
+  can_finalize: false,
+  finalize_note: null,
+  can_reopen: false,
+  can_reassign: false,
+  history: [],
+};
+
 function routes(extra: FakeRoute[] = []): FakeRoute[] {
   return [
     signedIn,
@@ -86,6 +110,7 @@ function routes(extra: FakeRoute[] = []): FakeRoute[] {
     { method: "GET", path: "/api/v1/units/81/evidence", status: 200, body: EVIDENCE },
     { method: "GET", path: "/api/v1/units/81/mappings", status: 200, body: MAPPINGS },
     { method: "GET", path: "/api/v1/units/81/checklist", status: 200, body: CHECKLIST },
+    { method: "GET", path: "/api/v1/units/81/workflow", status: 200, body: WORKFLOW },
     ...extra,
   ];
 }
@@ -249,7 +274,7 @@ describe("review and submit (AC-20.1; UI design §6.6 – §6.8)", () => {
     stubFetch(routes());
     renderAt("/assessments/81?step=submit");
     expect(await screen.findByText("Nothing blocks submission. 1 warning.")).toBeInTheDocument();
-    expect(screen.getByText("Submitting for review is not available yet.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Submit for review" })).toBeEnabled();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Go to mapping" }));
     expect(await screen.findByRole("heading", { name: "2 Mapping" })).toBeInTheDocument();

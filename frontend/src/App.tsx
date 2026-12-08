@@ -31,6 +31,8 @@ const SectionsPage = lazy(() => import("./sections/SectionsPage").then((m) => ({
 const SectionDetailPage = lazy(() => import("./sections/SectionDetailPage").then((m) => ({ default: m.SectionDetailPage })));
 const AssessmentsPage = lazy(() => import("./assessments/AssessmentsPage").then((m) => ({ default: m.AssessmentsPage })));
 const WorkspacePage = lazy(() => import("./assessments/WorkspacePage").then((m) => ({ default: m.WorkspacePage })));
+const ReviewQueuePage = lazy(() => import("./assessments/ReviewQueuePage").then((m) => ({ default: m.ReviewQueuePage })));
+const SnapshotPage = lazy(() => import("./reports/SnapshotPage").then((m) => ({ default: m.SnapshotPage })));
 const ConfirmationsPage = lazy(() => import("./curriculum/ConfirmationsPage").then((m) => ({ default: m.ConfirmationsPage })));
 
 export function makeQueryClient() {
@@ -120,6 +122,10 @@ export function AppRoutes() {
           <Route path="/assessments" element={<AreaOnly area="assessments" />}>
             <Route index element={<AssessmentsPage />} />
           </Route>
+          {/* The review queue: Directors, and Administrators for the BR-R15 fallback. */}
+          <Route path="/assessments/review" element={<Lazy />}>
+            <Route index element={<ReviewQueuePage />} />
+          </Route>
           {/* A unit's workspace is also opened by Administrators (correction) and Directors (read),
               from the section page; the server decides (AC-03.1). */}
           <Route path="/assessments/:unit" element={<Lazy />}>
@@ -127,6 +133,7 @@ export function AppRoutes() {
           </Route>
           <Route path="/reports" element={<AreaOnly area="reports" />}>
             <Route index element={<ReportsPage />} />
+            <Route path="snapshots/:snapshot" element={<SnapshotPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

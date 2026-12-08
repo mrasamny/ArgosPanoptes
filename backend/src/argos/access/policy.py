@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from argos.access.model import (
+    AssessmentResource,
     CourseReportResource,
     CourseResource,
     Principal,
@@ -114,7 +115,7 @@ def _section_evidence_view(principal: Principal, resource: Any) -> bool:
         return False
     if principal.is_administrator:
         return True
-    if principal.user_id in resource.instructor_ids:
+    if principal.user_id in resource.readers:
         return True
     program = resource.responsible_program
     return program is not None and covers(principal, program, "director", "manage")
@@ -127,7 +128,7 @@ def _unit_evidence_import(principal: Principal, resource: Any) -> bool:
     §5.2.1). Every write is audited. Directors do not import evidence (they return it)."""
     if not isinstance(resource, SectionResource):
         return False
-    return principal.is_administrator or principal.user_id in resource.instructor_ids
+    return principal.is_administrator or principal.user_id in resource.writers
 
 
 @rule("unit.mapping.edit")
@@ -138,7 +139,7 @@ def _unit_mapping_edit(principal: Principal, resource: Any) -> bool:
     (they may return the assessment for revision)."""
     if not isinstance(resource, SectionResource):
         return False
-    return principal.is_administrator or principal.user_id in resource.instructor_ids
+    return principal.is_administrator or principal.user_id in resource.writers
 
 
 @rule("assessment.list")
@@ -288,7 +289,7 @@ def _section_read(principal: Principal, resource: Any) -> bool:
     curriculum includes the course (P, r); the section's instructors (S)."""
     if not isinstance(resource, SectionResource):
         return False
-    if principal.is_administrator or principal.user_id in resource.instructor_ids:
+    if principal.is_administrator or principal.user_id in resource.readers:
         return True
     programs = resource.curriculum_programs + (
         (resource.responsible_program,) if resource.responsible_program else ()
@@ -364,3 +365,100 @@ def _report_course_full(principal: Principal, resource: Any) -> bool:
         return True
     program = resource.responsible_program
     return program is not None and covers(principal, program, "director", "manage")
+
+
+# --- Workflow (architecture §7: submit, return, finalize, reopen, reassign; BR-R15; I-8) ----
+
+
+def _responsible_director(principal: Principal, section: SectionResource) -> bool:
+    """R: a Director with manage scope over the course's responsible program. None while the
+    course is pending assignment (AC-06.5)."""
+    program = section.responsible_program
+    return program is not None and covers(principal, program, "director", "manage")
+
+
+@rule("assessment.submit")
+def _assessment_submit(principal: Principal, resource: Any) -> bool:
+    """Submit: the unit's instructors, or the user it was reassigned to (S). Administrators
+    and Directors do not submit others' work (AC-27.2)."""
+    return isinstance(resource, SectionResource) and principal.user_id in resource.writers
+
+
+@rule("assessment.return")
+def _assessment_return(principal: Principal, resource: Any) -> bool:
+    """Return for revision (AC-27.2): a Director of the responsible program (R), or an
+    Administrator in the BR-R15 fallback, when no Director other than the submitter can act
+    (D-131). Nobody while the course is pending assignment."""
+    if not isinstance(resource, AssessmentResource):
+        return False
+    if resource.section.responsible_program is None:
+        return False
+    if _responsible_director(principal, resource.section):
+        return True
+    return principal.is_administrator and not resource.other_directors
+
+
+@rule("assessment.finalize")
+def _assessment_finalize(principal: Principal, resource: Any) -> bool:
+    """Finalize (BR-R15; AC-27.3, AC-27.8): a Director of the responsible program who did not
+    submit it; an Administrator only when no such Director can act. Nobody while the course
+    is pending assignment (AC-06.5)."""
+    if not isinstance(resource, AssessmentResource):
+        return False
+    if resource.section.responsible_program is None:
+        return False
+    if principal.user_id == resource.submitted_by:
+        return False
+    if _responsible_director(principal, resource.section):
+        return True
+    return principal.is_administrator and not resource.other_directors
+
+
+@rule("assessment.reopen")
+def _assessment_reopen(principal: Principal, resource: Any) -> bool:
+    """Reopen a finalized assessment: a Director of the responsible program, or an
+    Administrator, who may also reopen one whose course has returned to pending (AC-27.4,
+    AC-06.5)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    return principal.is_administrator or _responsible_director(principal, resource)
+
+
+@rule("assessment.reassign")
+def _assessment_reassign(principal: Principal, resource: Any) -> bool:
+    """Reassign: Administrator (I), or a Director with manage scope over a program whose
+    curriculum includes the course (P; AC-27.6)."""
+    if not isinstance(resource, SectionResource):
+        return False
+    return principal.is_administrator or any(
+        covers(principal, p, "director", "manage") for p in resource.curriculum_programs
+    )
+
+
+@rule("workflow.tasks")
+def _workflow_tasks(principal: Principal, _resource: Any) -> bool:
+    """Every signed-in user has a task list; it holds only their own actions (AC-27.7)."""
+    return True
+
+
+@rule("report.program.finalize")
+def _report_program_finalize(principal: Principal, resource: Any) -> bool:
+    """Finalize a program report: a Director with manage scope over the program (P).
+    Administrators read program reports but do not finalize them (architecture §7)."""
+    return isinstance(resource, ProgramPosition) and covers(principal, resource, "director")
+
+
+@rule("assessment.finalize.request")
+def _assessment_finalize_request(principal: Principal, resource: Any) -> bool:
+    """Ask to finalize: anyone who may read the section. The view then refuses a course
+    pending assignment with the reason, for every user (AC-06.5), and applies
+    `assessment.finalize` with an explanation (UI design §8.2). A section the caller may not
+    read is refused like any other (AC-03.1)."""
+    return _section_read(principal, resource) or _section_evidence_view(principal, resource)
+
+
+@rule("assessment.queue")
+def _assessment_queue(principal: Principal, _resource: Any) -> bool:
+    """The review queue: every signed-in user may ask; it lists only assessments the caller
+    may return or finalize, and an Administrator's fallback cases."""
+    return True

@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Document | `docs/architecture/ARCHITECTURE.md` |
-| Version | 1.1 (approved; amended by D-103) |
+| Version | 1.2 (approved; amended by D-103 and D-131) |
 | Date | 2026-11-29 |
 | Phase | Phase 4 — System Architecture (`CLAUDE.md` numbering, D-054) |
 | Author | Claude Code (development agent) |
 | Baseline | SRS v1.6; methodology M-1.0; integration feasibility v1.0; decisions D-001 – D-103 |
-| Status | **Approved by the owner (D-101), 2026-11-29.** Phase 4 is complete. Q-69 – Q-76 answered or superseded (D-093 – D-100); revised for REV-015 – REV-019. The owner approved without a further follow-up review of v0.13. Changes now require owner approval. Amended by D-103 (binary log off, §17.3). |
+| Status | **Approved by the owner (D-101), 2026-11-29.** Phase 4 is complete. Q-69 – Q-76 answered or superseded (D-093 – D-100); revised for REV-015 – REV-019. The owner approved without a further follow-up review of v0.13. Changes now require owner approval. Amended by D-103 (binary log off, §17.3) and D-131 (Administrator return in the fallback, §7). |
 | ADRs | `docs/decisions/ADR-001` – `ADR-012` |
 
 ## 1. Scope of This Document
@@ -252,7 +252,7 @@ The read-only Director and the stakeholder columns are read-only grants of the s
 | Sections, section groups, instructor assignment, "not required" | I | P | r | r (S) | US-11 |
 | Instruments, components, evidence import, component→CLO mapping, preview | Correct only (audited, spec §5.2.1) | — (may return for revision) | — | S | US-12 – US-20; AC-27.2 |
 | Submit a section assessment | — | — | — | S | US-27 |
-| Return, finalize or reopen a section assessment | Reopen; finalize only as fallback (BR-R15) | R (not if self-submitted) | — | — | BR-R15; AC-27.3, AC-27.8 |
+| Return, finalize or reopen a section assessment | Reopen; finalize or return only as fallback (BR-R15; D-131) | R (finalize: not if self-submitted) | — | — | BR-R15; AC-27.3, AC-27.8; D-131 |
 | Reassign a section's assessment | I | P | — | — | AC-27.6 |
 | Section reports: full detail, including N < 5 datasets | I | R | — | S | BR-R09; D-035 |
 | Course reports | I | P; full detail if R, otherwise course-level aggregates | r (course level, restricted viewer) | S's course (aggregates and anonymized comparisons) | AC-03.2, AC-29.4 |
@@ -1084,6 +1084,7 @@ NFR-SEC-002 still requires encryption at rest.
 | 0.13 | 2026-11-29 | Revised for REV-019 (ARCH-005):<br/>- ledger records get a plaintext envelope (sequence, type, purge ID, hash of the previous file) around an authenticated-encrypted payload, so staging checks the chain without a key; the receipt claims only what staging can check;<br/>- the ledger key is a symmetric host key, also in the offline recovery kit (ADR-012 corrected);<br/>- a temporary, expiring, write-only restore key for the restore after production loss. |
 | 1.0 | 2026-11-29 | Approved by the owner (D-101). Content unchanged from v0.13 apart from status and references. ADR-001 – ADR-012 accepted. |
 | 1.1 | 2026-11-29 | Amended by owner decision D-103 (Q-77 (c), Phase 5): the MySQL binary log is off, replacing binary-log encryption (§17.3; ADR-012). |
+| 1.2 | 2026-12-07 | Amended by owner decision D-131 (I-8): an Administrator in the BR-R15 fallback may return an assessment for revision as well as finalize it (§7). |
 
 
 ## Appendix A. Sources for the OIDC Finding (accessed 2026-11-29)

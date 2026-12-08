@@ -1,11 +1,15 @@
 """Create a synthetic course with two CLOs and three sections for the end-to-end evidence and
 mapping journeys, and print "username unit_a unit_b other_unit".
 
+With --workflow (I-8), the course is also in a synthetic program's curriculum with that
+program responsible for it, and a Director with manage scope over the program is created;
+the output then ends with the Director's username.
+
 The instructor teaches sections 01 and 02 (units a and b); another synthetic instructor
 teaches section 03, whose evidence the first must not reach (AC-03.1).
 
 Usage (development stack only):
-    python tools/e2e_section.py PASSWORD
+    python tools/e2e_section.py PASSWORD [--workflow]
 
 Synthetic data only. Never run against staging or production.
 """
@@ -20,6 +24,7 @@ from datetime import date
 
 from sqlalchemy import create_engine, text
 
+from argos.access import assignments
 from argos.audit import service as audit
 from argos.config import database_url
 from argos.curriculum import courses, outcomes
@@ -35,13 +40,14 @@ def main() -> None:
     if os.environ.get("ARGOS_ENV") not in {"development", "test"}:
         sys.exit("refusing to run outside development or test")
     password = sys.argv[1]
+    workflow = "--workflow" in sys.argv[2:]
     tag = secrets.token_hex(3).upper()
     engine = create_engine(database_url("app"))
     actor = audit.SYSTEM
     rid = str(uuid.uuid4())
     with engine.begin() as conn:
         users = []
-        for role in ("Instructor", "Other Instructor"):
+        for role in ("Instructor", "Other Instructor", *(("Director",) if workflow else ())):
             username = f"e2e-inst-{secrets.token_hex(4)}"
             identity.create_local_user(
                 conn,
@@ -57,11 +63,19 @@ def main() -> None:
             users.append((username, int(uid)))
         octx = org.Context(actor, rid)
         college = org.create_unit(
-            conn, octx, unit_type="college", code=f"E2E{tag}", name=f"E2E College {tag}",
+            conn,
+            octx,
+            unit_type="college",
+            code=f"E2E{tag}",
+            name=f"E2E College {tag}",
             parent_id=None,
         )
         dept = org.create_unit(
-            conn, octx, unit_type="department", code=f"E2D{tag}", name=f"E2E Dept {tag}",
+            conn,
+            octx,
+            unit_type="department",
+            code=f"E2D{tag}",
+            name=f"E2E Dept {tag}",
             parent_id=college,
         )
         term = terms.create_term(
@@ -76,6 +90,27 @@ def main() -> None:
             sequence=secrets.randbelow(10**8) + 5 * 10**8,
             submission_deadline=None,
         )
+        program = None
+        if workflow:
+            program = org.create_program(
+                conn,
+                octx,
+                code=f"EP{tag}",
+                name=f"E2E Program {tag}",
+                level="undergraduate",
+                owning_unit_id=dept,
+            )
+            assignments.add(
+                conn,
+                actor=actor,
+                request_id=rid,
+                now=utcnow(),
+                user_id=users[2][1],
+                role="director",
+                access="manage",
+                scope_type="program",
+                program_id=program,
+            )
     course = courses.create_course(
         engine,
         CurriculumContext(actor, rid),
@@ -87,8 +122,8 @@ def main() -> None:
             "owning_unit_id": dept,
             "first_effective_term_id": term,
         },
-        [],
-        None,
+        [courses.Inclusion(program, term, "required")] if program else [],
+        program,
         is_administrator=True,
         may_manage_program=lambda _p: True,
     )
@@ -105,12 +140,18 @@ def main() -> None:
         sctx = sections.Context(actor, rid)
         for number, (_, uid) in (("01", users[0]), ("02", users[0]), ("03", users[1])):
             section_id = sections.create_section(
-                conn, sctx, course_id=course, term_id=term, section_number=number, crn=None,
-                canvas_section_id=None, instructor_ids=[uid],
+                conn,
+                sctx,
+                course_id=course,
+                term_id=term,
+                section_number=number,
+                crn=None,
+                canvas_section_id=None,
+                instructor_ids=[uid],
             )
             units.append(sections.reporting_unit_of(conn, section_id=section_id))
     engine.dispose()
-    print(users[0][0], *units)
+    print(users[0][0], *units, *((users[2][0],) if workflow else ()))
 
 
 if __name__ == "__main__":

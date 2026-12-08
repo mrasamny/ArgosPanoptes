@@ -41,6 +41,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assessments/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The review queue for a term with its sessions, or for every open term (UI design
+         *     §8.1).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description A term; omitted: every term not closed */
+                    term?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QueueItem"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit": {
         parameters: {
             query?: never;
@@ -2357,6 +2401,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Periods a program report can be finalized for: one term with none or some of its
+         *     sessions (multi-term reports are post-MVP, CAL-012).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["_ReportPeriod"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/programs/{program_id}": {
         parameters: {
             query?: never;
@@ -2409,6 +2493,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/programs/{program_id}/finalization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * What finalizing the program report for the period would include (UI design §11.7).
+         *     Section names are listed only for a caller who may finalize it.
+         */
+        get: {
+            parameters: {
+                query: {
+                    period: number;
+                };
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinalizationPreview"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/programs/{program_id}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * The program's finalized reports, newest first, each with its methodology version
+         *     and any reissue label (UI design §11.7; AC-28.3, AC-28.4).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SnapshotSummary"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /**
+         * Finalize the program report for a period: an immutable snapshot, stored only if it
+         *     reproduces from its manifest (AC-28.1, AC-28.2).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    program_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FinalizeBody"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SnapshotSummary"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/scope": {
         parameters: {
             query?: never;
@@ -2441,6 +2647,94 @@ export interface paths {
                     };
                 };
                 422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/snapshots/{snapshot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * A finalized report as it was finalized, with names as they were then (AC-04.2),
+         *     filtered for the caller like any report (BR-R09).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    snapshot_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SnapshotDetail"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/snapshots/{snapshot_id}/reproduction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Re-run the snapshot from its manifest and report whether every result matches
+         *     exactly (architecture §10.4; AC-28.2).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    snapshot_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Reproduction"];
+                    };
+                };
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -3076,6 +3370,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's pending actions (AC-27.7; UI design §5). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Task"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/terms": {
         parameters: {
             query?: never;
@@ -3486,6 +3817,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finalize (BR-R15; AC-27.3, AC-27.8). A course pending assignment is refused for
+         *     everyone, naming the missing assignment (AC-06.5).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{unit_id}/instruments/{instrument_id}/mode": {
         parameters: {
             query?: never;
@@ -3799,6 +4174,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/units/{unit_id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reassign to another person, or to oneself, with a reason (AC-27.6). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReassignBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen with a reason; the finalized results stay official until it is finalized
+         *     again (AC-27.4; D-103 (a)).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReasonBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return for revision with a comment (AC-27.2). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CommentBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit for review (AC-27.2). Refused while the checklist has a blocking item. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NoteBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_CONTENT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{unit_id}/withheld": {
         parameters: {
             query?: never;
@@ -3842,6 +4404,47 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{unit_id}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: number;
+            };
+            cookie?: never;
+        };
+        /** The unit's status, history and the actions open to the caller (AC-27.1). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    unit_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowState"];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4539,6 +5142,9 @@ export interface components {
             code: string;
             description: string;
         };
+        CommentBody: {
+            comment: string;
+        };
         Commit: {
             instruments: components["schemas"]["CommitInstrument"][];
             revision_no: number;
@@ -4817,6 +5423,18 @@ export interface components {
             period_id: number | null;
             /** @default null */
             term_id: number | null;
+        };
+        FinalizationPreview: {
+            can_finalize: boolean;
+            included: components["schemas"]["_PreviewUnit"][];
+            not_included: components["schemas"]["_PreviewUnit"][];
+            not_required: number;
+            period: string;
+            period_id: number;
+            program_id: number;
+        };
+        FinalizeBody: {
+            period_id: number;
         };
         Framework: {
             id: number;
@@ -5143,6 +5761,10 @@ export interface components {
             count: number;
             value: string;
         };
+        NoteBody: {
+            /** @default null */
+            note: string | null;
+        };
         OneTimePassword: {
             one_time_password: string;
         };
@@ -5342,6 +5964,8 @@ export interface components {
             program: string;
             program_id: number;
             program_name: string;
+            /** @description active or discontinued (AC-04.2) */
+            program_status?: string;
             sessions: boolean;
             term: string;
             term_id: number;
@@ -5380,6 +6004,8 @@ export interface components {
         ProgressItem: {
             course_id: number;
             course_number: string;
+            /** @description The caller sees the section in full detail (a Director of the course's responsible program, an Administrator or its instructor; BR-R09) */
+            full_detail?: boolean;
             label: string;
             pending_assignment: boolean;
             reporting_unit_id: number;
@@ -5389,14 +6015,41 @@ export interface components {
             subject: string;
             unit_kind: string;
         };
+        QueueItem: {
+            can_finalize: boolean;
+            course_id: number;
+            course_title: string;
+            fallback: boolean;
+            finalize_note: string | null;
+            instructors: string[];
+            label: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            submitted_by: string | null;
+            submitted_by_you: boolean;
+            unit_id: number;
+            warnings: number;
+        };
+        ReasonBody: {
+            reason: string;
+        };
         ReasonCount: {
             count: number;
             reason: string;
+        };
+        ReassignBody: {
+            reason: string;
+            user_id: number;
         };
         ReportScope: {
             courses: components["schemas"]["_Option"][];
             programs: components["schemas"]["_Option"][];
             units: components["schemas"]["_Option"][];
+        };
+        Reproduction: {
+            differences: string[];
+            reproduces: boolean;
+            snapshot_id: number;
         };
         RequiredInput: {
             /**
@@ -5626,6 +6279,45 @@ export interface components {
             local: boolean;
             oidc: boolean;
         };
+        SnapshotDetail: {
+            /** @description Its outcome definitions or methodology differ from the newest finalized report's (AC-28.3) */
+            definitions_differ?: boolean;
+            /** Format: date-time */
+            finalized_at: string;
+            finalized_by: string;
+            id: number;
+            methodology_version: string;
+            /** @description It combines results read under several versions of a CLO's definition (AC-28.3) */
+            mixed_definitions?: boolean;
+            period: string;
+            period_id: number;
+            program_id: number;
+            reissue_note: string | null;
+            reissued: boolean;
+            report: components["schemas"]["ProgramReport"];
+            sha256: string;
+            /** @description Sections included */
+            units: number;
+        };
+        SnapshotSummary: {
+            /** @description Its outcome definitions or methodology differ from the newest finalized report's (AC-28.3) */
+            definitions_differ?: boolean;
+            /** Format: date-time */
+            finalized_at: string;
+            finalized_by: string;
+            id: number;
+            methodology_version: string;
+            /** @description It combines results read under several versions of a CLO's definition (AC-28.3) */
+            mixed_definitions?: boolean;
+            period: string;
+            period_id: number;
+            program_id: number;
+            reissue_note: string | null;
+            reissued: boolean;
+            sha256: string;
+            /** @description Sections included */
+            units: number;
+        };
         Status: {
             status: string;
         };
@@ -5656,6 +6348,17 @@ export interface components {
             mean_target: components["schemas"]["TargetValue"];
             observation_threshold: components["schemas"]["TargetValue"];
             percentage_target: components["schemas"]["TargetValue"];
+        };
+        Task: {
+            count: number | null;
+            detail: string | null;
+            /** Format: date */
+            due: string | null;
+            kind: string;
+            link: string;
+            overdue: boolean;
+            text: string;
+            unit_id: number | null;
         };
         Term: {
             academic_year: string;
@@ -5864,6 +6567,32 @@ export interface components {
         WithheldInput: {
             instrument_names: string[];
         };
+        WorkflowState: {
+            assignee: string | null;
+            assignee_id: number | null;
+            can_finalize: boolean;
+            can_reassign: boolean;
+            can_reopen: boolean;
+            can_return: boolean;
+            can_submit: boolean;
+            cycle_no: number;
+            /** @description No Director of the responsible program can finalize it */
+            fallback: boolean;
+            finalize_note: string | null;
+            /** Format: date-time */
+            finalized_at: string | null;
+            finalized_by: string | null;
+            history: components["schemas"]["_Event"][];
+            pending_assignment: boolean;
+            reopened: components["schemas"]["_Reopened"] | null;
+            returned: components["schemas"]["_Returned"] | null;
+            status: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            submitted_by: string | null;
+            submitted_note: string | null;
+            unit_id: number;
+        };
         _Breakdown: {
             attainment: string | null;
             attainment_display: string | null;
@@ -5963,6 +6692,18 @@ export interface components {
             n: number | null;
             suppressed?: string;
         };
+        _Event: {
+            actor: string;
+            comment: string | null;
+            cycle_no: number;
+            from_status: string;
+            id: number;
+            /** @description transition or reassignment */
+            kind: string;
+            /** Format: date-time */
+            occurred_at: string;
+            to_status: string;
+        };
         _InstrumentShare: {
             components: number;
             course: string;
@@ -5999,6 +6740,32 @@ export interface components {
             title: string;
             trace: components["schemas"]["_TraceClo"][];
             withheld_sections: number;
+        };
+        _PreviewUnit: {
+            label: string;
+            pending_assignment: boolean;
+            reopened?: boolean;
+            status: string;
+            unit_id: number;
+        };
+        _Reopened: {
+            by: string | null;
+            reason: string | null;
+            /** Format: date-time */
+            reopened_at: string | null;
+        };
+        _ReportPeriod: {
+            code: string;
+            id: number;
+            name: string;
+            sessions: boolean;
+            term_id: number;
+        };
+        _Returned: {
+            /** Format: date-time */
+            at: string;
+            by: string;
+            comment: string | null;
         };
         _SectionClo: {
             card: components["schemas"]["ResultCard"];
@@ -6037,6 +6804,8 @@ export interface components {
             code: string;
             course: string;
             course_id: number;
+            /** @description Versions of the CLO behind this result: more than one when its units were finalized under different definitions (AC-28.3) */
+            definitions?: number;
             n: number | null;
             restricted?: boolean;
             sections: components["schemas"]["_TraceSection"][];

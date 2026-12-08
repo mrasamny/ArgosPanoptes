@@ -610,7 +610,7 @@ Backend paths are under `tests/api/`; `test_reports.py` is abbreviated **R**. "U
 | AC-22.2, AC-30.3, AC-06.3, AC-23.1 – AC-23.3, AC-10.3, AC-10.4, AC-30.4 | Complete | R: `test_ac_22_2_30_3_shared_course_and_coverage` |
 | AC-09.3 | Complete | R: `test_ac_09_3_plo_reports_carry_framework_outcome_codes` |
 | AC-22.3, AC-29.1 | Part: official = finalized only; preliminary labelled | R: `test_ac_15_4_…` (official "not assessed" before finalization; preliminary 103/28); Unit: "filters by PLO and labels preliminary results" |
-| AC-21.5, AC-22.4 | Complete (mapping versions in the I-8 manifest) | Every report calls `outcome_result`; cards record methodology, configured values and evidence versions (R: `test_ac_24_1_…`, `test_ac_15_4_…`) |
+| AC-21.5, AC-22.4 | Complete (mapping versions in the I-8 manifest; see §5.9) | Every report calls `outcome_result`; cards record methodology, configured values and evidence versions (R: `test_ac_24_1_…`, `test_ac_15_4_…`) |
 | AC-25.3, AC-24.3, AC-26.3 – AC-26.5, AC-29.2, AC-29.3 | Complete | Unit: all three tests (CLOs listed without shares; diagnostic labelled; "observations"; limitations; filters; four charts each with a table); e2e: journey |
 | AC-03.4 | Re-run for every I-7 route | R: `test_report_access` (instructors have no program report; a stranger has no course or section report; the scope lists only what the caller may see) |
 | REV-037/REV-038 I7-001 (BR-R09: the diagnostic, across reports) | Complete | R: `test_i7_001_the_diagnostic_never_reveals_a_suppressed_clo` (both endpoints as the restricted Director), `test_i7_001_course_and_program_hide_the_same_clos` |
@@ -619,3 +619,40 @@ Backend paths are under `tests/api/`; `test_reports.py` is abbreviated **R**. "U
 | REV-037 I7-002 (MR-39: the diagnostic's evidence) | Complete | R: `test_i7_002_the_diagnostic_uses_only_evidence_that_reaches_the_plo` |
 | REV-037 I7-003 (BR-R05: official reports are stable) | Complete | R: `test_i7_003_a_later_discontinuation_does_not_change_an_official_report` |
 | NFR-USA-004 (I-7 screens) | axe-core: no violations | e2e: reports page, course report, expanded charts and tables |
+
+### 5.9 I-8 Workflow and Snapshots
+
+Backend paths are under `tests/api/`; `test_workflow.py` is abbreviated **W**. "Unit" is `frontend/src/assessments/workflow.test.tsx`; "e2e" is `frontend/e2e/workflow.spec.ts`. From I-8, official results in W come from the real workflow (submit, then finalize), not from setting the finalized state directly.
+
+| Criterion | Accepted at I-8 | Tests |
+|---|---|---|
+| AC-27.1 | Complete | W: `test_ac_27_1_27_2_submit_return_finalize_with_history` (five events, five audit records, no comment text in the audit); Unit: history in the review flow; e2e: history table |
+| AC-27.2 | Complete | W: as above (a Director cannot submit or change evidence; an Administrator cannot submit or return; return needs a comment; its first line on the instructor's task); Unit: "confirms, sends the note …", "returns with a required comment", "shows the Director's comment …" |
+| AC-27.3 | Complete | W: `test_ac_27_3_a_director_cannot_finalize_what_they_submitted`; Unit: "explains, instead of offering Finalize …" |
+| AC-27.5 | Complete | W: `test_ac_27_5_a_shared_course_has_one_workflow_per_section` (one cycle; both programs' official reports include it) |
+| AC-27.6 | Complete | W: `test_ac_27_6_reassigning_makes_the_assessment_the_assignees` |
+| AC-27.7 | Complete for the I-8 tasks (findings at I-9, corrections at I-10) | W: tasks in `test_ac_27_1_…`, `test_ac_27_6_…`, `test_ac_27_8_…`, `test_ac_06_5_…`; Unit: "lists the tasks …"; e2e: the instructor's and the Director's task lists |
+| AC-27.8, BR-R15 | Complete | W: `test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fallback` (Mathematics Director refused; department-level CS Director finalizes; Administrator refused while a Director can act, allowed when vacant or self-submitted; read-only Director refused; the eligible-Director query) |
+| AC-27.4 | Part: reopen with a reason, a new cycle, the finalized cycle kept, official results unchanged until refinalized (D-103 (a)); the BR-R08 exception is I-10 | W: `test_ac_27_4_and_16_4_reopening_creates_a_new_version_and_keeps_the_official_result` |
+| AC-28.1 | Complete | W: `test_ac_28_1_28_2_a_snapshot_is_immutable_and_reproduces_after_later_changes` (the preview; the manifest's terms, units, revisions, evidence, versions, methodology and exact values), `test_ac_28_1_a_period_spans_one_term` |
+| AC-28.2 | Complete | W: as above (after a PLO target, a PLO, CLO and mapping revision, a program rename and discontinuation, and a reopened and refinalized section: the model and hash unchanged, the UPDATE refused, `reproduces: true`), `test_ac_28_2_the_reproduction_check_detects_a_changed_result`; Unit: "shows the snapshot and runs the reproduction check" |
+| AC-28.3 | Complete | W: `test_ac_28_3_reports_under_different_definitions_are_labelled` |
+| AC-28.4 | Part: no update (trigger); reissue is I-10 | W: `test_ac_28_1_28_2_…` (UPDATE refused) |
+| AC-04.2 | Completed here | W: `test_ac_28_1_28_2_…` (the snapshot keeps the program's name and "active" after a rename and discontinuation) |
+| AC-06.5 | Completed here | W: `test_ac_06_5_no_one_finalizes_a_section_of_a_course_pending_assignment` |
+| AC-07.1, AC-08.4 | Completed here | W: `test_ac_28_1_28_2_…` (PLO and CLO revised from Spring; the Fall snapshot reproduces) |
+| AC-11.5 | Completed here | W: `test_ac_11_5_progress_lists_every_status`; the progress view's status and course filters |
+| AC-16.4 | Completed here | W: `test_ac_27_4_and_16_4_…` (a write to a finalized assessment refused; after reopening, a new evidence version) |
+| AC-18.2 | Completed here | W: `test_ac_18_2_mode_change_is_refused_once_submitted_and_allowed_when_returned` |
+| AC-22.3, AC-29.1 | Completed here | W: `test_ac_27_1_…` (official "not assessed" until finalized; the section report labelled official and included), `test_ac_27_4_…` (official and preliminary differ while reopened) |
+| AC-24.4 | Completed here | W: `test_ac_28_1_28_2_…` (the snapshot keeps the target at finalization; the live report shows the later PLO target) |
+| AC-22.4 | Completed (mapping versions in the manifest) | W: `test_ac_28_1_28_2_…` |
+| NFR-TST-001 property 9 ("changes after finalization alter nothing") | System level: the snapshot reproduces after later changes | W: `test_ac_28_1_28_2_…` |
+| AC-03.1, AC-03.3, AC-03.4 | Re-run for every I-8 operation | W: refusals throughout; `test_admin_reference.py`: workflow and program-report finalization are Director actions in the AC-03.3 sweep, and every other write still refuses non-Administrators |
+| AC-34.1 | Part: every workflow transition and reassignment, and program report finalization | Audit assertions in W |
+| NFR-USA-004 (I-8 screens) | axe-core: no violations | e2e: Home with tasks, the submit dialog, the submitted workspace, the review queue, the finalize dialog, the history |
+| REV-041 I8-001 (AC-28.2: reproduction after a period edit) | Complete | W: `test_i8_001_reproduction_uses_the_recorded_scope_after_the_period_changes` |
+| REV-041 I8-002 (BR-R09, D-129: snapshots and live reports) | Complete | W: `test_i8_002_an_older_snapshot_and_todays_course_report_hide_the_same_courses` |
+| REV-041 I8-003 (AC-28.3: replacements and combined versions) | Complete | W: `test_i8_003_a_replaced_plo_and_combined_clo_versions_are_labelled` |
+| REV-042 I8-004 (AC-28.1: period name as finalized) | Complete | W: `test_i8_004_a_renamed_period_keeps_the_finalized_name` |
+| D-131 (BR-R15: Administrator return in the fallback) | Complete | W: `test_ac_27_8_responsible_program_directors_finalize_and_the_administrator_fallback`, `test_ac_06_5_no_one_finalizes_a_section_of_a_course_pending_assignment` |

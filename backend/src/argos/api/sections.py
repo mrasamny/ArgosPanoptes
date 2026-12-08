@@ -194,6 +194,13 @@ class ProgressItem(Schema):
     section_id = fields.Integer(allow_none=True, required=True)
     section_group_id = fields.Integer(allow_none=True, required=True)
     status = fields.String(required=True)
+    full_detail = fields.Boolean(
+        dump_default=False,
+        metadata={
+            "description": "The caller sees the section in full detail (a Director of the"
+            " course's responsible program, an Administrator or its instructor; BR-R09)"
+        },
+    )
 
 
 class SectionImportRow(Schema):
@@ -377,7 +384,7 @@ def progress(args: dict[str, Any]) -> list[dict[str, Any]]:
                 else sections.group_position(conn, item["section_group_id"])
             )
             if _may("section.read", position):
-                out.append(item)
+                out.append({**item, "full_detail": _may("section.evidence.view", position)})
     return out
 
 

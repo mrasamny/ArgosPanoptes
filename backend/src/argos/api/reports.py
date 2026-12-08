@@ -18,13 +18,15 @@ from sqlalchemy import Connection, bindparam, text
 from argos.access import positions
 from argos.access.model import CourseReportResource
 from argos.access.policy import authorize
-from argos.api.common import engine
+from argos.api.common import actor, engine, request_id
 from argos.api.security import requires
 from argos.errors import Forbidden, NotFound
 from argos.evidence import service as evidence
 from argos.reporting import reports, visibility
 from argos.resolution import service as resolution
 from argos.sections import service as sections
+from argos.workflow import service as workflow
+from argos.workflow import snapshots
 
 blp = Blueprint(
     "reports", __name__, url_prefix="/api/v1", description="Section, course and program reports"
@@ -334,6 +336,13 @@ class _TraceClo(_Brief):
     course = fields.String(required=True)
     shared_with = fields.List(fields.String(), required=True)
     restricted = fields.Boolean(dump_default=False)
+    definitions = fields.Integer(
+        dump_default=1,
+        metadata={
+            "description": "Versions of the CLO behind this result: more than one when its"
+            " units were finalized under different definitions (AC-28.3)"
+        },
+    )
     sections = fields.List(fields.Nested(_TraceSection), required=True)
 
 
@@ -384,6 +393,9 @@ class ProgramReport(_ScopeFields):
     program_id = fields.Integer(required=True)
     program = fields.String(required=True)
     program_name = fields.String(required=True)
+    program_status = fields.String(
+        dump_default="active", metadata={"description": "active or discontinued (AC-04.2)"}
+    )
     plos = fields.List(fields.Nested(_Plo), required=True)
     contributing_courses = fields.List(fields.Nested(_ContributingCourse), required=True)
     coverage_map = fields.List(fields.Nested(_MapCell), required=True)
@@ -448,11 +460,14 @@ def _hidden_courses(
     viewer: visibility.Viewer,
     query: dict[str, Any],
     known: dict[int, dict[str, Any]] | None = None,
+    extra: list[dict[str, Any]] | None = None,
 ) -> dict[int, str]:
     """The restricted courses hidden for this viewer in every report for the scope (D-129):
     computed over every program report the viewer may read, whatever the program's current
-    status: a discontinued program's report stays readable (REV-040). Administrators see
-    everything, so nothing is computed for them."""
+    status: a discontinued program's report stays readable (REV-040), and every finalized
+    report (snapshot) of the term the viewer may read, whatever its sessions setting or
+    basis, since an older snapshot can be combined with today's reports (REV-041 I8-002).
+    Administrators see everything, so nothing is computed for them."""
     if viewer.all_courses:
         return {}
     models = dict(known or {})
@@ -473,7 +488,20 @@ def _hidden_courses(
             for c in (p["card"].get("contribution") or {}).get("courses", [])
         }
     )
-    return visibility.consistent_hidden(list(models.values()), _viewer(conn, courses))
+    for snapshot_id, pid in snapshots.for_term(conn, int(query["term"])):
+        if authorize(g.principal, "report.program.view", positions.program(conn, pid)):
+            extra = [*(extra or []), snapshots.get(conn, snapshot_id)["model"]]
+    every = list(models.values()) + list(extra or [])
+    courses = sorted(
+        set(courses)
+        | {
+            int(c["course_id"])
+            for m in extra or []
+            for p in m["plos"]
+            for c in (p["card"].get("contribution") or {}).get("courses", [])
+        }
+    )
+    return visibility.consistent_hidden(every, _viewer(conn, courses))
 
 
 @blp.route("/reports/scope", methods=["GET"])
@@ -569,3 +597,168 @@ def get_program_report(query: dict[str, Any], program_id: int) -> dict[str, Any]
         viewer = _viewer(conn, courses)
         hidden = _hidden_courses(conn, viewer, query, {program_id: model})
         return visibility.program(model, viewer, hidden)
+
+
+# --- Program report finalization and snapshots (US-28; AC-28.1 – AC-28.4; I-8) ---------------
+
+
+class PeriodQuery(Schema):
+    period = fields.Integer(required=True)
+
+
+class FinalizeBody(Schema):
+    period_id = fields.Integer(required=True)
+
+
+class _ReportPeriod(Schema):
+    id = fields.Integer(required=True)
+    code = fields.String(required=True)
+    name = fields.String(required=True)
+    term_id = fields.Integer(required=True)
+    sessions = fields.Boolean(required=True)
+
+
+class _PreviewUnit(Schema):
+    unit_id = fields.Integer(required=True)
+    label = fields.String(required=True)
+    status = fields.String(required=True)
+    pending_assignment = fields.Boolean(required=True)
+    reopened = fields.Boolean(dump_default=False)
+
+
+class FinalizationPreview(Schema):
+    program_id = fields.Integer(required=True)
+    period_id = fields.Integer(required=True)
+    period = fields.String(required=True)
+    included = fields.List(fields.Nested(_PreviewUnit), required=True)
+    not_included = fields.List(fields.Nested(_PreviewUnit), required=True)
+    not_required = fields.Integer(required=True)
+    can_finalize = fields.Boolean(required=True)
+
+
+class SnapshotSummary(Schema):
+    id = fields.Integer(required=True)
+    program_id = fields.Integer(required=True)
+    period_id = fields.Integer(required=True)
+    period = fields.String(required=True)
+    finalized_at = fields.DateTime(required=True)
+    finalized_by = fields.String(required=True)
+    methodology_version = fields.String(required=True)
+    units = fields.Integer(required=True, metadata={"description": "Sections included"})
+    reissued = fields.Boolean(required=True)
+    reissue_note = fields.String(allow_none=True, required=True)
+    sha256 = fields.String(required=True)
+    mixed_definitions = fields.Boolean(
+        dump_default=False,
+        metadata={
+            "description": "It combines results read under several versions of a CLO's"
+            " definition (AC-28.3)"
+        },
+    )
+    definitions_differ = fields.Boolean(
+        dump_default=False,
+        metadata={
+            "description": "Its outcome definitions or methodology differ from the newest"
+            " finalized report's (AC-28.3)"
+        },
+    )
+
+
+class SnapshotDetail(SnapshotSummary):
+    report = fields.Nested(ProgramReport, required=True)
+
+
+class Reproduction(Schema):
+    snapshot_id = fields.Integer(required=True)
+    reproduces = fields.Boolean(required=True)
+    differences = fields.List(fields.String(), required=True)
+
+
+def _snapshot_program(snapshot_id: int, **_: Any) -> Any:
+    with engine().connect() as conn:
+        program_id = conn.execute(
+            text("SELECT program_id FROM program_report_snapshot WHERE id = :s"),
+            {"s": snapshot_id},
+        ).scalar_one_or_none()
+        return None if program_id is None else positions.program(conn, int(program_id))
+
+
+@blp.route("/reports/periods", methods=["GET"])
+@blp.response(200, _ReportPeriod(many=True))
+@requires("term.read")
+def report_periods() -> list[dict[str, Any]]:
+    """Periods a program report can be finalized for: one term with none or some of its
+    sessions (multi-term reports are post-MVP, CAL-012)."""
+    with engine().connect() as conn:
+        return snapshots.periods_for(conn)
+
+
+@blp.route("/reports/programs/<int:program_id>/finalization", methods=["GET"])
+@blp.arguments(PeriodQuery, location="query")
+@blp.response(200, FinalizationPreview)
+@requires("report.program.view", load=_program)
+def finalization_preview(query: dict[str, Any], program_id: int) -> dict[str, Any]:
+    """What finalizing the program report for the period would include (UI design §11.7).
+    Section names are listed only for a caller who may finalize it."""
+    with engine().connect() as conn:
+        position = positions.program(conn, program_id)
+        allowed = bool(authorize(g.principal, "report.program.finalize", position))
+        found = snapshots.preview(conn, program_id, query["period"])
+    if not allowed:
+        found["included"], found["not_included"] = [], []
+    return {**found, "can_finalize": allowed}
+
+
+@blp.route("/reports/programs/<int:program_id>/snapshots", methods=["POST"])
+@blp.arguments(FinalizeBody)
+@blp.response(201, SnapshotSummary)
+@requires("report.program.finalize", load=_program)
+def finalize_program_report(body: dict[str, Any], program_id: int) -> dict[str, Any]:
+    """Finalize the program report for a period: an immutable snapshot, stored only if it
+    reproduces from its manifest (AC-28.1, AC-28.2)."""
+    snapshot_id = snapshots.finalize(
+        engine(), workflow.Context(actor(), request_id()), program_id, body["period_id"]
+    )
+    with engine().connect() as conn:
+        found = snapshots.get(conn, snapshot_id)
+    return {k: v for k, v in found.items() if k not in ("model", "manifest")}
+
+
+@blp.route("/reports/programs/<int:program_id>/snapshots", methods=["GET"])
+@blp.response(200, SnapshotSummary(many=True))
+@requires("report.program.view", load=_program)
+def program_snapshots(program_id: int) -> list[dict[str, Any]]:
+    """The program's finalized reports, newest first, each with its methodology version
+    and any reissue label (UI design §11.7; AC-28.3, AC-28.4)."""
+    with engine().connect() as conn:
+        return snapshots.list_snapshots(conn, program_id)
+
+
+@blp.route("/reports/snapshots/<int:snapshot_id>", methods=["GET"])
+@blp.response(200, SnapshotDetail)
+@requires("report.program.view", load=_snapshot_program)
+def get_snapshot(snapshot_id: int) -> dict[str, Any]:
+    """A finalized report as it was finalized, with names as they were then (AC-04.2),
+    filtered for the caller like any report (BR-R09)."""
+    with engine().connect() as conn:
+        found = snapshots.get(conn, snapshot_id)
+        model = found.pop("model")
+        found.pop("manifest")
+        courses = sorted(
+            {t["course_id"] for p in model["plos"] for t in p["trace"]}
+            | {u["course_id"] for u in model["units"]}
+        )
+        viewer = _viewer(conn, courses)
+        query = {"term": model["term_id"], "sessions": model["sessions"], "basis": "official"}
+        hidden = _hidden_courses(conn, viewer, query, extra=[model])
+        return {**found, "report": visibility.program(model, viewer, hidden)}
+
+
+@blp.route("/reports/snapshots/<int:snapshot_id>/reproduction", methods=["GET"])
+@blp.response(200, Reproduction)
+@requires("report.program.view", load=_snapshot_program)
+def snapshot_reproduction(snapshot_id: int) -> dict[str, Any]:
+    """Re-run the snapshot from its manifest and report whether every result matches
+    exactly (architecture §10.4; AC-28.2)."""
+    with engine().connect() as conn:
+        return snapshots.reproduction(conn, snapshot_id)

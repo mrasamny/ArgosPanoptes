@@ -178,7 +178,8 @@ def section_report(conn: Connection, unit_id: int, basis: str) -> dict[str, Any]
     units = [] if unit is None else [unit]
     reached, data, by_id = _evidence(conn, units)
     program_id = _responsible(conn, int(row.course_id))
-    clos = _clos(conn, [int(row.course_id)], term_id, report_revision(conn, units))
+    rev = report_revision(conn, units)
+    clos = _clos(conn, [int(row.course_id)], term_id, rev)
     names = _names(reached, by_id, clos)
     out = []
     reached_clos = {r.clo_id for r in reached}
@@ -189,7 +190,7 @@ def section_report(conn: Connection, unit_id: int, basis: str) -> dict[str, Any]
         ids = sorted({r.evidence_version_id for r in reached if r.clo_id == clo_id})
         result = calc.outcome_result(
             [data[i] for i in ids],
-            model.configuration(conn, term_id, clo_id=clo_id, program_id=program_id),
+            model.configuration(conn, term_id, clo_id=clo_id, program_id=program_id, revision=rev),
         )
         out.append(
             {
@@ -239,7 +240,8 @@ def course_report(
     terms = resolution.term_ids(conn, term_id, sessions)
     units = resolution.units(conn, terms, basis, course_ids=[course_id])
     reached, data, by_id = _evidence(conn, units)
-    clos = _clos(conn, [course_id], term_id, report_revision(conn, units))
+    rev = report_revision(conn, units)
+    clos = _clos(conn, [course_id], term_id, rev)
     names = _names(reached, by_id, clos)
     program_id = _responsible(conn, course_id)
     reached_clos = {r.clo_id for r in reached}
@@ -270,7 +272,7 @@ def course_report(
         if c.status != "active" and clo_id not in reached_clos:
             continue
         ids = sorted({r.evidence_version_id for r in reached if r.clo_id == clo_id})
-        cfg = model.configuration(conn, term_id, clo_id=clo_id, program_id=program_id)
+        cfg = model.configuration(conn, term_id, clo_id=clo_id, program_id=program_id, revision=rev)
         result = calc.outcome_result([data[i] for i in ids], cfg)
         breakdown = []
         for u in units:
@@ -327,7 +329,7 @@ def course_report(
 
 def _program(conn: Connection, program_id: int) -> Any:
     row = conn.execute(
-        text("SELECT id, code, name FROM program WHERE id = :p"), {"p": program_id}
+        text("SELECT id, code, name, status FROM program WHERE id = :p"), {"p": program_id}
     ).one_or_none()
     if row is None:
         raise NotFound("The program does not exist.")
@@ -394,7 +396,7 @@ def _mapped_clos(
     return out
 
 
-def _expected(conn: Connection, program_id: int, term_id: int) -> set[int]:
+def expected_clos(conn: Connection, program_id: int, term_id: int) -> set[int]:
     """CLOs the program designated as expected to produce evidence this term (AC-10.4)."""
     return {
         int(r.clo_id)
@@ -462,21 +464,35 @@ def _course_clo_n(
 
 
 def program_report(
-    conn: Connection, program_id: int, term_id: int, sessions: bool, basis: str
+    conn: Connection,
+    program_id: int,
+    term_id: int,
+    sessions: bool,
+    basis: str,
+    *,
+    terms: list[int] | None = None,
+    pinned: dict[int, int] | None = None,
+    expected: set[int] | None = None,
+    revision: int | None = None,
 ) -> dict[str, Any]:
     """Per PLO: the result card (attainment, N, datasets, sections, % at or above the
     threshold, targets, coverage, the diagnostic, contributions and indicators, AC-30.1), its
     framework outcome codes (AC-09.3), withheld sections (AC-15.4, AC-23.3) and the trace
     (AC-30.2). With the contributing courses (AC-06.3), the curriculum map's "addressed" and
-    "evidence collected" (AC-10.3), shared-course evidence (AC-30.3) and coverage of units."""
+    "evidence collected" (AC-10.3), shared-course evidence (AC-30.3) and coverage of units.
+
+    For a snapshot (I-8): `terms` are a period's terms (one term and some of its sessions);
+    `pinned` and `expected` are a manifest's units with their finalization revisions and its
+    expected CLOs, so the report can be reproduced exactly (AC-28.2)."""
     scope = _scope(conn, term_id, sessions, basis)
     program = _program(conn, program_id)
-    terms = resolution.term_ids(conn, term_id, sessions)
+    if terms is None:
+        terms = resolution.term_ids(conn, term_id, sessions)
     # Units are kept when the program reaches them at their own revision, so a curriculum
     # edit after finalization changes no official result (BR-R05; REV-037 I7-003); the
     # report's metadata is read at the report revision, plus whatever the evidence reaches.
-    candidates = resolution.units(conn, terms, basis)
-    rev = report_revision(conn, candidates)
+    candidates = resolution.units(conn, terms, basis, pinned=pinned)
+    rev = report_revision(conn, candidates) if revision is None else revision
     courses = _curriculum(conn, program_id, term_id, rev)
     all_paths = {u.unit_id: resolution.program_paths(conn, program_id, u) for u in candidates}
     units = [u for u in candidates if u.course_id in courses or all_paths[u.unit_id]]
@@ -486,7 +502,8 @@ def program_report(
     names = _names(reached, by_id, clos)
     paths = {u.unit_id: all_paths[u.unit_id] for u in units}
     mapped = _mapped_clos(conn, program_id, term_id, rev)
-    expected = _expected(conn, program_id, term_id)
+    if expected is None:
+        expected = expected_clos(conn, program_id, term_id)
     shared = _sharing(conn, courses, term_id, program_id, rev)
     all_units = _all_units(conn, terms, courses)
     all_ids = [int(r.id) for r in all_units]
@@ -512,7 +529,7 @@ def program_report(
         mapped_pools = {
             f"clo:{c}": [data[i] for i in sorted(clo_sets.get(c, set()))] for c in plo_clos
         }
-        cfg = model.configuration(conn, term_id, program_id=program_id, plo_id=pid)
+        cfg = model.configuration(conn, term_id, program_id=program_id, plo_id=pid, revision=rev)
         result = calc.outcome_result(
             [data[i] for i in ids],
             cfg,
@@ -534,7 +551,9 @@ def program_report(
                 for i in clo_sets.get(c, set())
                 if any(r.evidence_version_id == i and (c, pid) in paths[r.unit_id] for r in reached)
             )
-            node_cfg = model.configuration(conn, term_id, clo_id=c, program_id=program_id)
+            node_cfg = model.configuration(
+                conn, term_id, clo_id=c, program_id=program_id, revision=rev
+            )
             node = model.card(calc.outcome_result([data[i] for i in clo_ids], node_cfg), names)
             sections = []
             for u in units:
@@ -584,6 +603,13 @@ def program_report(
                         ],
                     }
                 )
+            # AC-28.3: units finalized at different revisions can read different versions of
+            # the CLO; the node says so when its pooled result combines them.
+            versions = {
+                r.clo_version_id
+                for r in reached
+                if r.clo_id == c and r.evidence_version_id in clo_ids
+            }
             trace.append(
                 {
                     "clo_id": c,
@@ -592,6 +618,7 @@ def program_report(
                     "course": clos[c].course,
                     "shared_with": shared.get(course_id, []),
                     **model.brief(node),
+                    "definitions": len(versions),
                     "sections": sections,
                 }
             )
@@ -638,6 +665,7 @@ def program_report(
         "program_id": program_id,
         "program": program.code,
         "program_name": program.name,
+        "program_status": program.status,
         "plos": plos,
         "contributing_courses": [
             {"course_id": c, "course": course_codes.get(c, ""), "shared_with": shared.get(c, [])}
@@ -661,6 +689,11 @@ def program_report(
         # the visibility filter can hide the same CLOs in both reports (REV-038 I7-001).
         # Removed by the filter; never serialized.
         "course_clo_n": _course_clo_n(reached, data, clos),
+        # The units an official report pooled, with the revision each was read at, and the
+        # revision its metadata was read at: a snapshot's manifest records both (I-8).
+        # Removed by the filter; never serialized.
+        "pinned": {u.unit_id: u.asof for u in units} if basis == "official" else {},
+        "report_revision": rev,
         "caution": "Results from different programs use different mappings and evidence; they"
         " are not rankings and are not comparable as such.",
     }

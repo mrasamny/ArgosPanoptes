@@ -15,6 +15,8 @@ import { MappingStep } from "./MappingStep";
 import { Checklist, ReviewStep, SubmitStep } from "./ReviewStep";
 import { Distribution, ReviewImport } from "./ReviewImport";
 import { INSTRUCTIONS, parseStandardCsv, readFile, templateCsv } from "./standardCsv";
+import { useWorkflow } from "./workflow";
+import { History, ReviewActions, WorkflowBanner } from "./WorkflowPanel";
 
 type Message = { tone: "success" | "error"; text: string } | null;
 type Stage = { kind: "idle" } | { kind: "manual" } | { kind: "review"; instruments: DraftInstrument[]; format: "standard_csv" | "manual" };
@@ -50,6 +52,11 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
   const evidence = useUnitEvidence(unit.id);
   const mappings = useMappings(unit.id);
   const checklist = useChecklist(unit.id);
+  const workflow = useWorkflow(unit.id);
+  const notify = (tone: "success" | "error", text: string) => {
+    onMessage({ tone, text });
+    window.scrollTo({ top: 0 });
+  };
   const instruments = evidence.data?.instruments.length ?? 0;
   const mapped = mappings.data?.instruments.filter((i) => i.components.some((c) => c.clo_ids.length > 0)).length ?? 0;
   const warnings = checklist.data?.filter((i) => i.severity !== "information").length ?? 0;
@@ -168,16 +175,21 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
           <dd>{STATUS[unit.status] ?? unit.status}</dd>
           <dt>Instructors</dt>
           <dd>{unit.instructors.map((i) => i.display_name).join(", ") || "—"}</dd>
+          {workflow.data?.assignee && (
+            <>
+              <dt>Reassigned to</dt>
+              <dd>{workflow.data.assignee}</dd>
+            </>
+          )}
           <dt>Term</dt>
           <dd>{unit.term_name}</dd>
         </dl>
         {unit.pending_assignment && (
           <Alert tone="info" title="This section can be submitted, but it cannot be finalized until an Administrator assigns a responsible program." />
         )}
-        {!EDITABLE.has(unit.status) && (
-          <Alert tone="info" title={unit.status === "not_required" ? "This section's assessment is marked not required. A Director can make it required again." : "This assessment has been submitted, so its evidence cannot change."} />
-        )}
+        {workflow.data && <WorkflowBanner state={workflow.data} />}
       </section>
+      {workflow.data && <ReviewActions unitId={unit.id} label={unit.label} state={workflow.data} onNotify={notify} />}
 
       <Tabs selectedKey={step} onSelectionChange={(k) => go(String(k))} className={styles.tabs}>
         <TabList aria-label="Assessment steps" className={styles.tabList}>
@@ -209,10 +221,11 @@ function Workspace({ unit, onMessage }: { unit: Unit; onMessage: (m: Message) =>
         <TabPanel id="submit">
           <section className={adminStyles.section} aria-labelledby="submit-heading">
             <h2 id="submit-heading">4 Submit</h2>
-            <SubmitStep unitId={unit.id} onGo={go} />
+            <SubmitStep unitId={unit.id} label={unit.label} state={workflow.data} onGo={go} onNotify={notify} />
           </section>
         </TabPanel>
       </Tabs>
+      {workflow.data && <History state={workflow.data} />}
       <p>
         <Link to="/assessments">Back to your assessments</Link>
       </p>
