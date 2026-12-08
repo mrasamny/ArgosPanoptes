@@ -88,7 +88,7 @@ No migration: the purge tables, guard and triggers have been in the schema since
 | Backend: ruff, mypy `--strict`, import-linter (4 contracts) | Clean |
 | Frontend: Vitest | **84 passed** (8 new) |
 | Frontend: ESLint, `tsc` | Clean |
-| End-to-end, Chromium | The new journey and the Admin journey (S-25 with axe) pass. On this workstation the full parallel run is unreliable: the development database has grown to 933 units, `/tasks` takes about 14 s, and repeated runs from one address trip the sign-in throttle. CI uses a fresh database (§10). |
+| End-to-end, Chromium and Firefox | **Passed in CI** (run 48122673541), including the new journey and S-25 with axe. Locally the new journey and the Admin journey pass. On this workstation the full parallel run is unreliable: the development database has grown to 933 units, `/tasks` takes about 14 s, and repeated runs from one address trip the sign-in throttle. CI uses a fresh database (§10). |
 | Operations drill | **Passed** (about 70 s): 40 checks (below) |
 
 **The architecture §9.1 verification list:**
@@ -159,4 +159,9 @@ Each of these follows from the approved designs, or is an implementation detail 
 
 | Run | Commit | Backend | Frontend | End-to-end | Drill |
 |---|---|---|---|---|---|
-| (pending) | | | | | |
+| 48114678350 | `e268586` | Passed | Passed | Failed: an empty saved-components table after the purge failed axe (scrollable region with no focusable content) | Failed: MySQL's keyring component does not create a missing keyring file on Linux |
+| 48118264158 | `7e67c94` (instruments without evidence are not listed) | Passed | Passed | Passed | Failed: as above |
+| 48120131440 | `d2e7a63` (an empty keyring file before the first start, also in `setup-host.sh`) | Passed | Passed | Passed | Failed: the restore push tried to set the inbox directory's times, which the restore account does not own |
+| 48122673541 | `8b80efa` (`--omit-dir-times`) | **Passed** | **Passed** | **Passed** (Chromium and Firefox) | **Passed** |
+
+Both drill failures were real defects that a Linux host would also have hit; macOS file sharing hid them. Both are corrected in the shipped files (`setup-host.sh`, `collector.py`), not only in the drill.
