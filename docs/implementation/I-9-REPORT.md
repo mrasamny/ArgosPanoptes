@@ -84,7 +84,7 @@ No migration: the `finding` table exists since I-0.
 | Frontend: Vitest | **75 passed** (5 new) |
 | Frontend: ESLint, `tsc` | Clean |
 | End-to-end, Chromium | **15 passed**, including the new journey. axe checks the Findings panel, the Export dialog and "Your findings". |
-| End-to-end, Firefox | In CI (§10). Firefox does not launch on this workstation. |
+| End-to-end, Firefox | Passed in CI (run 48053625224). Firefox does not launch on this workstation. |
 
 **Worked checks in `test_findings.py`** (the AC-15.4 scenario: CSC 201 N 40 at 4.00, CSC 310 N 12 at 3.00, CSC 320 N 4 at 2.50, CSC 499 withheld; PLO 2 = 206/56 = 3.68):
 
@@ -158,3 +158,4 @@ No migration: the `finding` table exists since I-0.
 
 | Run | Commit | Backend | Frontend | End-to-end (Chromium and Firefox) |
 |---|---|---|---|---|
+| 48053625224 | `aa253e8` | Passed | Passed | Passed |
