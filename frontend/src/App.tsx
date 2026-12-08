@@ -32,6 +32,7 @@ const SectionDetailPage = lazy(() => import("./sections/SectionDetailPage").then
 const AssessmentsPage = lazy(() => import("./assessments/AssessmentsPage").then((m) => ({ default: m.AssessmentsPage })));
 const WorkspacePage = lazy(() => import("./assessments/WorkspacePage").then((m) => ({ default: m.WorkspacePage })));
 const ReviewQueuePage = lazy(() => import("./assessments/ReviewQueuePage").then((m) => ({ default: m.ReviewQueuePage })));
+const FindingsPage = lazy(() => import("./findings/FindingsPage").then((m) => ({ default: m.FindingsPage })));
 const SnapshotPage = lazy(() => import("./reports/SnapshotPage").then((m) => ({ default: m.SnapshotPage })));
 const ConfirmationsPage = lazy(() => import("./curriculum/ConfirmationsPage").then((m) => ({ default: m.ConfirmationsPage })));
 
@@ -134,6 +135,10 @@ export function AppRoutes() {
           <Route path="/reports" element={<AreaOnly area="reports" />}>
             <Route index element={<ReportsPage />} />
             <Route path="snapshots/:snapshot" element={<SnapshotPage />} />
+          </Route>
+          {/* Your own findings: anyone signed in who has written one (UI design §12). */}
+          <Route path="/findings" element={<Lazy />}>
+            <Route index element={<FindingsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

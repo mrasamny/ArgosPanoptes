@@ -5,6 +5,7 @@ import { call, formatDateTime, problemText } from "../admin/data";
 import { Breadcrumb } from "../shell/Layout";
 import { Alert, Button, usePageTitle } from "../ui";
 import { useSnapshot } from "./data";
+import { ExportButton } from "./ExportDialog";
 import { ProgramBody } from "./ReportsPage";
 import styles from "./reports.module.css";
 
@@ -52,7 +53,14 @@ export function SnapshotPage() {
             </Button>
           </p>
           {check && <Alert tone={check.tone} title={check.text} />}
-          <ProgramBody r={s.report} outcome={outcome} onOutcome={setOutcome} title={`Program report · ${s.report.program} ${s.report.program_name}`} />
+          <ProgramBody
+            r={s.report}
+            outcome={outcome}
+            onOutcome={setOutcome}
+            title={`Program report · ${s.report.program} ${s.report.program_name}`}
+            findings={{ kind: "snapshot", snapshot: id, program: s.program_id }}
+            actions={<ExportButton program={s.program_id} programLabel={`${s.report.program} ${s.report.program_name}`} snapshot={{ id, period: s.period }} />}
+          />
         </>
       )}
     </>

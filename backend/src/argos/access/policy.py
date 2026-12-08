@@ -462,3 +462,42 @@ def _assessment_queue(principal: Principal, _resource: Any) -> bool:
     """The review queue: every signed-in user may ask; it lists only assessments the caller
     may return or finalize, and an Administrator's fallback cases."""
     return True
+
+
+# --- Findings and export (US-32, US-33; architecture §7; I-9) --------------------------------
+
+
+@rule("finding.section.write")
+def _finding_section_write(principal: Principal, resource: Any) -> bool:
+    """Findings on a section's CLO results: the section's instructors, or the user its
+    assessment was reassigned to (S; AC-32.1)."""
+    return isinstance(resource, SectionResource) and principal.user_id in resource.readers
+
+
+@rule("finding.course.write")
+def _finding_course_write(principal: Principal, resource: Any) -> bool:
+    """Findings on a course's or a CLO's results: a Director with manage scope over a program
+    whose curriculum includes the course, or over its responsible program (P; AC-32.1).
+    Administrators read findings but do not write them."""
+    if not isinstance(resource, CourseResource):
+        return False
+    programs = list(resource.curriculum_programs)
+    if resource.responsible_program is not None:
+        programs.append(resource.responsible_program)
+    return any(covers(principal, p, "director", "manage") for p in programs)
+
+
+@rule("finding.program.write")
+def _finding_program_write(principal: Principal, resource: Any) -> bool:
+    """Findings on a program's or a PLO's results, live or finalized (the period): a Director
+    with manage scope over the program (P; AC-32.1)."""
+    return isinstance(resource, ProgramPosition) and covers(
+        principal, resource, "director", "manage"
+    )
+
+
+@rule("report.program.export")
+def _report_program_export(principal: Principal, resource: Any) -> bool:
+    """The general export (US-33): whoever may read the program report, with their own
+    visibility applied (architecture §7; AC-31.4). Instructors: none."""
+    return isinstance(resource, ProgramPosition) and _program_reader(principal, resource)

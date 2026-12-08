@@ -595,3 +595,27 @@ def for_term(conn: Connection, term_id: int) -> list[tuple[int, int]]:
             {"t": term_id},
         ).all()
     ]
+
+
+def list_program(conn: Connection, snapshot_id: int) -> int | None:
+    """The program a snapshot belongs to, or None when there is no such snapshot."""
+    found = conn.execute(
+        text("SELECT program_id FROM program_report_snapshot WHERE id = :s"), {"s": snapshot_id}
+    ).scalar_one_or_none()
+    return None if found is None else int(found)
+
+
+def term_names(conn: Connection, term_ids: list[int]) -> list[str]:
+    """The terms' names, the base term first (a period's terms, for the export)."""
+    rows = conn.execute(
+        text(
+            "SELECT name FROM term WHERE id IN :t ORDER BY parent_term_id IS NOT NULL, sequence, id"
+        ).bindparams(bindparam("t", expanding=True)),
+        {"t": term_ids},
+    ).all()
+    return [str(r.name) for r in rows]
+
+
+def slug(name: str) -> str:
+    """A name as a file-name part: letters, digits and hyphens."""
+    return "-".join("".join(c if c.isalnum() else " " for c in name).split()) or "period"

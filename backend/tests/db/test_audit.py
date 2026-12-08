@@ -45,11 +45,11 @@ def test_free_text_is_never_copied(conn: Connection) -> None:
         actor=ANONYMOUS,
         action="update",
         entity_type="finding",
-        entity_id=7,
+        entity_id="free-text-test",  # not a real finding's id: findings exist from I-9
         previous={"body": FREE_TEXT_CHANGED},
         new={"body": FREE_TEXT_CHANGED},
     )
-    [event] = events_for(conn, "finding", 7)
+    [event] = events_for(conn, "finding", "free-text-test")
     assert event.new_values == {"body": {"changed": True}}
 
 
