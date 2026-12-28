@@ -61,9 +61,9 @@ Against `ce686b5` this test fails at step 2. With the correction it passes, and 
 |---|---|
 | Backend, against MySQL 8.4 | **475 passed** (one new test) |
 | Backend: ruff, `mypy src`, import-linter | Clean |
-| CI | Recorded in `I-10-REPORT.md` §10 after the push |
+| CI | **Passed:** run 52402346028 at `b205004` (backend, frontend, end-to-end on Chromium and Firefox, operations drill) |
 
-The frontend, end-to-end tests and operations drill are unaffected: no frontend, deployment or ledger code changed. CI runs them all again.
+The first CI run, at `8355f81`, failed one end-to-end test, also on a rerun: the I-9 findings journey on Firefox. The trace shows Home's tasks and program-report sections arriving 40 – 130 ms after the click on "All findings". They render above the link and moved it, so the click missed. This is unrelated to the purge correction. `b205004` makes the test wait for those sections before clicking. No application code changed.
 
 ## 4. Changes Requiring Owner Approval
 

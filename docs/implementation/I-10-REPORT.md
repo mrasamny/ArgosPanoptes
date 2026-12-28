@@ -167,5 +167,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 | 48120131440 | `d2e7a63` (an empty keyring file before the first start, also in `setup-host.sh`) | Passed | Passed | Passed | Failed: the restore push tried to set the inbox directory's times, which the restore account does not own |
 | 48122673541 | `8b80efa` (`--omit-dir-times`) | **Passed** | **Passed** | **Passed** (Chromium and Firefox) | **Passed** |
 | 48186725208 | `3664c26` (REV-045 corrections) | **Passed** | **Passed** | **Passed** | **Passed** |
+| 52399994529 | `8355f81` (REV-046 correction) | Passed | Passed | Failed, also on a rerun: the I-9 findings journey on Firefox. Home's tasks and program-report sections arrived after the click on "All findings" and moved the link, so the click missed. A test timing defect, not a product change. | Passed |
+| 52402346028 | `b205004` (the journey waits for Home's sections before the click) | **Passed** | **Passed** | **Passed** (Chromium and Firefox) | **Passed** |
 
 Both drill failures were real defects that a Linux host would also have hit; macOS file sharing hid them. Both are corrected in the shipped files (`setup-host.sh`, `collector.py`), not only in the drill.
