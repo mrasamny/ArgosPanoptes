@@ -89,6 +89,9 @@ test("a Director records a finding and exports the program's package, accessibly
   // Home lists it; "Your findings" shows it with its link (UI design §5.1).
   await other.goto("/");
   await expect(other.getByRole("heading", { name: "Recent findings you wrote (1)" })).toBeVisible();
+  // The sections above it load separately and move the link when they arrive: wait for them.
+  await expect(other.getByRole("heading", { level: 2, name: /^Your tasks \(\d+\)$/ })).toBeVisible();
+  await expect(other.getByRole("heading", { level: 2, name: /^Program reports · / })).toBeVisible();
   await other.getByRole("link", { name: "All findings" }).click();
   await expect(other.getByRole("heading", { level: 1, name: "Your findings" })).toBeVisible();
   await expect(other.getByText(/linked to preliminary results for/)).toBeVisible();
