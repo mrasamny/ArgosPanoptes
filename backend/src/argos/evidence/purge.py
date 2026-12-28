@@ -206,7 +206,7 @@ def unit_scope(conn: Connection, unit_id: int) -> Any:
 
 
 def identity(conn: Connection, unit_id: int) -> dict[str, int | str | None]:
-    """What the intent records to recognize the unit at replay (see `matching_units`): its
+    """What the intent records to recognize the unit at replay (see `matching_intents`): its
     course, term and section or group, and **when it was created** (its audited creation
     event, to the microsecond)."""
     row = conn.execute(
@@ -226,24 +226,28 @@ def identity(conn: Connection, unit_id: int) -> dict[str, int | str | None]:
     }
 
 
-def matching_units(conn: Connection, intents: list[dict[str, Any]]) -> set[int]:
-    """The intents' units that are in the database **as the same unit**: the ID, the course,
-    term and section or group, and the creation time all agree (REV-045 I10-001).
+def matching_intents(conn: Connection, intents: dict[str, dict[str, Any]]) -> set[str]:
+    """The purge IDs of the intents whose unit is in the database **as the same unit**: the
+    ID, the course, term and section or group, and the creation time all agree (REV-045
+    I10-001). Keyed by intent, not by unit ID (REV-046 I10-001): an old intent and a later
+    intent can name the same unit ID, and only the one whose identity matches may act.
 
     A database restored from before a unit existed restores the earlier auto-increment
     counters, so a section created afterwards can take every one of the old unit's IDs. It
     cannot take its creation time: it is created after the restore, so after the intent.
     An intent that does not record a creation time never acts (fail safe)."""
-    out: set[int] = set()
-    for payload in intents:
+    out: set[str] = set()
+    found: dict[int, dict[str, Any] | None] = {}
+    for purge_id, payload in intents.items():
         unit_id = int(payload["unit_id"])
         recorded = payload.get("unit")
         if not isinstance(recorded, dict) or not recorded.get("created_at"):
             continue
-        try:
-            found = identity(conn, unit_id)
-        except NoResultFound:
-            continue
-        if recorded == found:
-            out.add(unit_id)
+        if unit_id not in found:
+            try:
+                found[unit_id] = identity(conn, unit_id)
+            except NoResultFound:
+                found[unit_id] = None
+        if found[unit_id] is not None and recorded == found[unit_id]:
+            out.add(purge_id)
     return out

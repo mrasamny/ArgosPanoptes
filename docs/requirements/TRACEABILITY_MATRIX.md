@@ -710,5 +710,6 @@ Backend paths are under `backend/tests/`: `api/test_purge.py` is **P**, `ledger/
 | Architecture §9.1: staging's narrow access; the temporary restore key | Complete | Drill |
 | REV-045 I10-001 (ADR-009, AC-16.7: an intent never purges another section that takes its unit's IDs) | Complete | P: `test_i10_001_an_old_intent_never_purges_a_new_section_with_the_same_ids`, `test_the_intent_records_the_units_creation_time_and_a_restore_still_finds_it` |
 | REV-045 I10-002 (architecture §17.4: Authentik's backup) | Deferred to I-12 (D-137) | — |
+| REV-046 I10-001 (ADR-009, AC-16.7: identity matching per intent; an old intent stays inert when the new section is corrected) | Complete | P: `test_rev_046_an_old_intent_stays_inert_when_the_new_section_is_corrected` |
 | ADR-012: encryption at rest (staging and production) | Complete for MySQL | Drill: every application table encrypted |
 | NFR-USA-004 (I-10 screens) | axe-core: no violations | e2e: the confirmation, the section after the correction, System status |

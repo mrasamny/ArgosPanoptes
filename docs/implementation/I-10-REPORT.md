@@ -6,7 +6,7 @@
 | Branch | `impl/i-10-purge-ops` (from `main` at `0551fbe`) |
 | Date | 2026-12-08 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-045; ready for follow-up review |
+| Status | Revised after REV-046; ready for follow-up review |
 
 ## 1. Work Completed
 
@@ -84,7 +84,7 @@ No migration: the purge tables, guard and triggers have been in the schema since
 
 | Suite | Result |
 |---|---|
-| Backend: pytest against MySQL 8.4 | **474 passed** (41 new: ledger 15, collector 11, purge 15; after REV-045 one test replaced by two) |
+| Backend: pytest against MySQL 8.4 | **475 passed** (42 new: ledger 15, collector 11, purge 16; after REV-045 one test replaced by two; REV-046 adds one) |
 | Backend: ruff, mypy `--strict`, import-linter (4 contracts) | Clean |
 | Frontend: Vitest | **84 passed** (8 new) |
 | Frontend: ESLint, `tsc` | Clean |
@@ -117,7 +117,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 2. **When the purge runs** (AC-16.6 says "on re-finalization"). As architecture §9.1 specifies, the purge and the reissue run when the correction is recorded (step 3), in one transaction. The reopened section is then submitted and finalized again as withheld. Waiting for re-finalization would leave the evidence in official results after the correction is acknowledged.
 3. **A restart in pull mode does not complete an unreceipted intent.** Replay holds it and waits for step 2, as the write-sequence table says ("On restart, a held correction waits for step 2"). After a restore, every delivered intent counts as off-server, because staging delivered it.
 4. **A ledger-volume write failure refuses the correction** (503, nothing held, nothing changed). A failure to write or verify the mirror holds it as `awaiting_local_write`, and Administrators are alerted at once (UI design §7.5).
-5. **The "correction ID"** of the `intent` is its purge ID. The correction has no other record, because the new count is not stored. The intent also records the unit's identity: its course, term, section or group, and **its creation time** from the audited creation event (REV-045 I10-001). Replay purges only a unit whose IDs and creation time all match. A section created after a restore can take the old unit's IDs, but never its creation time. An intent without a creation time never acts.
+5. **The "correction ID"** of the `intent` is its purge ID. The correction has no other record, because the new count is not stored. The intent also records the unit's identity: its course, term, section or group, and **its creation time** from the audited creation event (REV-045 I10-001). Replay purges only a unit whose IDs and creation time all match. A section created after a restore can take the old unit's IDs, but never its creation time. An intent without a creation time never acts. The match is per intent (REV-046 I10-001): an old intent stays inert even when a later intent for the new section names the same IDs.
 6. **Local-only mode is one-way.** Once any receipt has been accepted, configuring local-only mode keeps users out, because a backup on staging could lack a later intent (Rule 2). Undoing this is a deliberate owner decision (operations reference §6).
 7. **A receipt for an empty ledger** (record 0, covering nothing) shows the pull working before the first correction.
 8. **A fifth container and the staging collector.** Architecture §17.1 lists `app`, `mysql`, `backup` and `migrate`. The protocol's loop runs in `ops`, from the application image. The backup image is built on MySQL's own image (for its `mysqldump`) and has no Python. Staging gets a `collector` project.
@@ -146,6 +146,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 ## 8. Outstanding Questions and Actions for the Owner
 
 - **REV-045** (`docs/reviews/REV-045-RESPONSE.md`): both findings are accepted. I10-001 is corrected. The owner decided D-137 for I10-002 (Authentik's backup at I-12).
+- **REV-046** (`docs/reviews/REV-046-RESPONSE.md`): I10-001 is accepted and corrected. Identity matching is keyed by purge intent.
 
 - **Confirm §5 items 1, 2 and 8**: the `ops` layer, the purge at recording rather than re-finalization, and the `ops` container and staging `collector`. They adjust the wording of architecture §5.1, §17.1 and SRS AC-16.6.
 - **The DSU staging server** (IA-03), with access for the development agent, the wildcard certificate and staging DNS (D-097). This is for the staging restore drill (AC-35.1 part) and the deployment rehearsal.

@@ -285,17 +285,20 @@ def reconcile(engine: Engine, protocol: Protocol, *, offsite: bool = False) -> R
     committed = {r.envelope.purge_id for r in records.values() if r.envelope.type == "committed"}
     with engine.connect() as conn:
         done = evidence_purge.applied(conn)
-        existing = evidence_purge.matching_units(conn, [payloads[r.seq] for r in intents.values()])
+        matching = evidence_purge.matching_intents(
+            conn, {purge_id: payloads[r.seq] for purge_id, r in intents.items()}
+        )
     applied, waiting = [], []
     for purge_id, record in sorted(intents.items(), key=lambda kv: kv[1].seq):
         if purge_id in done:
             continue
         payload = payloads[record.seq]
-        if int(payload["unit_id"]) not in existing:
-            # No unit in the database is the one the intent names (same IDs and the same
+        if purge_id not in matching:
+            # No unit in the database is the one this intent names (same IDs and the same
             # creation time): a database restored from before the unit existed holds none of
             # its evidence, so there is nothing to purge. A section created later can take
-            # the unit's IDs but never its creation time, so it is never touched (I10-001).
+            # the unit's IDs but never its creation time, so it is never touched, even when
+            # a later intent of its own names the same IDs (REV-045 and REV-046 I10-001).
             log.warning("purge %s: no unit in the database matches it; nothing to purge", purge_id)
             continue
         if not _confirmed(protocol, record, offsite):

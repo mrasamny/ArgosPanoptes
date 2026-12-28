@@ -957,6 +957,84 @@ def test_i10_001_an_old_intent_never_purges_a_new_section_with_the_same_ids(
     assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 2
 
 
+@pytest.mark.parametrize("mode", ["pull"])
+def test_rev_046_an_old_intent_stays_inert_when_the_new_section_is_corrected(
+    world: World,
+    app: Flask,
+    make_user: Any,
+    sign_in_as: Any,
+    app_engine: Engine,
+    staging: tuple[bytes, bytes],
+) -> None:
+    """REV-046 I10-001. The new section, which took the old unit's IDs after a restore, gets
+    a legitimate correction of its own. Its intent matches; the old one, recorded earlier in
+    the ledger, still does not: matching is per intent, not per unit ID. The new correction
+    waits for its own receipt and then completes, and startup admits users throughout."""
+    from argos.evidence import purge as evidence_purge
+
+    s = _scenario(world, app, make_user, sign_in_as, app_engine)
+    protocol = _protocol(app)
+    with app_engine.connect() as conn:
+        mine = evidence_purge.identity(conn, s.unit)
+    old = "fe" * 16
+    protocol.ledger.append(
+        "intent",
+        old,
+        {
+            "unit_id": s.unit,
+            "unit": {**mine, "created_at": "2026-01-05T09:00:00.000000"},
+            "dataset_ids": [],
+            "version_ids": [],
+            "instrument_names": ["Exam"],
+            "requested_by": s.lab.teacher_id,
+            "requested_at": "2026-01-06T00:00:00.000000Z",
+        },
+    )
+    _deliver(protocol, _receipt(protocol, staging))
+    scheduler.tick(app_engine, protocol)
+    gate = startup.run(app_engine, timedelta(minutes=30), protocol)
+    assert gate.open and gate.applied == [] and gate.waiting == []
+
+    # The new section's own correction: held, awaiting staging's receipt. The old intent
+    # neither takes the hold nor conflicts with it, at a tick or at a restart.
+    s.reopen()
+    assert _ok(s.correct(), 201)["state"] == "awaiting_receipt"
+    new = next(
+        r.envelope.purge_id
+        for r in protocol.ledger.assembled().values()
+        if r.envelope.type == "intent" and r.envelope.purge_id != old
+    )
+    result = scheduler.tick(app_engine, protocol)
+    assert result["applied"] == []
+    gate = startup.run(app_engine, timedelta(minutes=30), protocol)
+    assert gate.open and gate.applied == [] and gate.waiting == [new]
+    with app_engine.connect() as conn:
+        hold = evidence_purge.hold_of(conn, s.unit)
+    assert hold is not None and str(hold.purge_id).lower() == new
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 1
+
+    # Its receipt: the new correction completes; the old intent is never applied.
+    _deliver(protocol, _receipt(protocol, staging))
+    result = scheduler.tick(app_engine, protocol)
+    assert result["applied"] == [new]
+    assert _evidence_rows(app_engine, s.unit)["evidence_version"] == 0
+    with app_engine.connect() as conn:
+        assert set(evidence_purge.applied(conn)) == {new}
+        assert evidence_purge.hold_of(conn, s.unit) is None
+    committed = [
+        r.envelope.purge_id
+        for r in protocol.ledger.assembled().values()
+        if r.envelope.type == "committed"
+    ]
+    assert committed == [new]
+    gate = startup.run(app_engine, timedelta(minutes=30), protocol)
+    assert gate.open and gate.applied == [] and gate.waiting == []
+    assert (
+        _ok(_get(s.lab.teacher, f"/api/v1/units/{s.unit}"), 200)["correction"]["state"]
+        == "recorded"
+    )
+
+
 def test_the_intent_records_the_units_creation_time_and_a_restore_still_finds_it(
     world: World, app: Flask, make_user: Any, sign_in_as: Any, app_engine: Engine
 ) -> None:
