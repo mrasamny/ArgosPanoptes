@@ -884,7 +884,7 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 
 1. **Owner:** make the DSU staging server available (IA-03), with access for the agent, the wildcard certificate and staging DNS (D-097). I-10 cannot be approved until the staging restore drill is done (D-139).
 2. **Development agent:** run the staging restore drill and record it; then **Codex** follow-up review.
-3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22), and set the monthly retention count.
+3. **Owner, before go-live:** confirm with DSU IT that staging can reach production on SSH (port 22). The monthly retention count is set to 12 (D-140).
 4. **Owner:** supply test-only export files before I-11 (D-087, D-112), following `docs/integration/CANVAS_TEST_FILES_CHECKLIST.md`.
 
 ## Change History
@@ -1004,4 +1004,5 @@ The initial review, 40 open questions, the preliminary catalogue, the decision l
 | 2026-12-08 | I-10 Purge protocol and operations complete; ready for review |
 | 2026-12-08 | D-137 recorded; REV-045 addressed (I10-001, I10-002 accepted); I-10 ready for follow-up review |
 | 2026-12-28 | REV-046 addressed (I10-001 accepted and corrected); I-10 ready for follow-up review |
+| 2026-12-28 | D-140 recorded (staging keeps 12 monthly copies) |
 | 2026-12-28 | D-138, D-139 recorded; REV-047 addressed (I10-003 accepted); I-10 open until the staging restore drill |

@@ -9,7 +9,7 @@
 # /etc/argos/collector.env: ARGOS_IMAGE, ARGOS_PRODUCTION_HOST (production's address),
 # ARGOS_COLLECTOR_ROOT_HOST (/srv/argos-collector), ARGOS_COLLECTOR_KEYS_HOST
 # (/etc/argos/collector-keys: staging-receipt.key, pull, receipt, known_hosts),
-# ARGOS_MONTHLY_KEEP (set before go-live), ARGOS_DUMP_PULL_HOUR (UTC).
+# ARGOS_MONTHLY_KEEP (12, D-140; the default), ARGOS_DUMP_PULL_HOUR (UTC).
 
 name: collector
 

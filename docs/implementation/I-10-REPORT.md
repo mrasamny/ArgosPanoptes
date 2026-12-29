@@ -151,7 +151,7 @@ Each of these follows from the approved designs, or is an implementation detail 
 
 - ~~Confirm §5 items 1, 2 and 8~~ Confirmed (D-138).
 - **The DSU staging server** (IA-03), with access for the development agent, the wildcard certificate and staging DNS (D-097). This is for the staging restore drill (AC-35.1 part) and the deployment rehearsal. **I-10 cannot be approved without it (D-139).**
-- **The monthly retention count** for staging's copies, before go-live (unchanged).
+- ~~The monthly retention count~~ Set to 12 (D-140).
 
 ## 9. Recommended Next Steps
 

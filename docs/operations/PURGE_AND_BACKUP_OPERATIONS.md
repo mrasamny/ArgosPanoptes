@@ -65,7 +65,7 @@ Under `/srv/argos`, group `argos` (gid 10001; the containers run in it, never as
 
 ### 2.4 The collector on staging (`/etc/argos/collector.env`)
 
-`ARGOS_IMAGE`, `ARGOS_PRODUCTION_HOST`, the store (`/srv/argos-collector`), the keys directory (`staging-receipt.key` from `argos-staging new-signing-key`, the `pull` and `receipt` SSH keys, `known_hosts`), `ARGOS_MONTHLY_KEEP` (to be set before go-live; default 12) and `ARGOS_DUMP_PULL_HOUR` (UTC; default 3, after production's dump at 2).
+`ARGOS_IMAGE`, `ARGOS_PRODUCTION_HOST`, the store (`/srv/argos-collector`), the keys directory (`staging-receipt.key` from `argos-staging new-signing-key`, the `pull` and `receipt` SSH keys, `known_hosts`), `ARGOS_MONTHLY_KEEP` (12, D-140; the default) and `ARGOS_DUMP_PULL_HOUR` (UTC; default 3, after production's dump at 2).
 
 ## 3. Normal Operation
 

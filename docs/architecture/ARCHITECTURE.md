@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document | `docs/architecture/ARCHITECTURE.md` |
-| Version | 1.2 (approved; amended by D-103 and D-131) |
+| Version | 1.3 (approved; amended by D-103, D-131 and D-140) |
 | Date | 2026-11-29 |
 | Phase | Phase 4 — System Architecture (`CLAUDE.md` numbering, D-054) |
 | Author | Claude Code (development agent) |
@@ -428,7 +428,7 @@ A purge follows a correction showing that a unit has fewer than 5 eligible stude
 | Database backups (MySQL and Authentik's PostgreSQL) | Nightly, **after** that session's ledger pull has succeeded | Staging pulls the encrypted dump files. If the ledger pull failed, no backup is pulled. |
 
 - **Staging holds ciphertext only.** Dumps are encrypted to the owner's offline key; ledger payloads are encrypted with the ledger key (ADR-012). Staging holds neither key, never decrypts the files, and is never restored from them; its own data stays synthetic (D-095 as amended by D-100).
-- **Retention on staging:** 14 nightly copies plus monthly copies; the monthly count is set before go-live.
+- **Retention on staging:** 14 nightly copies plus 12 monthly copies (D-140).
 - **Staging's access to production is narrow:**
   - a dedicated account, accepted only from staging's address (`from=` in `authorized_keys` and a firewalld source rule);
   - one key with a forced read-only command (`rrsync -ro`), limited to the dump and ledger directories;
@@ -1085,6 +1085,7 @@ NFR-SEC-002 still requires encryption at rest.
 | 1.0 | 2026-11-29 | Approved by the owner (D-101). Content unchanged from v0.13 apart from status and references. ADR-001 – ADR-012 accepted. |
 | 1.1 | 2026-11-29 | Amended by owner decision D-103 (Q-77 (c), Phase 5): the MySQL binary log is off, replacing binary-log encryption (§17.3; ADR-012). |
 | 1.2 | 2026-12-07 | Amended by owner decision D-131 (I-8): an Administrator in the BR-R15 fallback may return an assessment for revision as well as finalize it (§7). |
+| 1.3 | 2026-12-28 | Amended by owner decision D-140: staging keeps 12 monthly copies in addition to 14 nightly (§9.1). |
 
 
 ## Appendix A. Sources for the OIDC Finding (accessed 2026-11-29)
