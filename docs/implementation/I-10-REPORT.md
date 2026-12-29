@@ -6,7 +6,7 @@
 | Branch | `impl/i-10-purge-ops` (from `main` at `0551fbe`) |
 | Date | 2026-12-08 |
 | Author | Claude Code (development agent) |
-| Status | Revised after REV-046; ready for follow-up review |
+| Status | Revised after REV-047. Open until the restore drill on DSU staging is done (D-139) |
 
 ## 1. Work Completed
 
@@ -111,7 +111,7 @@ No migration: the purge tables, guard and triggers have been in the schema since
 
 ## 5. Decisions and Clarifications (plan §11.3)
 
-Each of these follows from the approved designs, or is an implementation detail within them. Items 1, 2 and 8 adjust the wording of an approved document, and the owner's confirmation is asked for in §8.
+Each of these follows from the approved designs, or is an implementation detail within them. Items 1, 2 and 8 adjust the wording of an approved document. **The owner confirmed them (D-138).**
 
 1. **Module layers.** Replay completes step 3, which reissues snapshots and treats findings. So `ops` now sits above `workflow` and `findings`, not beside them: architecture §5.1 lists `ops` as depending on `evidence` and `audit` only. Each module still writes its own part of the transaction. The ledger is a separate package below everything, so staging needs no database.
 2. **When the purge runs** (AC-16.6 says "on re-finalization"). As architecture §9.1 specifies, the purge and the reissue run when the correction is recorded (step 3), in one transaction. The reopened section is then submitted and finalized again as withheld. Waiting for re-finalization would leave the evidence in official results after the correction is acknowledged.
@@ -147,16 +147,18 @@ Each of these follows from the approved designs, or is an implementation detail 
 
 - **REV-045** (`docs/reviews/REV-045-RESPONSE.md`): both findings are accepted. I10-001 is corrected. The owner decided D-137 for I10-002 (Authentik's backup at I-12).
 - **REV-046** (`docs/reviews/REV-046-RESPONSE.md`): I10-001 is accepted and corrected. Identity matching is keyed by purge intent.
+- **REV-047** (`docs/reviews/REV-047-RESPONSE.md`): I10-003 is accepted. **The owner keeps I-10 open until the restore drill on DSU staging is done (D-139).** The owner confirmed §5 items 1, 2 and 8 (D-138).
 
-- **Confirm §5 items 1, 2 and 8**: the `ops` layer, the purge at recording rather than re-finalization, and the `ops` container and staging `collector`. They adjust the wording of architecture §5.1, §17.1 and SRS AC-16.6.
-- **The DSU staging server** (IA-03), with access for the development agent, the wildcard certificate and staging DNS (D-097). This is for the staging restore drill (AC-35.1 part) and the deployment rehearsal.
+- ~~Confirm §5 items 1, 2 and 8~~ Confirmed (D-138).
+- **The DSU staging server** (IA-03), with access for the development agent, the wildcard certificate and staging DNS (D-097). This is for the staging restore drill (AC-35.1 part) and the deployment rehearsal. **I-10 cannot be approved without it (D-139).**
 - **The monthly retention count** for staging's copies, before go-live (unchanged).
 
 ## 9. Recommended Next Steps
 
-1. **Codex:** independent review of I-10.
-2. **Owner:** confirm §5 items 1, 2 and 8, and arrange the staging server.
-3. **Development agent:** the staging restore drill once the server is available; I-11 when the owner provides test files; I-12 with the `edge` and `authentik` projects and Authentik's backup.
+1. **Owner:** provide the DSU staging server (D-139).
+2. **Development agent:** run the staging restore drill and record its result and elapsed time here.
+3. **Codex:** follow-up review of the staging evidence; then the owner's decision on I-10.
+4. **Development agent:** I-11 when the owner provides test files; I-11 when the owner provides test files; I-12 with the `edge` and `authentik` projects and Authentik's backup.
 
 ## 10. End-to-End and CI Results
 
